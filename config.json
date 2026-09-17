@@ -2,9 +2,10 @@
 # Comments start with #
 {
     # window and grid
+
     "width": 20,
     "height": 20,
-
+    // this is aocmmnet
     # gameplay
     "lives": 3,
     "level_max_time": 90,
