@@ -4,17 +4,19 @@ import sys
 
 
 CONFIG_SPEC: dict[str, dict[str, Any]] = {
-    "width":            {"type": int, "min": 10, "max": 100, "default": 20},
-    "height":           {"type": int, "min": 10, "max": 100, "default": 20},
-    "lives":            {"type": int, "min": 1,  "max": 10,  "default": 3},
-    "level_max_time":   {"type": int, "min": 10, "max": 600, "default": 90},
-    "seed":             {"type": int, "min": 0,  "max": 2**31, "default": 42},
-    "pacgum":           {"type": int, "min": 1,  "max": 10000, "default": 42},
-    "points_per_pacgum":       {"type": int, "min": 1, "max": 100000, "default": 10},
-    "points_per_super_pacgum": {"type": int, "min": 1, "max": 100000, "default": 50},
-    "points_per_ghost":        {"type": int, "min": 1, "max": 100000, "default": 200},
-    "highscore_filename": {"type": str,  "min": None, "max": None, "default": "highscore.json"},
-    "level":              {"type": list, "min": None, "max": None, "default": []},
+    "width": {"type": int, "min": 10, "max": 100, "default": 20},
+    "height": {"type": int, "min": 10, "max": 100, "default": 20},
+    "lives": {"type": int, "min": 1,  "max": 10,  "default": 3},
+    "level_max_time": {"type": int, "min": 10, "max": 600, "default": 90},
+    "seed": {"type": int, "min": 0,  "max": 2**31, "default": 42},
+    "pacgum": {"type": int, "min": 1,  "max": 10000, "default": 42},
+    "points_per_pacgum": {"type": int, "min": 1, "max": 100000, "default": 10},
+    "points_per_super_pacgum":
+        {"type": int, "min": 1, "max": 100000, "default": 50},
+    "points_per_ghost": {"type": int, "min": 1, "max": 100000, "default": 200},
+    "highscore_filename":
+        {"type": str,  "min": None, "max": None, "default": "highscore.json"},
+    "level": {"type": list, "min": None, "max": None, "default": []},
 }
 
 
@@ -25,7 +27,10 @@ def note(msg: str) -> None:
 
 def fix_value(key: str, value: Any, spec: dict[str, Any]) -> Any:
     if type(value) is not spec["type"]:
-        note(f"{key} has wrong type (got {value}), using default {spec['default']}")
+        note(
+            f"{key} has wrong type (got {value}), "
+            f"using default {spec['default']}"
+        )
         return spec["default"]
 
     if spec["type"] is int:
@@ -36,7 +41,7 @@ def fix_value(key: str, value: Any, spec: dict[str, Any]) -> Any:
     return value
 
 
-def config_check(path: str) -> dict[str, Any]:
+def config_check(path: str) -> Any:
     try:
         with open(path, 'r') as config_file:
             content = config_file.readlines()
