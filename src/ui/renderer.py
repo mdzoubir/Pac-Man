@@ -19,6 +19,8 @@ class Renderer:
             height: Window height in pixels.
         """
         pygame.init()
+        self.width = width
+        self.height = height
         self.screen = pygame.display.set_mode((width, height))
         pygame.display.set_caption("Pac-Man")
 
