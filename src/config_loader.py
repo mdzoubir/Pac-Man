@@ -24,21 +24,24 @@ def note(msg: str) -> None:
 
 
 def fix_value(key: str, value: Any, spec: dict[str, Any]) -> Any:
+    """Return a safe value for one config key, applying defaults."""
     if type(value) is not spec["type"]:
         note(f"{key} has wrong type (got {value}), using default {spec['default']}")
         return spec["default"]
 
-    if spec["type"] is int:
-        if value < spec["min"] or value > spec["max"]:
-            clamped = max(spec["min"], min(spec["max"], value))
-            note(f"{key} out of range (got {value}), clamped to {clamped}")
-            return clamped
+    if spec["type"] is int and (
+        value < spec["min"] or value > spec["max"]
+    ):
+        note(f"{key} out of range (got {value}), using default {spec['default']}")
+        return spec["default"]
+
     return value
 
 
 def config_check(path: str) -> dict[str, Any]:
+    """Read a config file, strip comment lines, and parse it as JSON."""
     try:
-        with open(path, 'r') as config_file:
+        with open(path, "r", encoding="utf-8") as config_file:
             content = config_file.readlines()
         kept_lines = []
         for line in content:
@@ -50,19 +53,25 @@ def config_check(path: str) -> dict[str, Any]:
                 continue
             kept_lines.append(line)
         cleaned = "".join(kept_lines)
-    except FileNotFoundError as e:
-        note(f"config file not found: {e}")
-        sys.exit(1)
+    except (OSError, UnicodeDecodeError) as e:
+        note(f"cannot read config file: {e}")
+        return {}
 
     try:
         config = json.loads(cleaned)
     except json.JSONDecodeError as e:
         note(f"invalid JSON: {e}")
         return {}
+
+    if not isinstance(config, dict):
+        note(f"config must be a JSON object, got {type(config).__name__}")
+        return {}
+
     return config
 
 
 def parse_config(path: str) -> dict[str, Any]:
+    """Load config with defaults, validating each key."""
     parsed = config_check(path)
     result = {}
 
