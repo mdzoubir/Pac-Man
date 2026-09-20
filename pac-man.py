@@ -1,5 +1,5 @@
 import sys
-from src.config_loader import config_check, parse_config
+from src.config_loader import Config
 
 
 
@@ -9,8 +9,9 @@ def main() -> None:
               "make run", file=sys.stderr)
         sys.exit(1)
 
-    config = parse_config(sys.argv[1])
-    # print(config)
+    config = Config()
+    config.load(sys.argv[1])
+    print(config.values)
 
 
 if __name__ == "__main__":
