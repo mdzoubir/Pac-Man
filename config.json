@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 {
     # window and grid
     "width": 30,
@@ -21,3 +22,5 @@
     # a # inside a string is NOT a comment
     "highscore_filename": "high#score.json"
 }
+=======
+>>>>>>> config-loader

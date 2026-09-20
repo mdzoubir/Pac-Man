@@ -26,6 +26,7 @@ def note(msg: str) -> None:
 
 
 def fix_value(key: str, value: Any, spec: dict[str, Any]) -> Any:
+    """Return a safe value for one config key, applying defaults."""
     if type(value) is not spec["type"]:
         note(
             f"{key} has wrong type (got {value}), "
@@ -33,49 +34,71 @@ def fix_value(key: str, value: Any, spec: dict[str, Any]) -> Any:
         )
         return spec["default"]
 
-    if spec["type"] is int:
-        if value < spec["min"] or value > spec["max"]:
-            clamped = max(spec["min"], min(spec["max"], value))
-            note(f"{key} out of range (got {value}), clamped to {clamped}")
-            return clamped
+    if spec["type"] is int and (
+        value < spec["min"] or value > spec["max"]
+    ):
+        note(f"{key} out of range (got {value}), "
+             f"using default {spec['default']}")
+        return spec["default"]
+
     return value
 
 
-def config_check(path: str) -> Any:
-    try:
-        with open(path, 'r') as config_file:
-            content = config_file.readlines()
-        kept_lines = []
-        for line in content:
-            if (
-                not line.strip()
-                or line.strip().startswith("#")
-                or line.strip().startswith("//")
-            ):
-                continue
-            kept_lines.append(line)
-        cleaned = "".join(kept_lines)
-    except FileNotFoundError as e:
-        note(f"config file not found: {e}")
-        sys.exit(1)
+class Config:
+    """Validated game configuration loaded from a JSON file."""
 
-    try:
-        config = json.loads(cleaned)
-    except json.JSONDecodeError as e:
-        note(f"invalid JSON: {e}")
-        return {}
-    return config
+    def __init__(self) -> None:
+        """Create an empty config."""
+        self.values: dict[str, Any] = {}
 
+    def load(self, path: str) -> None:
+        """Load and validate a config file, storing the result."""
+        parsed = self.read_file(path)
+        self.values = self.validate(parsed)
 
-def parse_config(path: str) -> dict[str, Any]:
-    parsed = config_check(path)
-    result = {}
+    def read_file(self, path: str) -> dict[str, Any]:
+        """Read a config file, strip comment lines, and parse it as JSON."""
+        try:
+            with open(path, "r", encoding="utf-8") as config_file:
+                content = config_file.readlines()
+            kept_lines = []
+            for line in content:
+                if (
+                    not line.strip()
+                    or line.strip().startswith("#")
+                    or line.strip().startswith("//")
+                ):
+                    continue
+                kept_lines.append(line)
+            cleaned = "".join(kept_lines)
+        except (OSError, UnicodeDecodeError) as e:
+            note(f"cannot read config file: {e}")
+            return {}
 
-    for key, spec in CONFIG_SPEC.items():
-        if key not in parsed:
-            note(f"{key} missing, using default {spec['default']}")
-            result[key] = spec["default"]
-        else:
-            result[key] = fix_value(key, parsed[key], spec)
+        try:
+            config = json.loads(cleaned)
+        except json.JSONDecodeError as e:
+            note(f"invalid JSON: {e}")
+            return {}
 
-    return result
+        if not isinstance(config, dict):
+            note(f"config must be a JSON object, got {type(config).__name__}")
+            return {}
+        return config
+
+    def validate(self, parsed: dict[str, Any]) -> dict[str, Any]:
+        """Merge parsed values with defaults, validating each key."""
+        result = {}
+
+        for key, spec in CONFIG_SPEC.items():
+            if key not in parsed:
+                note(f"{key} missing, using default {spec['default']}")
+                result[key] = spec["default"]
+            else:
+                result[key] = fix_value(key, parsed[key], spec)
+
+        return result
+
+    def get(self, key: str) -> Any:
+        """Return the value for key, or None if not present."""
+        return self.values.get(key)

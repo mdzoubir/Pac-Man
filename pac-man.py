@@ -1,5 +1,6 @@
 import sys
-from src.config_loader import parse_config
+from src.config_loader import Config
+
 
 
 def main() -> None:
@@ -7,8 +8,9 @@ def main() -> None:
         print(f"Usage: python3 {sys.argv[0]} <config.json>", file=sys.stderr)
         sys.exit(1)
 
-    config = parse_config(sys.argv[1])
-    print(config)
+    config = Config()
+    config.load(sys.argv[1])
+    print(config.values)
 
 
 if __name__ == "__main__":
