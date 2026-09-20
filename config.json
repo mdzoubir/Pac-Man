@@ -1,0 +1,23 @@
+{
+    # window and grid
+    "width": 30,
+    "height": 25,
+
+    # gameplay
+    "lives": 3,
+    "level_max_time": 90,
+    "seed": 42,
+    "pacgum": 44,
+
+    # scoring
+    "points_per_pacgum": 10,
+    "points_per_super_pacgum": 50,
+    "points_per_ghost": 200,
+
+    # levels
+    "level": [1, 2, 3],
+
+    # highscore file
+    # a # inside a string is NOT a comment
+    "highscore_filename": "high#score.json"
+}
