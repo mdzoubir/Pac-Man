@@ -1,6 +1,8 @@
 """One level being played: the maze, the dots and the player."""
 
-from typing import Any, Dict, Optional, Set, Tuple
+import random
+from typing import Any, Dict, List, Optional, Set, Tuple
+from src.constants import PACGUM_COLOR, PLAYER_COLOR, SUPER_PACGUM_COLOR
 from src.grid import Grid
 from src.ui.renderer import Renderer
 from src.ui.maze_view import MazeView
@@ -14,12 +16,14 @@ class Level:
 
         Args:
             grid: The maze of this level.
-            config: The config values (points per item).
+            config: The config values (number of pacgums, points per
+                item).
         """
         self.grid = grid
         self.points_per_pacgum: int = config["points_per_pacgum"]
         self.points_per_super_pacgum: int = config["points_per_super_pacgum"]
         self.points_per_ghost: int = config["points_per_ghost"]
+        self.pacgum_count: int = config["pacgum"]
         self.corners = self.grid.corners()
         self.player_start = self.grid.center()
         self.pacgums: Set[Tuple[int, int]] = set()
@@ -38,7 +42,14 @@ class Level:
         self._place_items()
 
     def _place_items(self) -> None:
-        """Put a pacgum in every open cell, except corners and centre."""
+        """Put the pacgums on random free cells.
+
+        A free cell is open, and is not a corner (super-pacgum) or the
+        centre (player start). The config gives how many pacgums to put.
+        If there are more free cells than that, the pacgums go on random
+        free cells. If there are fewer, every free cell gets one.
+        """
+        free: List[Tuple[int, int]] = []
         for y in range(self.grid.height):
             for x in range(self.grid.width):
                 if (
@@ -47,7 +58,10 @@ class Level:
                     (x, y) == self.player_start
                 ):
                     continue
-                self.pacgums.add((x, y))
+                free.append((x, y))
+
+        count = min(self.pacgum_count, len(free))
+        self.pacgums = set(random.sample(free, count))
 
     def is_cleared(self) -> bool:
         """Say whether every pacgum and super-pacgum has been eaten."""
@@ -108,7 +122,7 @@ class Level:
             self.view = MazeView(self.grid, renderer)
         self.view.draw_maze()
         for (x, y) in self.pacgums:
-            self.view.draw_circle_at(x, y, 0.125, (255, 255, 255))
+            self.view.draw_circle_at(x, y, 0.125, PACGUM_COLOR)
         for (x, y) in self.super_pacgums:
-            self.view.draw_circle_at(x, y, 0.3, (255, 255, 255))
-        self.view.draw_circle_at(*self.player, 0.4, (255, 255, 0))
+            self.view.draw_circle_at(x, y, 0.3, SUPER_PACGUM_COLOR)
+        self.view.draw_circle_at(*self.player, 0.4, PLAYER_COLOR)

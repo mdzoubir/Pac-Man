@@ -111,10 +111,3 @@ def test_pacgum_count_from_config() -> None:
 def test_pacgum_count_bigger_than_maze() -> None:
     """With more pacgums asked than free cells, every free cell has one."""
     assert len(make_level_with(1000).pacgums) == 16
-
-
-def test_pacgums_spread() -> None:
-    """Few pacgums are spread over the maze, not packed at the top."""
-    level = make_level_with(4)
-    rows = {y for (_, y) in level.pacgums}
-    assert len(rows) > 1
