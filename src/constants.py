@@ -29,3 +29,6 @@ MOVES: Dict[int, Tuple[int, int]] = {
     SOUTH: (0, 1),
     WEST: (-1, 0)
 }
+
+# Speeds, in cells per second.
+PLAYER_SPEED = 6.0

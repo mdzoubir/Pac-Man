@@ -1,6 +1,6 @@
 """Tests for the Player class, on the fake maze."""
 
-from src.constants import EAST, NORTH, WEST
+from src.constants import EAST, NORTH, SOUTH
 from src.entities.player import Player
 from src.grid import Grid
 from tests.fake_maze import FAKE_MAZE
@@ -19,45 +19,45 @@ def test_no_key_no_move() -> None:
     assert (p.x, p.y) == (2, 2)
 
 
-def test_starts_with_key() -> None:
-    """A key pressed while stopped makes Pac-Man start."""
+def test_one_press_one_cell() -> None:
+    """One key press moves Pac-Man one cell, then he stops."""
     p = Player(2, 2, SPEED)
     p.wanted = EAST
     assert p.move(STEP, GRID) == [(3, 2)]
+    assert p.move(STEP, GRID) == []
+    assert (p.x, p.y) == (3, 2)
 
 
-def test_turn_blocked_keeps_straight() -> None:
-    """If the wanted side has a wall, Pac-Man keeps going straight."""
+def test_two_presses_two_cells() -> None:
+    """Each key press is one more cell."""
     p = Player(2, 2, SPEED)
     p.wanted = EAST
     p.move(STEP, GRID)
-    p.wanted = NORTH            # (3, 2) has a wall on the north
+    p.wanted = EAST
     assert p.move(STEP, GRID) == [(4, 2)]
-    assert p.direction == EAST
 
 
-def test_buffered_turn() -> None:
-    """A turn pressed early happens at the first cell where it is open."""
+def test_press_into_wall_does_nothing() -> None:
+    """A press towards a wall is ignored and forgotten."""
+    p = Player(3, 2, SPEED)
+    p.wanted = NORTH            # (3, 2) has a wall on the north
+    assert p.move(STEP, GRID) == []
+    assert p.wanted is None
+    assert p.move(STEP, GRID) == []
+    assert (p.x, p.y) == (3, 2)
+
+
+def test_change_direction() -> None:
+    """Each press can go in a different direction."""
     p = Player(2, 2, SPEED)
-    p.wanted = EAST
-    p.move(STEP, GRID)
+    p.wanted = SOUTH
+    assert p.move(STEP, GRID) == [(2, 3)]
     p.wanted = NORTH
-    p.move(STEP, GRID)          # (3, 2) -> (4, 2), north still closed
-    assert p.move(STEP, GRID) == [(4, 1)]
-    assert p.direction == NORTH
-
-
-def test_u_turn() -> None:
-    """Pac-Man can turn back at any time."""
-    p = Player(2, 2, SPEED)
-    p.wanted = EAST
-    p.move(STEP, GRID)
-    p.wanted = WEST
     assert p.move(STEP, GRID) == [(2, 2)]
 
 
-def test_stops_at_wall() -> None:
-    """With a wall ahead and no open wanted side, Pac-Man stays."""
+def test_border_wall() -> None:
+    """Pac-Man cannot leave the maze."""
     p = Player(4, 2, SPEED)
     p.wanted = EAST             # (4, 2) has a wall on the east
     assert p.move(STEP, GRID) == []

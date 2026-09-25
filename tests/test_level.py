@@ -1,6 +1,6 @@
 """Tests for the Level class, on the fake maze."""
 
-from src.constants import NORTH
+from src.constants import EAST, NORTH, WEST
 from src.grid import Grid
 from src.level import Level
 from tests.fake_maze import FAKE_MAZE
@@ -86,7 +86,7 @@ def test_set_direction() -> None:
     """The wanted direction is remembered."""
     level = make_level()
     level.set_direction(NORTH)
-    assert level.wanted_direction == NORTH
+    assert level.player.wanted == NORTH
 
 
 def test_nothing_happens_yet() -> None:
@@ -112,3 +112,21 @@ def test_pacgum_count_from_config() -> None:
 def test_pacgum_count_bigger_than_maze() -> None:
     """With more pacgums asked than free cells, every free cell has one."""
     assert len(make_level_with(1000).pacgums) == 16
+
+
+def test_update_moves_and_eats() -> None:
+    """After a key, update moves the player and returns the points."""
+    level = make_level()
+    level.set_direction(EAST)
+    assert level.update(1.0) == 10
+    assert (level.player.x, level.player.y) == (3, 2)
+    assert (3, 2) not in level.pacgums
+
+
+def test_update_super_pacgum() -> None:
+    """Walking on a corner eats the super-pacgum."""
+    level = make_level()
+    level.player.x, level.player.y = 1, 0
+    level.set_direction(WEST)
+    assert level.update(1.0) == 50
+    assert (0, 0) not in level.super_pacgums

@@ -2,10 +2,12 @@
 
 import random
 from typing import Any, Dict, List, Optional, Set, Tuple
-from src.constants import PACGUM_COLOR, PLAYER_COLOR, SUPER_PACGUM_COLOR
+from src.constants import (
+    PACGUM_COLOR, PLAYER_COLOR, SUPER_PACGUM_COLOR, PLAYER_SPEED)
 from src.grid import Grid
 from src.ui.renderer import Renderer
 from src.ui.maze_view import MazeView
+from src.entities.player import Player
 
 
 class Level:
@@ -28,7 +30,7 @@ class Level:
         self.player_start = self.grid.center()
         self.pacgums: Set[Tuple[int, int]] = set()
         self.super_pacgums = set(self.corners)
-        self.player = self.player_start
+        self.player = Player(*self.player_start, PLAYER_SPEED)
 
         # cheat mode
         self.invincible = False
@@ -37,7 +39,6 @@ class Level:
 
         # drawing
         self.view: Optional[MazeView] = None
-        self.wanted_direction: Optional[int] = None
 
         self._place_items()
 
@@ -78,7 +79,7 @@ class Level:
         Args:
             direction: NORTH, EAST, SOUTH or WEST.
         """
-        self.wanted_direction = direction
+        self.player.wanted = direction
 
     def player_caught(self) -> bool:
         """Say whether a ghost caught the player since the last call."""
@@ -110,7 +111,10 @@ class Level:
         Returns:
             The points won during this frame.
         """
-        return 0
+        point = 0
+        for cell in self.player.move(dt, self.grid):
+            point += self._eat(cell)
+        return point
 
     def draw(self, renderer: Renderer) -> None:
         """Draw the walls, the dots and the player.
@@ -125,4 +129,5 @@ class Level:
             self.view.draw_circle_at(x, y, 0.125, PACGUM_COLOR)
         for (x, y) in self.super_pacgums:
             self.view.draw_circle_at(x, y, 0.3, SUPER_PACGUM_COLOR)
-        self.view.draw_circle_at(*self.player, 0.4, PLAYER_COLOR)
+        self.view.draw_circle_at(
+            self.player.x, self.player.y, 0.4, PLAYER_COLOR)

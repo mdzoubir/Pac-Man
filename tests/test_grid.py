@@ -2,7 +2,7 @@
 
 from src.constants import NORTH, EAST, SOUTH, WEST
 from src.grid import Grid
-from tests.fake_maze import FAKE_MAZE
+from tests.fake_maze import FAKE_MAZE, REAL_MAZE
 
 
 def test_size() -> None:
@@ -53,3 +53,23 @@ def test_corners() -> None:
     bottom right."""
     grid = Grid(FAKE_MAZE)
     assert grid.corners() == [(0, 0), (4, 0), (0, 4), (4, 4)]
+
+
+def test_real_maze_walls_agree() -> None:
+    """In the realistic maze, two neighbours always agree on their wall."""
+    grid = Grid(REAL_MAZE)
+    for y in range(grid.height):
+        for x in range(grid.width):
+            if x + 1 < grid.width:
+                assert grid.has_wall(x, y, EAST) == grid.has_wall(
+                    x + 1, y, WEST)
+            if y + 1 < grid.height:
+                assert grid.has_wall(x, y, SOUTH) == grid.has_wall(
+                    x, y + 1, NORTH)
+
+
+def test_real_maze_corners_and_centre_open() -> None:
+    """The corners and the centre are not closed cells."""
+    grid = Grid(REAL_MAZE)
+    for (x, y) in grid.corners() + [grid.center()]:
+        assert not grid.is_closed(x, y)

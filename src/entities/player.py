@@ -7,7 +7,7 @@ from src.grid import Grid
 
 
 class Player(Entity):
-    """Pac-Man: turns to the last key pressed as soon as he can."""
+    """Pac-Man: each key press moves him exactly one cell."""
 
     def __init__(self, x: int, y: int, speed: float) -> None:
         """Place Pac-Man on a cell, stopped, with no key pressed yet.
@@ -21,10 +21,11 @@ class Player(Entity):
         self.wanted: Optional[int] = None
 
     def choose_direction(self, grid: Grid) -> None:
-        """Turn to the wanted direction if there is no wall that way.
+        """Use the last key press for one step, then forget it.
 
-        If there is a wall, the direction does not change: Pac-Man keeps
-        going straight, and turns later at the first cell where he can.
+        If a key was pressed and there is no wall that way, Pac-Man
+        takes one step in that direction. Otherwise he stays. Either
+        way the key press is used up, so he stops after one cell.
 
         Args:
             grid: The maze, to check the walls.
@@ -32,3 +33,6 @@ class Player(Entity):
         if (self.wanted is not None
                 and not grid.has_wall(self.x, self.y, self.wanted)):
             self.direction = self.wanted
+        else:
+            self.direction = None
+        self.wanted = None
