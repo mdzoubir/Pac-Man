@@ -1,6 +1,10 @@
 __pycache__/
 *.pyc
 .mypy_cache/
+.pytest_cache/
 .flake8_cache/
 .venv/
 venv/
+build/
+dist/
+highscores.json

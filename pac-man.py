@@ -2,7 +2,6 @@ import sys
 from src.config_loader import Config
 
 
-
 def main() -> None:
     if len(sys.argv) != 2:
         print(f"Usage: python3 {sys.argv[0]} <config.json>", file=sys.stderr)
@@ -14,4 +13,7 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except Exception as e:
+        print("Error ", e, file=sys.stderr)
