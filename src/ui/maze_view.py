@@ -8,8 +8,8 @@ built, so that nothing has to be recalculated on every frame.
 """
 
 from typing import Tuple
-from src.constants import Color, WALL_COLOR
-from src.grid import Grid, NORTH, EAST, SOUTH, WEST
+from src.constants import Color, WALL_COLOR, NORTH, EAST, SOUTH, WEST
+from src.grid import Grid
 from src.ui.renderer import Renderer
 
 Position = Tuple[int, int]

@@ -6,18 +6,7 @@ A cell is read as cells[y][x].
 """
 
 from typing import List, Tuple
-
-NORTH = 1
-EAST = 2
-SOUTH = 4
-WEST = 8
-
-MOVES = {
-    NORTH: (0, -1),
-    EAST: (1, 0),
-    SOUTH: (0, 1),
-    WEST: (-1, 0)
-}
+from src.constants import MOVES
 
 
 class Grid:

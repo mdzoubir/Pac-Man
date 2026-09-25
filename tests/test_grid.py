@@ -1,6 +1,7 @@
 """Tests for the Grid class, on the fake maze."""
 
-from src.grid import Grid, NORTH, EAST, SOUTH, WEST
+from src.constants import NORTH, EAST, SOUTH, WEST
+from src.grid import Grid
 from tests.fake_maze import FAKE_MAZE
 
 
