@@ -39,3 +39,16 @@ def test_neighbours() -> None:
     grid = Grid(FAKE_MAZE)
     assert sorted(grid.neighbours(2, 2)) == [(1, 2), (2, 1), (2, 3), (3, 2)]
     assert sorted(grid.neighbours(0, 0)) == [(0, 1), (1, 0)]
+
+
+def test_center() -> None:
+    """The centre is the middle cell."""
+    grid = Grid(FAKE_MAZE)
+    assert grid.center() == (2, 2)
+
+
+def test_corners() -> None:
+    """The corners are in this order: top left, top right, bottom left,
+    bottom right."""
+    grid = Grid(FAKE_MAZE)
+    assert grid.corners() == [(0, 0), (4, 0), (0, 4), (4, 4)]

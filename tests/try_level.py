@@ -13,6 +13,7 @@ CONFIG = {
     "points_per_pacgum": 10,
     "points_per_super_pacgum": 50,
     "points_per_ghost": 200,
+    "pacgum": 42,
 }
 
 
@@ -23,7 +24,8 @@ def main() -> None:
 
     running = True
     while running:
-        running = renderer.process_events()
+        if "quit" in renderer.get_keys():
+            running = False
         renderer.clear_screen()
         level.draw(renderer)
         renderer.show_frame()

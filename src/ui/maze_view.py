@@ -8,6 +8,7 @@ built, so that nothing has to be recalculated on every frame.
 """
 
 from typing import Tuple
+from src.constants import Color, WALL_COLOR
 from src.grid import Grid, NORTH, EAST, SOUTH, WEST
 from src.ui.renderer import Renderer
 
@@ -98,24 +99,26 @@ class MazeView:
             for x in range(self.grid.width):
                 px, py = self._cell_to_pixel(x, y)
                 if self.grid.is_closed(x, y):
-                    self.renderer.draw_rectangle(px, py, size, size)
+                    self.renderer.draw_rectangle(
+                        px, py, size, size, WALL_COLOR)
                     continue
                 if self.grid.has_wall(x, y, NORTH):
-                    self.renderer.draw_rectangle(px, py, size + thick, thick)
+                    self.renderer.draw_rectangle(
+                        px, py, size + thick, thick, WALL_COLOR)
                 if self.grid.has_wall(x, y, WEST):
-                    self.renderer.draw_rectangle(px, py, thick, size + thick)
+                    self.renderer.draw_rectangle(
+                        px, py, thick, size + thick, WALL_COLOR)
                 if y == self.grid.height - 1 and self.grid.has_wall(
                         x, y, SOUTH):
                     self.renderer.draw_rectangle(
-                        px, py + size, size + thick, thick)
+                        px, py + size, size + thick, thick, WALL_COLOR)
                 if x == self.grid.width - 1 and self.grid.has_wall(
                         x, y, EAST):
                     self.renderer.draw_rectangle(
-                        px + size, py, thick, size + thick)
+                        px + size, py, thick, size + thick, WALL_COLOR)
 
     def draw_circle_at(
-        self, x: int, y: int, radius_ratio: float,
-        color: Tuple[int, int, int]
+        self, x: int, y: int, radius_ratio: float, color: Color
     ) -> None:
         """Draw a circle in the middle of a cell.
 

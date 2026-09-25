@@ -1,11 +1,33 @@
 """Window and drawing primitives for the game.
 
 This is the only module allowed to use pygame. Every function here has an
-equivalent in MiniLibX (see the table in the README). All the other modules
-work with numbers and grid positions only.
+equivalent in MiniLibX (see project-management/analysis-and-choices.md).
+All the other modules work with numbers and grid positions only.
 """
 
+from typing import Dict, List, Tuple
+
 import pygame
+
+from src.constants import (
+    BACKGROUND_COLOR, Color, PLAYER_COLOR, TEXT_COLOR, WALL_COLOR
+)
+
+# pygame key -> name used by the rest of the game.
+# Arrows and WASD give the same name.
+KEY_NAMES: Dict[int, str] = {
+    pygame.K_UP: "up",
+    pygame.K_w: "up",
+    pygame.K_DOWN: "down",
+    pygame.K_s: "down",
+    pygame.K_LEFT: "left",
+    pygame.K_a: "left",
+    pygame.K_RIGHT: "right",
+    pygame.K_d: "right",
+    pygame.K_RETURN: "enter",
+    pygame.K_ESCAPE: "escape",
+    pygame.K_p: "p",
+}
 
 
 class Renderer:
@@ -27,16 +49,25 @@ class Renderer:
         self.clock = pygame.time.Clock()
         self.font = pygame.font.SysFont(None, 36)
 
-    def process_events(self) -> bool:
-        """Read the events received during this frame.
+        # Shapes already drawn once, reused on every frame.
+        self.circles: Dict[Tuple[int, Color], pygame.Surface] = {}
+        self.rectangles: Dict[Tuple[int, int, Color], pygame.Surface] = {}
+
+    def get_keys(self) -> List[str]:
+        """Read the keys pressed during this frame.
 
         Returns:
-            False if the player closed the window, True otherwise.
+            The names of the keys pressed ("up", "down", "left",
+            "right", "enter", "escape", "p"), and "quit" if the window
+            was closed. Other keys are ignored.
         """
+        keys = []
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
-                return False
-        return True
+                keys.append("quit")
+            elif event.type == pygame.KEYDOWN and event.key in KEY_NAMES:
+                keys.append(KEY_NAMES[event.key])
+        return keys
 
     def close(self) -> None:
         """Close the window and release pygame.
@@ -55,7 +86,7 @@ class Renderer:
         pygame.display.flip()
         self.clock.tick(fps)
 
-    def clear_screen(self, color: tuple[int, int, int] = (0, 0, 0)) -> None:
+    def clear_screen(self, color: Color = BACKGROUND_COLOR) -> None:
         """Fill the whole screen with a single colour.
 
         Args:
@@ -65,9 +96,12 @@ class Renderer:
 
     def draw_rectangle(
         self, x: int, y: int, width: int,
-        height: int, color: tuple[int, int, int] = (0, 0, 255)
+        height: int, color: Color = WALL_COLOR
     ) -> None:
         """Draw a filled rectangle.
+
+        The rectangle is made once as an image (mlx_new_image), then
+        put on the screen (mlx_put_image_to_window) every time.
 
         Args:
             x: Left edge, in pixels.
@@ -76,18 +110,23 @@ class Renderer:
             height: Rectangle height in pixels.
             color: Fill colour as (red, green, blue).
         """
-        surface = pygame.Surface((width, height))
-        surface.fill(color)
-        self.screen.blit(surface, (x, y))
+        key = (width, height, color)
+        if key not in self.rectangles:
+            surface = pygame.Surface((width, height))
+            surface.fill(color)
+            self.rectangles[key] = surface
+        self.screen.blit(self.rectangles[key], (x, y))
 
     def draw_circle(
         self, center_x: int, center_y: int,
-        radius: int, color: tuple[int, int, int] = (255, 0, 0)
+        radius: int, color: Color = PLAYER_COLOR
     ) -> None:
-        """Draw a filled circle, pixel by pixel.
+        """Draw a filled circle.
 
-        The pixel loop is the MiniLibX way of drawing a shape, since
-        MiniLibX only offers mlx_pixel_put.
+        The first time a circle of this size and colour is needed, it is
+        drawn pixel by pixel into an image (mlx_pixel_put into an
+        mlx_new_image). After that, the same image is just put on the
+        screen (mlx_put_image_to_window).
 
         Args:
             center_x: Centre of the circle, horizontal position.
@@ -95,14 +134,22 @@ class Renderer:
             radius: Radius in pixels.
             color: Fill colour as (red, green, blue).
         """
-        for x in range(center_x - radius, center_x + radius + 1):
-            for y in range(center_y - radius, center_y + radius + 1):
-                if (x - center_x) ** 2 + (y - center_y) ** 2 <= radius**2:
-                    self.screen.set_at((x, y), color)
+        key = (radius, color)
+        if key not in self.circles:
+            size = 2 * radius + 1
+            surface = pygame.Surface((size, size), pygame.SRCALPHA)
+            for x in range(size):
+                for y in range(size):
+                    if (x - radius) ** 2 + (y - radius) ** 2 <= radius ** 2:
+                        surface.set_at((x, y), color)
+            self.circles[key] = surface
+        self.screen.blit(
+            self.circles[key], (center_x - radius, center_y - radius)
+        )
 
     def draw_text(
         self, text: str, x: int, y: int,
-        color: tuple[int, int, int] = (255, 255, 255)
+        color: Color = TEXT_COLOR
     ) -> None:
         """Draw a line of text.
 
