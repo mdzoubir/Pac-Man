@@ -46,3 +46,14 @@ class Grid:
             if not self.has_wall(x, y, wall):
                 result.append((x + dx, y + dy))
         return result
+
+    def corners(self)  -> List[Tuple[int, int]]:
+        return [
+            (0, 0),
+            (self.width - 1, 0),
+            (0, self.height - 1),
+            (self.width - 1, self.height - 1)
+        ]
+
+    def center(self) -> Tuple[int, int]:
+        return (self.width // 2, self.height // 2)
