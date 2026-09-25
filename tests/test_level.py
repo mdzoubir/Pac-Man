@@ -1,0 +1,94 @@
+"""Tests for the Level class, on the fake maze."""
+
+from src.grid import Grid, NORTH
+from src.level import Level
+from tests.fake_maze import FAKE_MAZE
+
+CONFIG = {
+    "points_per_pacgum": 10,
+    "points_per_super_pacgum": 50,
+    "points_per_ghost": 200,
+}
+
+
+def make_level() -> Level:
+    """Build a new level on the fake maze."""
+    return Level(Grid(FAKE_MAZE), CONFIG)
+
+
+def test_items_placed() -> None:
+    """Pacgums fill the open cells, super-pacgums the corners."""
+    level = make_level()
+    assert len(level.pacgums) == 16
+    assert len(level.super_pacgums) == 4
+
+
+def test_no_pacgum_on_special_cells() -> None:
+    """No pacgum on closed cells, corners or the player start."""
+    level = make_level()
+    assert (1, 1) not in level.pacgums
+    assert (0, 0) not in level.pacgums
+    assert (2, 2) not in level.pacgums
+
+
+def test_super_pacgums_in_corners() -> None:
+    """The four super-pacgums are in the four corners."""
+    level = make_level()
+    assert level.super_pacgums == {(0, 0), (4, 0), (0, 4), (4, 4)}
+
+
+def test_player_starts_in_centre() -> None:
+    """The player starts in the middle cell."""
+    level = make_level()
+    assert level.player_start == (2, 2)
+
+
+def test_eat_pacgum() -> None:
+    """A pacgum gives its points once, then is gone."""
+    level = make_level()
+    assert level._eat((1, 0)) == 10
+    assert level._eat((1, 0)) == 0
+    assert (1, 0) not in level.pacgums
+
+
+def test_eat_super_pacgum() -> None:
+    """A super-pacgum gives its points once, then is gone."""
+    level = make_level()
+    assert level._eat((0, 0)) == 50
+    assert level._eat((0, 0)) == 0
+    assert (0, 0) not in level.super_pacgums
+
+
+def test_eat_empty_cell() -> None:
+    """An empty cell gives no points."""
+    level = make_level()
+    assert level._eat((2, 2)) == 0
+
+
+def test_cleared() -> None:
+    """The level is cleared only when everything is eaten."""
+    level = make_level()
+    assert not level.is_cleared()
+    level.eat_all()
+    assert level.is_cleared()
+
+
+def test_cleared_needs_super_pacgums() -> None:
+    """Eating only the small pacgums is not enough."""
+    level = make_level()
+    level.pacgums.clear()
+    assert not level.is_cleared()
+
+
+def test_set_direction() -> None:
+    """The wanted direction is remembered."""
+    level = make_level()
+    level.set_direction(NORTH)
+    assert level.wanted_direction == NORTH
+
+
+def test_nothing_happens_yet() -> None:
+    """Before the ghosts and movement exist, nothing changes by itself."""
+    level = make_level()
+    assert level.update(0.1) == 0
+    assert not level.player_caught()

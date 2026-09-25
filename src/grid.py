@@ -47,7 +47,8 @@ class Grid:
                 result.append((x + dx, y + dy))
         return result
 
-    def corners(self)  -> List[Tuple[int, int]]:
+    def corners(self) -> List[Tuple[int, int]]:
+        """Give the four corners, for the ghosts and super-pacgums."""
         return [
             (0, 0),
             (self.width - 1, 0),
@@ -56,4 +57,5 @@ class Grid:
         ]
 
     def center(self) -> Tuple[int, int]:
+        """Give the middle cell, where the player starts."""
         return (self.width // 2, self.height // 2)
