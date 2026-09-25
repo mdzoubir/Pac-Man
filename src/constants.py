@@ -1,11 +1,13 @@
 """Values shared by the whole game.
 
-All the colours are here, so the whole game keeps the same style and a
-colour is changed in one place. Colours are (red, green, blue).
+Types, colours, directions, keys and speeds are all here, so they are
+changed in one place. Colours are (red, green, blue).
 """
 
 from typing import Dict, Tuple
 
+# A cell of the maze, as (x, y): x is the column, y is the row.
+Position = Tuple[int, int]
 Color = Tuple[int, int, int]
 
 BACKGROUND_COLOR: Color = (0, 0, 0)
@@ -28,6 +30,14 @@ MOVES: Dict[int, Tuple[int, int]] = {
     EAST: (1, 0),
     SOUTH: (0, 1),
     WEST: (-1, 0)
+}
+
+# Key name (from Renderer.get_keys) -> direction.
+KEY_TO_DIRECTION: Dict[str, int] = {
+    "up": NORTH,
+    "down": SOUTH,
+    "left": WEST,
+    "right": EAST,
 }
 
 # Speeds, in cells per second.

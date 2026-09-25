@@ -4,7 +4,7 @@ Run it from the project root with:  python3 -m tests.try_level
 Close the window to stop. The score is printed in the terminal.
 """
 
-from src.constants import EAST, NORTH, SOUTH, WEST
+from src.constants import KEY_TO_DIRECTION
 from src.grid import Grid
 from src.level import Level
 from src.ui.renderer import Renderer
@@ -16,8 +16,6 @@ CONFIG = {
     "points_per_ghost": 200,
     "pacgum": 150,
 }
-
-KEY_TO_DIRECTION = {"up": NORTH, "down": SOUTH, "left": WEST, "right": EAST}
 
 
 def main() -> None:

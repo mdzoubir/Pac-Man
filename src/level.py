@@ -1,9 +1,9 @@
 """One level being played: the maze, the dots and the player."""
 
 import random
-from typing import Any, Dict, List, Optional, Set, Tuple
+from typing import Any, Dict, List, Optional, Set
 from src.constants import (
-    PACGUM_COLOR, PLAYER_COLOR, SUPER_PACGUM_COLOR, PLAYER_SPEED)
+    PACGUM_COLOR, PLAYER_COLOR, SUPER_PACGUM_COLOR, PLAYER_SPEED, Position)
 from src.grid import Grid
 from src.ui.renderer import Renderer
 from src.ui.maze_view import MazeView
@@ -28,7 +28,7 @@ class Level:
         self.pacgum_count: int = config["pacgum"]
         self.corners = self.grid.corners()
         self.player_start = self.grid.center()
-        self.pacgums: Set[Tuple[int, int]] = set()
+        self.pacgums: Set[Position] = set()
         self.super_pacgums = set(self.corners)
         self.player = Player(*self.player_start, PLAYER_SPEED)
 
@@ -50,7 +50,7 @@ class Level:
         If there are more free cells than that, the pacgums go on random
         free cells. If there are fewer, every free cell gets one.
         """
-        free: List[Tuple[int, int]] = []
+        free: List[Position] = []
         for y in range(self.grid.height):
             for x in range(self.grid.width):
                 if (
@@ -85,7 +85,7 @@ class Level:
         """Say whether a ghost caught the player since the last call."""
         return False
 
-    def _eat(self, pos: Tuple[int, int]) -> int:
+    def _eat(self, pos: Position) -> int:
         """Eat what is on a cell.
 
         Args:

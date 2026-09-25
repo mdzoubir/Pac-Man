@@ -5,8 +5,9 @@ Each cell is the sum of its walls: 1 = North, 2 = East, 4 = South,
 A cell is read as cells[y][x].
 """
 
-from typing import List, Tuple
-from src.constants import MOVES
+from typing import List
+
+from src.constants import MOVES, Position
 
 
 class Grid:
@@ -28,7 +29,7 @@ class Grid:
         """Say whether a cell has all four walls (the "42" pattern)."""
         return self.cells[y][x] == 15
 
-    def neighbours(self, x: int, y: int) -> List[Tuple[int, int]]:
+    def neighbours(self, x: int, y: int) -> List[Position]:
         """Give the cells that can be reached in one step."""
         result = []
         for wall, (dx, dy) in MOVES.items():
@@ -36,7 +37,7 @@ class Grid:
                 result.append((x + dx, y + dy))
         return result
 
-    def corners(self) -> List[Tuple[int, int]]:
+    def corners(self) -> List[Position]:
         """Give the four corners, for the ghosts and super-pacgums."""
         return [
             (0, 0),
@@ -45,6 +46,6 @@ class Grid:
             (self.width - 1, self.height - 1)
         ]
 
-    def center(self) -> Tuple[int, int]:
+    def center(self) -> Position:
         """Give the middle cell, where the player starts."""
         return (self.width // 2, self.height // 2)

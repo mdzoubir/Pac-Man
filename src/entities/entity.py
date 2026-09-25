@@ -1,8 +1,8 @@
 """Base class for everything that moves in the maze (player and ghosts)."""
 
-from typing import List, Optional, Tuple
+from typing import List, Optional
 
-from src.constants import MOVES
+from src.constants import MOVES, Position
 from src.grid import Grid
 
 
@@ -41,7 +41,7 @@ class Entity:
         """
         pass
 
-    def move(self, dt: float, grid: Grid) -> List[Tuple[int, int]]:
+    def move(self, dt: float, grid: Grid) -> List[Position]:
         """Take one step when it is time to.
 
         Args:

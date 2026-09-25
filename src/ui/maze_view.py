@@ -12,7 +12,8 @@ from src.constants import Color, WALL_COLOR, NORTH, EAST, SOUTH, WEST
 from src.grid import Grid
 from src.ui.renderer import Renderer
 
-Position = Tuple[int, int]
+# A point on the screen, as (x, y) in pixels.
+Pixel = Tuple[int, int]
 
 
 class MazeView:
@@ -51,7 +52,7 @@ class MazeView:
             (self.cell_size * self.grid.height)
         ) // 2
 
-    def _cell_to_pixel(self, x: int, y: int) -> Position:
+    def _cell_to_pixel(self, x: int, y: int) -> Pixel:
         """Give the top left pixel of a cell.
 
         This is what the rectangles need, since a rectangle is drawn from
@@ -67,7 +68,7 @@ class MazeView:
         return (self.offset_x + x * self.cell_size,
                 self.offset_y + y * self.cell_size)
 
-    def _cell_to_centre(self, x: int, y: int) -> Position:
+    def _cell_to_centre(self, x: int, y: int) -> Pixel:
         """Give the pixel in the middle of a cell.
 
         This is what the circles need, since a circle is drawn from its
