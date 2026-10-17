@@ -1,23 +1,25 @@
 {
-    # window and grid
-    "width": 30,
-    "height": 25,
-
-    # gameplay
+    # Each level has its own dimensions; missing levels are filled up to ten.
+    "levels": [
+        {"width": 15, "height": 15},
+        {"width": 20, "height": 15},
+        {"width": 20, "height": 20},
+        {"width": 25, "height": 20},
+        {"width": 25, "height": 25},
+        {"width": 30, "height": 25},
+        {"width": 30, "height": 30},
+        {"width": 35, "height": 30},
+        {"width": 35, "height": 35},
+        {"width": 40, "height": 35}
+    ],
     "lives": 3,
     "level_max_time": 90,
     "seed": 42,
     "pacgum": 44,
-
-    # scoring
     "points_per_pacgum": 10,
     "points_per_super_pacgum": 50,
     "points_per_ghost": 200,
-
-    # levels
-    "level": [1, 2, 3],
-
-    # highscore file
-    # a # inside a string is NOT a comment
-    "highscore_filename": "high#score.json"
+    "super_pacgum_duration": 7,
+    "ghost_respawn_delay": 5,
+    "highscore_filename": "highscores.json"
 }
