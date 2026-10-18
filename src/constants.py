@@ -5,8 +5,8 @@ changed in one place. Colours are (red, green, blue).
 """
 
 from typing import Dict, Tuple
+from pathlib import Path
 
-# A cell of the maze, as (x, y): x is the column, y is the row.
 Position = Tuple[int, int]
 Color = Tuple[int, int, int]
 
@@ -40,5 +40,21 @@ KEY_TO_DIRECTION: Dict[str, int] = {
     "right": EAST,
 }
 
-# Speeds, in cells per second.
+DIRECTION_NAMES: Dict[int, str] = {
+    NORTH: "up",
+    EAST: "right",
+    SOUTH: "down",
+    WEST: "left",
+}
+
+SPRITES_DIR = (
+    Path(__file__).resolve().parents[1] / "design" / "sprites" / "png"
+)
+SPRITE_SUFFIX = "@4x"
+
 PLAYER_SPEED = 6.0
+PLAYER_SIZE = 0.9
+PACGUM_SIZE = 0.25
+SUPER_PACGUM_SIZE = 0.6
+
+HUD_HEIGHT = 40
