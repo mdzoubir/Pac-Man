@@ -6,6 +6,7 @@ All the other modules work with numbers and grid positions only.
 """
 
 from typing import Dict, List, Tuple
+from string import ascii_lowercase, digits
 
 import pygame
 
@@ -14,20 +15,22 @@ from src.constants import (
 )
 
 # pygame key -> name used by the rest of the game.
-# Arrows and WASD give the same name.
 KEY_NAMES: Dict[int, str] = {
     pygame.K_UP: "up",
-    pygame.K_w: "up",
     pygame.K_DOWN: "down",
-    pygame.K_s: "down",
     pygame.K_LEFT: "left",
-    pygame.K_a: "left",
     pygame.K_RIGHT: "right",
-    pygame.K_d: "right",
     pygame.K_RETURN: "enter",
     pygame.K_ESCAPE: "escape",
-    pygame.K_p: "p",
+    pygame.K_BACKSPACE: "backspace",
+    pygame.K_SPACE: "space",
 }
+
+for char in digits + ascii_lowercase:
+    KEY_NAMES[getattr(pygame, f"K_{char}")] = char
+
+for number in range(1, 7):
+    KEY_NAMES[getattr(pygame, f"K_F{number}")] = f"f{number}"
 
 
 class Renderer:
@@ -57,8 +60,7 @@ class Renderer:
         """Read the keys pressed during this frame.
 
         Returns:
-            The names of the keys pressed ("up", "down", "left",
-            "right", "enter", "escape", "p"), and "quit" if the window
+            The names of the keys pressed, and "quit" if the window
             was closed. Other keys are ignored.
         """
         keys = []
@@ -77,7 +79,7 @@ class Renderer:
         """
         pygame.quit()
 
-    def show_frame(self, fps: int = 60) -> None:
+    def show_frame(self, fps: int = 60) -> float:
         """Display the finished frame and wait to keep a steady speed.
 
         Args:
