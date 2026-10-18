@@ -79,7 +79,7 @@ class Renderer:
         """
         pygame.quit()
 
-    def show_frame(self, fps: int = 60) -> float:
+    def show_frame(self, fps: int = 60) -> None:
         """Display the finished frame and wait to keep a steady speed.
 
         Args:

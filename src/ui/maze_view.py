@@ -8,6 +8,7 @@ built, so that nothing has to be recalculated on every frame.
 """
 
 from typing import Tuple
+
 from src.constants import Color, WALL_COLOR, NORTH, EAST, SOUTH, WEST
 from src.grid import Grid
 from src.ui.renderer import Renderer
@@ -68,11 +69,11 @@ class MazeView:
         return (self.offset_x + x * self.cell_size,
                 self.offset_y + y * self.cell_size)
 
-    def _cell_to_centre(self, x: int, y: int) -> Pixel:
+    def _cell_middle(self, x: int, y: int) -> Pixel:
         """Give the pixel in the middle of a cell.
 
         This is what the circles need, since a circle is drawn from its
-        centre. Without the half cell, every circle would sit up and to
+        middle. Without the half cell, every circle would sit up and to
         the left of its real place.
 
         Args:
@@ -109,14 +110,16 @@ class MazeView:
                 if self.grid.has_wall(x, y, WEST):
                     self.renderer.draw_rectangle(
                         px, py, thick, size + thick, WALL_COLOR)
-                if y == self.grid.height - 1 and self.grid.has_wall(
-                        x, y, SOUTH):
-                    self.renderer.draw_rectangle(
-                        px, py + size, size + thick, thick, WALL_COLOR)
-                if x == self.grid.width - 1 and self.grid.has_wall(
-                        x, y, EAST):
-                    self.renderer.draw_rectangle(
-                        px + size, py, thick, size + thick, WALL_COLOR)
+        right_x, right_y = self._cell_to_pixel(self.grid.width, 0)
+        bottom_x, bottom_y = self._cell_to_pixel(0, self.grid.height)
+        self.renderer.draw_rectangle(
+            right_x, right_y, thick,
+            size * self.grid.height + thick,
+            WALL_COLOR)
+        self.renderer.draw_rectangle(
+            bottom_x, bottom_y,
+            size * self.grid.width + thick,
+            thick, WALL_COLOR)
 
     def draw_circle_at(
         self, x: int, y: int, radius_ratio: float, color: Color
@@ -135,6 +138,6 @@ class MazeView:
                 example 0.4 for the player and 0.125 for a small dot.
             color: Colour of the circle as (red, green, blue).
         """
-        cx, cy = self._cell_to_centre(x, y)
+        cx, cy = self._cell_middle(x, y)
         radius = max(1, int(self.cell_size * radius_ratio))
         self.renderer.draw_circle(cx, cy, radius, color)

@@ -51,7 +51,7 @@ class Entity:
             knows where to eat. An empty list otherwise.
         """
         self.timer += dt
-        if self.timer < 1 / self.speed:
+        if self.timer * self.speed < 1:
             return []
         self.timer = 0.0
 

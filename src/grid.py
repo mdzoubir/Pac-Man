@@ -19,7 +19,7 @@ class Grid:
         self.height = len(cells)
         self.width = len(cells[0])
 
-    def _in_bounds(self, x: int, y: int):
+    def _in_bounds(self, x: int, y: int) -> bool:
         """Say whether a position in inside the maze."""
         return 0 <= x <= self.width and 0 <= y <= self.height
 
