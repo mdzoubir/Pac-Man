@@ -21,11 +21,8 @@ class Player(Entity):
         self.wanted: Optional[int] = None
 
     def choose_direction(self, grid: Grid) -> None:
-        """Use the last key press for one step, then forget it.
-
-        If a key was pressed and there is no wall that way, Pac-Man
-        takes one step in that direction. Otherwise he stays. Either
-        way the key press is used up, so he stops after one cell.
+        """
+        Turn to the wanted direction if possible, else keep going.
 
         Args:
             grid: The maze, to check the walls.
