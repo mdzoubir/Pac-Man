@@ -21,13 +21,13 @@ class Grid:
 
     def _in_bounds(self, x: int, y: int) -> bool:
         """Say whether a position in inside the maze."""
-        return 0 <= x <= self.width and 0 <= y <= self.height
+        return 0 <= x < self.width and 0 <= y < self.height
 
     def has_wall(self, x: int, y: int, wall: int) -> bool:
         """Say whether a cell has a wall on one side (outside is a wall)."""
         if not self._in_bounds(x, y):
             return True
-        return self.cells[y][x] & wall != 0
+        return (self.cells[y][x] & wall) != 0
 
     def is_closed(self, x: int, y: int) -> bool:
         """Say whether a cell has all four walls (the "42" pattern)."""
@@ -52,4 +52,15 @@ class Grid:
 
     def center(self) -> Position:
         """Give the middle cell, where the player starts."""
-        return (self.width // 2, self.height // 2)
+        candidates = []
+        distances = []
+        center_x, center_y = self.width // 2, self.height // 2
+        for y in range(self.height):
+            for x in range(self.width):
+                if not self.is_closed(x, y):
+                    candidates.append((x, y))
+                    distance = (x - center_x) ** 2 + (y - center_y) ** 2
+                    distances.append(distance)
+        if not candidates:
+            raise ValueError("All cells are closed")
+        return candidates[distances.index(min(distances))]
