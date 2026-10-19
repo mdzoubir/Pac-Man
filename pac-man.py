@@ -1,5 +1,7 @@
 import sys
 from src.config_loader import Config
+from src.ui.renderer import Renderer
+from src.game import Game
 
 
 def main() -> None:
@@ -9,7 +11,11 @@ def main() -> None:
 
     config = Config()
     config.load(sys.argv[1])
-    print(config.values)
+    # print(config.values)
+
+    renderer = Renderer()
+    game = Game(config, renderer)
+    game.run()
 
 
 if __name__ == "__main__":

@@ -1,0 +1,45 @@
+from src.config_loader import Config
+from src.ui.renderer import Renderer
+from src.ui.menu import draw_main_menu
+
+
+class Game:
+    def __init__(self, config: Config, renderer: Renderer) -> None:
+        self.renderer = renderer
+        self.config = config
+        self.state = "MENU"
+        self.running = True
+        self.selected_option = 0
+
+    def run(self) -> None:
+        while self.running:
+            for key in self.renderer.get_keys():
+                if key == "quit":
+                    self.running = False
+                elif self.state == "MENU":
+                    if key == "down":
+                        self.selected_option = (self.selected_option + 1) % 4
+                    elif key == "up":
+                        self.selected_option = (self.selected_option - 1) % 4
+                    elif key == "enter":
+                        if self.selected_option == 0:
+                            self.state = "PLAYING"
+                        elif self.selected_option == 1:
+                            self.state = "HIGHSCORES"
+                        elif self.selected_option == 2:
+                            self.state = "INSTRUCTIONS"
+                        elif self.selected_option == 3:
+                            self.running = False
+
+            self.renderer.clear_screen((155, 188, 15))
+            if self.state == "MENU":
+                draw_main_menu(self.renderer, self.selected_option)
+            elif self.state == "INSTRUCTIONS":
+                if key == "escape":
+                    self.state = "MENU"
+                self.renderer.draw_ui_image("ui/instructions.png", 0, 0)
+            self.renderer.show_frame()
+
+
+        self.renderer.close()
+            
