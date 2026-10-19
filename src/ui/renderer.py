@@ -17,16 +17,12 @@ from src.constants import (
 # Arrows and WASD give the same name.
 KEY_NAMES: Dict[int, str] = {
     pygame.K_UP: "up",
-    pygame.K_w: "up",
     pygame.K_DOWN: "down",
-    pygame.K_s: "down",
     pygame.K_LEFT: "left",
-    pygame.K_a: "left",
     pygame.K_RIGHT: "right",
-    pygame.K_d: "right",
     pygame.K_RETURN: "enter",
     pygame.K_ESCAPE: "escape",
-    pygame.K_p: "p",
+    pygame.K_p: "pause",
 }
 
 
@@ -52,6 +48,7 @@ class Renderer:
         # Shapes already drawn once, reused on every frame.
         self.circles: Dict[Tuple[int, Color], pygame.Surface] = {}
         self.rectangles: Dict[Tuple[int, int, Color], pygame.Surface] = {}
+        self.images: Dict[str, pygame.Surface] = {}
 
     def get_keys(self) -> List[str]:
         """Read the keys pressed during this frame.
@@ -160,3 +157,9 @@ class Renderer:
             color: Text colour as (red, green, blue).
         """
         self.screen.blit(self.font.render(text, True, color), (x, y))
+    
+    def draw_image(self, path: str, x: int, y: int) -> None:
+        if path not in self.images:
+            self.images[path] = pygame.image.load(path).convert_alpha()
+
+        self.screen.blit(self.images[path], (x, y))

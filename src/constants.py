@@ -10,12 +10,13 @@ from typing import Dict, Tuple
 Position = Tuple[int, int]
 Color = Tuple[int, int, int]
 
-BACKGROUND_COLOR: Color = (0, 0, 0)
-WALL_COLOR: Color = (33, 33, 222)
-PACGUM_COLOR: Color = (255, 184, 151)
-SUPER_PACGUM_COLOR: Color = (255, 255, 255)
+BACKGROUND_COLOR: Color = (155, 188, 15)
+WALL_COLOR: Color = (15, 56, 15)
+PACGUM_COLOR: Color = (48, 98, 48)
+SUPER_PACGUM_COLOR: Color = (15, 56, 15)
 PLAYER_COLOR: Color = (255, 255, 0)
 TEXT_COLOR: Color = (255, 255, 255)
+COLOR_42: Color = (48, 98, 48)
 
 # Directions. Each one is also the wall bit of A-Maze-ing for that side:
 # 1 = North, 2 = East, 4 = South, 8 = West.
