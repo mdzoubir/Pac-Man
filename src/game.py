@@ -37,7 +37,7 @@ class Game:
             elif self.state == "INSTRUCTIONS":
                 if key == "escape":
                     self.state = "MENU"
-                self.renderer.draw_image("/Users/aimanrochd/Desktop/Common-Core/Pac-Man/design/screens/02-instructions.png", 0, 0)
+                self.renderer.draw_ui_image("ui/instructions.png", 0, 0)
             self.renderer.show_frame()
 
 

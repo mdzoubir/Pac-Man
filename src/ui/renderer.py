@@ -175,3 +175,12 @@ class Renderer:
             ) -> None:
         image = self.load_image(name, size)
         self.screen.blit(image, (center_x - size // 2, center_y - size // 2))
+
+    def draw_ui_image(self, name: str, x: int, y: int) -> None:
+        """Load and draw a UI image at its original size and top-left position."""
+        path = SPRITES_DIR / name
+        try:
+            image = pygame.image.load(str(path)).convert_alpha()
+        except (pygame.error, OSError) as e:
+            raise ValueError(f"Cannot load UI image {path}: {e}") from e
+        self.screen.blit(image, (x, y))

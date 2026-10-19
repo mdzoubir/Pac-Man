@@ -1,7 +1,7 @@
 from src.ui.renderer import Renderer
 
 def draw_main_menu(renderer: Renderer, selected_option: int) -> None:
-    renderer.draw_image("/Users/aimanrochd/Desktop/Common-Core/Pac-Man/design/ui/title-panel.png", 100, 40)
+    renderer.draw_ui_image("ui/title-panel.png", 100, 40)
 
     menu_width = 360
     menu_height = 250
@@ -30,22 +30,22 @@ def draw_main_menu(renderer: Renderer, selected_option: int) -> None:
     exit_y = first_y + row_spacing * 3
 
     if selected_option == 0:
-        renderer.draw_image("/Users/aimanrochd/Desktop/Common-Core/Pac-Man/design/ui/menu/start-game-selected.png", option_x, start_y)
+        renderer.draw_ui_image("ui/menu/start-game-selected.png", option_x, start_y)
     else:
-        renderer.draw_image("/Users/aimanrochd/Desktop/Common-Core/Pac-Man/design/ui/menu/start-game-normal.png", option_x, start_y)
+        renderer.draw_ui_image("ui/menu/start-game-normal.png", option_x, start_y)
     if selected_option == 1:
-        renderer.draw_image("/Users/aimanrochd/Desktop/Common-Core/Pac-Man/design/ui/menu/highscores-selected.png", option_x, highscores_y)
+        renderer.draw_ui_image("ui/menu/highscores-selected.png", option_x, highscores_y)
     else:
-        renderer.draw_image("/Users/aimanrochd/Desktop/Common-Core/Pac-Man/design/ui/menu/highscores-normal.png", option_x, highscores_y)
+        renderer.draw_ui_image("ui/menu/highscores-normal.png", option_x, highscores_y)
     if selected_option == 2:
-        renderer.draw_image("/Users/aimanrochd/Desktop/Common-Core/Pac-Man/design/ui/menu/instructions-selected.png", option_x, instructions_y)
+        renderer.draw_ui_image("ui/menu/instructions-selected.png", option_x, instructions_y)
     else:
-        renderer.draw_image("/Users/aimanrochd/Desktop/Common-Core/Pac-Man/design/ui/menu/instructions-normal.png", option_x, instructions_y)
+        renderer.draw_ui_image("ui/menu/instructions-normal.png", option_x, instructions_y)
     if selected_option == 3:
-        renderer.draw_image("/Users/aimanrochd/Desktop/Common-Core/Pac-Man/design/ui/menu/exit-selected.png", option_x, exit_y)
+        renderer.draw_ui_image("ui/menu/exit-selected.png", option_x, exit_y)
     else:
-        renderer.draw_image("/Users/aimanrochd/Desktop/Common-Core/Pac-Man/design/ui/menu/exit-normal.png", option_x, exit_y)
+        renderer.draw_ui_image("ui/menu/exit-normal.png", option_x, exit_y)
     hint_x = 12
     hint_y = renderer.height - 26
 
-    renderer.draw_image("/Users/aimanrochd/Desktop/Common-Core/Pac-Man/design/ui/menu-hint.png", hint_x, hint_y)
+    renderer.draw_ui_image("ui/menu-hint.png", hint_x, hint_y)
