@@ -19,15 +19,19 @@ class Grid:
         self.height = len(cells)
         self.width = len(cells[0])
 
+    def _in_bounds(self, x: int, y: int) -> bool:
+        """Say whether a position in inside the maze."""
+        return 0 <= x <= self.width and 0 <= y <= self.height
+
     def has_wall(self, x: int, y: int, wall: int) -> bool:
         """Say whether a cell has a wall on one side (outside is a wall)."""
-        if x < 0 or y < 0 or x >= self.width or y >= self.height:
+        if not self._in_bounds(x, y):
             return True
         return self.cells[y][x] & wall != 0
 
     def is_closed(self, x: int, y: int) -> bool:
         """Say whether a cell has all four walls (the "42" pattern)."""
-        return self.cells[y][x] == 15
+        return self._in_bounds(x, y) and self.cells[y][x] == 15
 
     def neighbours(self, x: int, y: int) -> List[Position]:
         """Give the cells that can be reached in one step."""

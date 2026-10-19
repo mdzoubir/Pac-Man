@@ -3,7 +3,8 @@
 import random
 from typing import Any, Dict, List, Optional, Set
 from src.constants import (
-    PACGUM_COLOR, PLAYER_COLOR, SUPER_PACGUM_COLOR, PLAYER_SPEED, Position)
+    PACGUM_SIZE, PLAYER_SIZE,
+    PLAYER_SPEED, SUPER_PACGUM_SIZE, Position)
 from src.grid import Grid
 from src.ui.renderer import Renderer
 from src.ui.maze_view import MazeView
@@ -126,8 +127,8 @@ class Level:
             self.view = MazeView(self.grid, renderer)
         self.view.draw_maze()
         for (x, y) in self.pacgums:
-            self.view.draw_circle_at(x, y, 0.125, PACGUM_COLOR)
+            self.view.draw_sprite_at(x, y, "pacgum", PACGUM_SIZE)
         for (x, y) in self.super_pacgums:
-            self.view.draw_circle_at(x, y, 0.3, SUPER_PACGUM_COLOR)
-        self.view.draw_circle_at(
-            self.player.x, self.player.y, 0.4, PLAYER_COLOR)
+            self.view.draw_sprite_at(x, y, "super_pacgum", SUPER_PACGUM_SIZE)
+        self.view.draw_sprite_at(
+            self.player.x, self.player.y, "pacman", PLAYER_SIZE)

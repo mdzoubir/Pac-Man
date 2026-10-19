@@ -13,8 +13,6 @@ class Entity:
     the clock reaches 1 / speed seconds, the entity takes one step and
     the clock starts again from 0.
 
-    Player and Ghost only differ in how they choose a direction, so they
-    only replace choose_direction().
     """
 
     def __init__(self, x: int, y: int, speed: float) -> None:
@@ -53,7 +51,7 @@ class Entity:
             knows where to eat. An empty list otherwise.
         """
         self.timer += dt
-        if self.timer < 1 / self.speed:
+        if self.timer * self.speed < 1:
             return []
         self.timer = 0.0
 

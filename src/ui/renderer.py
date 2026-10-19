@@ -5,16 +5,18 @@ equivalent in MiniLibX (see project-management/analysis-and-choices.md).
 All the other modules work with numbers and grid positions only.
 """
 
-from typing import Dict, List, Tuple
-
+import sys
 import pygame
 
+from typing import Dict, List, Tuple
+from string import ascii_lowercase, digits
+
 from src.constants import (
-    BACKGROUND_COLOR, Color, PLAYER_COLOR, TEXT_COLOR, WALL_COLOR
+    BACKGROUND_COLOR, Color, TEXT_COLOR, WALL_COLOR,
+    SPRITES_DIR, SPRITE_SUFFIX
 )
 
 # pygame key -> name used by the rest of the game.
-# Arrows and WASD give the same name.
 KEY_NAMES: Dict[int, str] = {
     pygame.K_UP: "up",
     pygame.K_DOWN: "down",
@@ -22,8 +24,15 @@ KEY_NAMES: Dict[int, str] = {
     pygame.K_RIGHT: "right",
     pygame.K_RETURN: "enter",
     pygame.K_ESCAPE: "escape",
-    pygame.K_p: "pause",
+    pygame.K_BACKSPACE: "backspace",
+    pygame.K_SPACE: "space",
 }
+
+for char in digits + ascii_lowercase:
+    KEY_NAMES[getattr(pygame, f"K_{char}")] = char
+
+for number in range(1, 7):
+    KEY_NAMES[getattr(pygame, f"K_F{number}")] = f"f{number}"
 
 
 class Renderer:
@@ -46,16 +55,14 @@ class Renderer:
         self.font = pygame.font.SysFont(None, 36)
 
         # Shapes already drawn once, reused on every frame.
-        self.circles: Dict[Tuple[int, Color], pygame.Surface] = {}
         self.rectangles: Dict[Tuple[int, int, Color], pygame.Surface] = {}
-        self.images: Dict[str, pygame.Surface] = {}
+        self.images: Dict[Tuple[str, int], pygame.Surface] = {}
 
     def get_keys(self) -> List[str]:
         """Read the keys pressed during this frame.
 
         Returns:
-            The names of the keys pressed ("up", "down", "left",
-            "right", "enter", "escape", "p"), and "quit" if the window
+            The names of the keys pressed, and "quit" if the window
             was closed. Other keys are ignored.
         """
         keys = []
@@ -74,14 +81,18 @@ class Renderer:
         """
         pygame.quit()
 
-    def show_frame(self, fps: int = 60) -> None:
+    def show_frame(self, fps: int = 60) -> float:
         """Display the finished frame and wait to keep a steady speed.
 
         Args:
             fps: Maximum number of frames per second.
+
+        Returns:
+            Seconds since the previous frame, at most 0.05.
         """
         pygame.display.flip()
-        self.clock.tick(fps)
+        m = self.clock.tick(fps)
+        return min(m / 1000.0, 0.05)
 
     def clear_screen(self, color: Color = BACKGROUND_COLOR) -> None:
         """Fill the whole screen with a single colour.
@@ -114,36 +125,6 @@ class Renderer:
             self.rectangles[key] = surface
         self.screen.blit(self.rectangles[key], (x, y))
 
-    def draw_circle(
-        self, center_x: int, center_y: int,
-        radius: int, color: Color = PLAYER_COLOR
-    ) -> None:
-        """Draw a filled circle.
-
-        The first time a circle of this size and colour is needed, it is
-        drawn pixel by pixel into an image (mlx_pixel_put into an
-        mlx_new_image). After that, the same image is just put on the
-        screen (mlx_put_image_to_window).
-
-        Args:
-            center_x: Centre of the circle, horizontal position.
-            center_y: Centre of the circle, vertical position.
-            radius: Radius in pixels.
-            color: Fill colour as (red, green, blue).
-        """
-        key = (radius, color)
-        if key not in self.circles:
-            size = 2 * radius + 1
-            surface = pygame.Surface((size, size), pygame.SRCALPHA)
-            for x in range(size):
-                for y in range(size):
-                    if (x - radius) ** 2 + (y - radius) ** 2 <= radius ** 2:
-                        surface.set_at((x, y), color)
-            self.circles[key] = surface
-        self.screen.blit(
-            self.circles[key], (center_x - radius, center_y - radius)
-        )
-
     def draw_text(
         self, text: str, x: int, y: int,
         color: Color = TEXT_COLOR
@@ -157,9 +138,40 @@ class Renderer:
             color: Text colour as (red, green, blue).
         """
         self.screen.blit(self.font.render(text, True, color), (x, y))
-    
-    def draw_image(self, path: str, x: int, y: int) -> None:
-        if path not in self.images:
-            self.images[path] = pygame.image.load(path).convert_alpha()
 
-        self.screen.blit(self.images[path], (x, y))
+    def load_image(self, name: str, size: int) -> pygame.Surface:
+        """Load a sprite and resize it to a square, once per size.
+
+        Args:
+            name: Sprite name without extension, e.g. "pacman_right_0".
+            size: Width and height of the result, in pixels.
+
+        Returns:
+            The resized image. Exits with a message if the file cannot
+            be loaded.
+        """
+        key = (name, size)
+        if key in self.images:
+            return self.images[key]
+
+        path = SPRITES_DIR / f"{name}{SPRITE_SUFFIX}.png"
+        try:
+            source = pygame.image.load(str(path))
+        except Exception as e:
+            print(f"Cannot load sprite {path}: {e}", file=sys.stderr)
+            sys.exit(1)
+
+        src_w, src_h = source.get_size()
+        scaled = pygame.Surface((size, size), pygame.SRCALPHA)
+        for y in range(size):
+            for x in range(size):
+                color = source.get_at((x * src_w // size, y * src_h // size))
+                scaled.set_at((x, y), color)
+        self.images[key] = scaled
+        return scaled
+
+    def draw_image(
+            self, name: str, center_x: int, center_y: int, size: int
+            ) -> None:
+        image = self.load_image(name, size)
+        self.screen.blit(image, (center_x - size // 2, center_y - size // 2))

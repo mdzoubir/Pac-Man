@@ -8,7 +8,8 @@ built, so that nothing has to be recalculated on every frame.
 """
 
 from typing import Tuple
-from src.constants import Color, WALL_COLOR, NORTH, EAST, SOUTH, WEST
+
+from src.constants import WALL_COLOR, NORTH, WEST, HUD_HEIGHT
 from src.grid import Grid
 from src.ui.renderer import Renderer
 
@@ -17,10 +18,10 @@ Pixel = Tuple[int, int]
 
 
 class MazeView:
-    """Draws a maze and the round shapes that live on it."""
+    """Draws a maze and the shapes that live on it."""
 
     def __init__(
-        self, grid: Grid, renderer: Renderer, hud_height: int = 40
+        self, grid: Grid, renderer: Renderer
     ) -> None:
         """Work out the cell size and where the maze starts on screen.
 
@@ -31,7 +32,6 @@ class MazeView:
         Args:
             grid: The maze to draw.
             renderer: The window to draw on.
-            hud_height: Height in pixels of the bar kept for the score.
 
         Raises:
             ValueError: If the maze has no cell at all.
@@ -42,13 +42,13 @@ class MazeView:
         self.renderer = renderer
         self.cell_size = max(1, min(
             self.renderer.width // self.grid.width,
-            (self.renderer.height - hud_height) // self.grid.height
+            (self.renderer.height - HUD_HEIGHT) // self.grid.height
         ))
         self.offset_x = (
             self.renderer.width - (self.cell_size * self.grid.width)
         ) // 2
         self.offset_y = (
-            self.renderer.height - hud_height -
+            self.renderer.height - HUD_HEIGHT -
             (self.cell_size * self.grid.height)
         ) // 2
 
@@ -68,11 +68,11 @@ class MazeView:
         return (self.offset_x + x * self.cell_size,
                 self.offset_y + y * self.cell_size)
 
-    def _cell_to_centre(self, x: int, y: int) -> Pixel:
+    def _cell_middle(self, x: int, y: int) -> Pixel:
         """Give the pixel in the middle of a cell.
 
-        This is what the circles need, since a circle is drawn from its
-        centre. Without the half cell, every circle would sit up and to
+        This is what the sprites need, since a sprite is drawn from its
+        middle. Without the half cell, every sprite would sit up and to
         the left of its real place.
 
         Args:
@@ -109,32 +109,28 @@ class MazeView:
                 if self.grid.has_wall(x, y, WEST):
                     self.renderer.draw_rectangle(
                         px, py, thick, size + thick, WALL_COLOR)
-                if y == self.grid.height - 1 and self.grid.has_wall(
-                        x, y, SOUTH):
+                if y == self.grid.height - 1:
                     self.renderer.draw_rectangle(
                         px, py + size, size + thick, thick, WALL_COLOR)
-                if x == self.grid.width - 1 and self.grid.has_wall(
-                        x, y, EAST):
+                if x == self.grid.width - 1:
                     self.renderer.draw_rectangle(
                         px + size, py, thick, size + thick, WALL_COLOR)
 
-    def draw_circle_at(
-        self, x: int, y: int, radius_ratio: float, color: Color
+    def draw_sprite_at(
+        self, x: int, y: int, name: str, size_ratio: float
     ) -> None:
-        """Draw a circle in the middle of a cell.
+        """Draw a sprite in the middle of a cell.
 
-        The same method draws the player, the ghosts and the dots. The
-        size is given as a part of a cell and not in pixels, so that
-        everything stays the right size when the maze is bigger or
-        smaller.
+        The size is a part of a cell, not pixels, so sprites keep the
+        right size when the maze is bigger or smaller.
 
         Args:
             x: Column of the cell.
             y: Row of the cell.
-            radius_ratio: Size of the circle as a part of a cell, for
-                example 0.4 for the player and 0.125 for a small dot.
-            color: Colour of the circle as (red, green, blue).
+            name: Sprite name without extension, e.g. "pacgum".
+            size_ratio: Size of the sprite as a part of a cell, for
+                example 0.9 for the player and 0.25 for a pacgum.
         """
-        cx, cy = self._cell_to_centre(x, y)
-        radius = max(1, int(self.cell_size * radius_ratio))
-        self.renderer.draw_circle(cx, cy, radius, color)
+        cx, cy = self._cell_middle(x, y)
+        size = max(1, int(self.cell_size * size_ratio))
+        self.renderer.draw_image(name, cx, cy, size)
