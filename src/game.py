@@ -37,9 +37,9 @@ class Game:
             elif self.state == "INSTRUCTIONS":
                 if key == "escape":
                     self.state = "MENU"
-                self.renderer.draw_ui_image("ui/instructions.png", 0, 0)
+                self.renderer.draw_ui_image(
+                    "ui/instructions.png", 0, 0,
+                    self.renderer.width, self.renderer.height)
             self.renderer.show_frame()
 
-
         self.renderer.close()
-            

@@ -127,8 +127,9 @@ class Level:
             self.view = MazeView(self.grid, renderer)
         self.view.draw_maze()
         for (x, y) in self.pacgums:
-            self.view.draw_sprite_at(x, y, "pacgum", PACGUM_SIZE)
+            self.view.draw_sprite_at(x, y, "pacgum@4x.png", PACGUM_SIZE)
         for (x, y) in self.super_pacgums:
-            self.view.draw_sprite_at(x, y, "super_pacgum", SUPER_PACGUM_SIZE)
+            self.view.draw_sprite_at(
+                x, y, "super_pacgum@4x.png", SUPER_PACGUM_SIZE)
         self.view.draw_sprite_at(
-            self.player.x, self.player.y, "pacman", PLAYER_SIZE)
+            self.player.x, self.player.y, "pacman@4x.png", PLAYER_SIZE)

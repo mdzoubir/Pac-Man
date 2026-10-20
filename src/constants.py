@@ -51,7 +51,6 @@ DIRECTION_NAMES: Dict[int, str] = {
 SPRITES_DIR = (
     Path(__file__).resolve().parents[1] / "design" / "sprites" / "png"
 )
-SPRITE_SUFFIX = "@4x"
 
 PLAYER_SPEED = 6.0
 PLAYER_SIZE = 0.9

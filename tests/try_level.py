@@ -20,7 +20,7 @@ CONFIG = {
 
 def main() -> None:
     """Run the level until the window is closed or every dot is eaten."""
-    renderer = Renderer(800, 600)
+    renderer = Renderer()
     level = Level(Grid(REAL_MAZE), CONFIG)
     score = 0
 

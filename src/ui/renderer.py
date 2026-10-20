@@ -13,7 +13,7 @@ from string import ascii_lowercase, digits
 
 from src.constants import (
     BACKGROUND_COLOR, Color, TEXT_COLOR, WALL_COLOR,
-    SPRITES_DIR, SPRITE_SUFFIX
+    SPRITES_DIR
 )
 
 # pygame key -> name used by the rest of the game.
@@ -38,7 +38,7 @@ for number in range(1, 7):
 class Renderer:
     """Owns the game window and draws on it."""
 
-    def __init__(self, width: int = 800, height: int = 600) -> None:
+    def __init__(self, width: int = 1600, height: int = 1200) -> None:
         """Open the game window and prepare the clock and the font.
 
         Args:
@@ -56,7 +56,7 @@ class Renderer:
 
         # Shapes already drawn once, reused on every frame.
         self.rectangles: Dict[Tuple[int, int, Color], pygame.Surface] = {}
-        self.images: Dict[Tuple[str, int], pygame.Surface] = {}
+        self.images: Dict[Tuple[str, int, int], pygame.Surface] = {}
 
     def get_keys(self) -> List[str]:
         """Read the keys pressed during this frame.
@@ -139,22 +139,26 @@ class Renderer:
         """
         self.screen.blit(self.font.render(text, True, color), (x, y))
 
-    def load_image(self, name: str, size: int) -> pygame.Surface:
-        """Load a sprite and resize it to a square, once per size.
+    def load_image(
+        self, filename: str, width: int, height: int
+    ) -> pygame.Surface:
+        """Load a sprite and resize it to width x height, once per size.
 
         Args:
-            name: Sprite name without extension, e.g. "pacman_right_0".
-            size: Width and height of the result, in pixels.
+            filename: Sprite file name, with its extension, under
+                SPRITES_DIR (for example "pacman@4x.png").
+            width: Width of the result, in pixels.
+            height: Height of the result, in pixels.
 
         Returns:
             The resized image. Exits with a message if the file cannot
             be loaded.
         """
-        key = (name, size)
+        key = (filename, width, height)
         if key in self.images:
             return self.images[key]
 
-        path = SPRITES_DIR / f"{name}{SPRITE_SUFFIX}.png"
+        path = SPRITES_DIR / filename
         try:
             source = pygame.image.load(str(path))
         except Exception as e:
@@ -162,10 +166,11 @@ class Renderer:
             sys.exit(1)
 
         src_w, src_h = source.get_size()
-        scaled = pygame.Surface((size, size), pygame.SRCALPHA)
-        for y in range(size):
-            for x in range(size):
-                color = source.get_at((x * src_w // size, y * src_h // size))
+        scaled = pygame.Surface((width, height), pygame.SRCALPHA)
+        for y in range(height):
+            for x in range(width):
+                color = source.get_at(
+                    (x * src_w // width, y * src_h // height))
                 scaled.set_at((x, y), color)
         self.images[key] = scaled
         return scaled
@@ -173,14 +178,10 @@ class Renderer:
     def draw_image(
             self, name: str, center_x: int, center_y: int, size: int
             ) -> None:
-        image = self.load_image(name, size)
+        image = self.load_image(name, size, size)
         self.screen.blit(image, (center_x - size // 2, center_y - size // 2))
 
-    def draw_ui_image(self, name: str, x: int, y: int) -> None:
-        """Load and draw a UI image at its original size and top-left position."""
-        path = SPRITES_DIR / name
-        try:
-            image = pygame.image.load(str(path)).convert_alpha()
-        except (pygame.error, OSError) as e:
-            raise ValueError(f"Cannot load UI image {path}: {e}") from e
-        self.screen.blit(image, (x, y))
+    def draw_ui_image(
+        self, name: str, x: int, y: int, width: int, height: int
+    ):
+        self.screen.blit(self.load_image(name, width, height), (x, y))
