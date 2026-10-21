@@ -4,7 +4,7 @@ import random
 from typing import Any, Dict, List, Optional, Set
 from src.constants import (
     GHOST_SIZE, GHOST_SPEED, INVINCIBLE_TIME, PACGUM_SIZE, PLAYER_SIZE,
-    PLAYER_SPEED, SUPER_PACGUM_SIZE, Position)
+    PLAYER_SPEED, RUN_AWAY_DURATION, SUPER_PACGUM_SIZE, Position)
 from src.entities.ghost import Ghost
 from src.grid import Grid
 from src.ui.renderer import Renderer
@@ -40,6 +40,7 @@ class Level:
         self.invincible_timer = 0.0
         self.lost_life = False
 
+        self.frightened_timer = 0.0
         # cheat mode
         self.invincible = False
         self.ghosts_frozen = False
@@ -110,6 +111,9 @@ class Level:
             return self.points_per_pacgum
         if pos in self.super_pacgums:
             self.super_pacgums.remove(pos)
+            self.frightened_timer = RUN_AWAY_DURATION
+            for ghost in self.ghosts:
+                ghost.state = "frightened"
             return self.points_per_super_pacgum
         return 0
 
@@ -123,6 +127,12 @@ class Level:
             The points won during this frame.
         """
         self.invincible_timer = max(0.0, self.invincible_timer - dt)
+
+        if self.frightened_timer > 0:
+            self.frightened_timer = max(0, self.frightened_timer - dt)
+            if self.frightened_timer == 0:
+                for g in self.ghosts:
+                    g.state = "chase"
         point = 0
         for cell in self.player.move(dt, self.grid):
             point += self._eat(cell)
@@ -131,6 +141,7 @@ class Level:
             ghost.target = (self.player.x, self.player.y)
             ghost.move(dt, self.grid)
 
+        # if the player caught
         caught = self.player_caught()
         if caught and self.invincible_timer == 0 and not self.invincible:
             self.lost_life = True

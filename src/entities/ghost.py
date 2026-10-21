@@ -32,6 +32,9 @@ class Ghost(Entity):
             distance = ((px - self.target[0]) ** 2
                         + (py - self.target[1]) ** 2)
             distances.append(distance)
-        best = neighbours[distances.index(min(distances))]
+        if self.state == "frightened":
+            best = neighbours[distances.index(max(distances))]
+        else:
+            best = neighbours[distances.index(min(distances))]
         offset = (best[0] - self.x, best[1] - self.y)
         self.direction = OFFSET_TO_DIRECTION[offset]
