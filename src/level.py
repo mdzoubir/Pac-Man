@@ -3,7 +3,7 @@
 import random
 from typing import Any, Dict, List, Optional, Set
 from src.constants import (
-    GHOST_SIZE, GHOST_SPEED, PACGUM_SIZE, PLAYER_SIZE,
+    GHOST_SIZE, GHOST_SPEED, INVINCIBLE_TIME, PACGUM_SIZE, PLAYER_SIZE,
     PLAYER_SPEED, SUPER_PACGUM_SIZE, Position)
 from src.entities.ghost import Ghost
 from src.grid import Grid
@@ -37,6 +37,8 @@ class Level:
             Ghost(i, cx, cy, GHOST_SPEED, "chase", self.player_start)
             for i, (cx, cy) in enumerate(self.corners)
         ]
+        self.invincible_timer = 0.0
+        self.lost_life = False
 
         # cheat mode
         self.invincible = False
@@ -120,12 +122,21 @@ class Level:
         Returns:
             The points won during this frame.
         """
+        self.invincible_timer = max(0.0, self.invincible_timer - dt)
         point = 0
         for cell in self.player.move(dt, self.grid):
             point += self._eat(cell)
+
         for ghost in self.ghosts:
             ghost.target = (self.player.x, self.player.y)
             ghost.move(dt, self.grid)
+
+        caught = self.player_caught()
+        if caught and self.invincible_timer == 0 and not self.invincible:
+            self.lost_life = True
+            self.player.respawn(self.grid)
+            self.invincible_timer = INVINCIBLE_TIME
+
         return point
 
     def draw(self, renderer: Renderer) -> None:
