@@ -1,0 +1,35 @@
+from typing import Optional, Tuple
+
+from src.constants import MOVES, OFFSET_TO_DIRECTION
+from src.entities.entity import Entity
+from src.grid import Grid
+
+
+class Ghost(Entity):
+    def __init__(
+            self, ghost_id: int, x: int, y: int, speed: float,
+            state: str, target: Optional[Tuple[int, int]]
+    ) -> None:
+        super().__init__(x, y, speed)
+        self.ghost_id = ghost_id
+        self.state = state
+        self.target = target
+
+    # Greedy distance + no reversale
+    def choose_direction(self, grid: Grid) -> None:
+        if self.target is None:
+            return None
+        neighbours = grid.neighbours(self.x, self.y)
+        if self.direction is not None:
+            dx, dy = MOVES[self.direction]
+            came_from = (self.x - dx, self.y - dy)
+            if came_from in neighbours and len(neighbours) > 1:
+                neighbours.remove(came_from)
+        distances = []
+        for px, py in neighbours:
+            distance = ((px - self.target[0]) ** 2
+                        + (py - self.target[1]) ** 2)
+            distances.append(distance)
+        best = neighbours[distances.index(min(distances))]
+        offset = (best[0] - self.x, best[1] - self.y)
+        self.direction = OFFSET_TO_DIRECTION[offset]

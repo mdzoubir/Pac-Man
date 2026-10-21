@@ -1,4 +1,5 @@
 from src.config_loader import Config
+from src.constants import BACKGROUND_COLOR
 from src.ui.renderer import Renderer
 from src.ui.menu import draw_main_menu
 
@@ -31,7 +32,7 @@ class Game:
                         elif self.selected_option == 3:
                             self.running = False
 
-            self.renderer.clear_screen((155, 188, 15))
+            self.renderer.clear_screen(BACKGROUND_COLOR)
             if self.state == "MENU":
                 draw_main_menu(self.renderer, self.selected_option)
             elif self.state == "INSTRUCTIONS":

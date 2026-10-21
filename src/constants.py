@@ -12,11 +12,10 @@ Color = Tuple[int, int, int]
 
 BACKGROUND_COLOR: Color = (155, 188, 15)
 WALL_COLOR: Color = (15, 56, 15)
-PACGUM_COLOR: Color = (48, 98, 48)
-SUPER_PACGUM_COLOR: Color = (15, 56, 15)
+PACGUM_COLOR: Color = (255, 184, 151)
+SUPER_PACGUM_COLOR: Color = (255, 255, 255)
 PLAYER_COLOR: Color = (255, 255, 0)
 TEXT_COLOR: Color = (255, 255, 255)
-COLOR_42: Color = (48, 98, 48)
 
 # Directions. Each one is also the wall bit of A-Maze-ing for that side:
 # 1 = North, 2 = East, 4 = South, 8 = West.
@@ -31,6 +30,24 @@ MOVES: Dict[int, Tuple[int, int]] = {
     EAST: (1, 0),
     SOUTH: (0, 1),
     WEST: (-1, 0)
+}
+
+# The reverse of MOVES: an offset (dx, dy) between two touching cells ->
+# the direction that goes that way.
+OFFSET_TO_DIRECTION: Dict[Position, int] = {
+    (0, -1): 1,
+    (1, 0): 2,
+    (0, 1): 4,
+    (-1, 0): 8,
+}
+
+# A direction -> the opposite direction, for the "don't turn back the way
+# you came" rule (a ghost only reverses when it has no other choice).
+OPPOSITE: Dict[int, int] = {
+    NORTH: SOUTH,
+    SOUTH: NORTH,
+    EAST: WEST,
+    WEST: EAST,
 }
 
 # Key name (from Renderer.get_keys) -> direction.
@@ -51,10 +68,14 @@ DIRECTION_NAMES: Dict[int, str] = {
 SPRITES_DIR = (
     Path(__file__).resolve().parents[1] / "design" / "sprites" / "png"
 )
+SPRITE_SUFFIX = "@4x"
 
 PLAYER_SPEED = 6.0
+GHOST_SPEED = 5.0
 PLAYER_SIZE = 0.9
-PACGUM_SIZE = 0.25
-SUPER_PACGUM_SIZE = 0.6
+GHOST_SIZE = 0.9
+
+PACGUM_SIZE = 0.5
+SUPER_PACGUM_SIZE = 1
 
 HUD_HEIGHT = 40

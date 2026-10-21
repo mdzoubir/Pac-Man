@@ -1,3 +1,4 @@
+from src.constants import BACKGROUND_COLOR, WALL_COLOR
 from src.ui.renderer import Renderer
 
 
@@ -18,13 +19,13 @@ def draw_main_menu(renderer: Renderer, selected_option: int) -> None:
     menu_y = s(240)
 
     renderer.draw_rectangle(
-        menu_x, menu_y, menu_width, menu_height, (15, 56, 15)
+        menu_x, menu_y, menu_width, menu_height, WALL_COLOR
     )
 
     renderer.draw_rectangle(
         menu_x + s(4), menu_y + s(4),
         menu_width - s(8), menu_height - s(8),
-        (155, 188, 15)
+        BACKGROUND_COLOR
     )
 
     option_width = s(304)
