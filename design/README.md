@@ -8,6 +8,8 @@ design/
 ├── README.md                 this spec
 ├── screens/NN-name.png       mockup of each screen, 800 × 600
 ├── screens/NN-name.html      same mockup, open in a browser
+├── fonts/                    Silkscreen .ttf + license (OFL)
+├── ui-sheet.png              preview of every UI image (section 9)
 └── sprites/
     ├── sprites.json          every sprite frame as a 16 × 16 pixel grid
     ├── png/<name>.png        each frame at real size (16 × 16)
@@ -141,3 +143,39 @@ PAUSE ── Main menu ──▶ MENU
 1. Cheat keys F1–F6 as listed above.
 2. What happens when the timer reaches 0 (proposed: lose a life).
 3. Moving the HUD from the bottom (current `maze_view.py`) to the top.
+
+## 9. UI images (font, keys, buttons, badges, icons)
+
+Everything is under `sprites/png/ui/`, so the renderer loads it with
+`draw_ui_image("ui/...", x, y, width, height)`. Preview of all of it:
+`design/ui-sheet.png`. Font files and license: `design/fonts/`.
+
+| Folder | What | Size |
+|---|---|---|
+| `ui/font/{regular,bold}/{dark,light}/<char>.png` | one image per character: `A`–`Z`, `0`–`9`, symbols (`colon`, `exclamation`, `question`, `period`, `comma`, `dash`, `slash`, `hash`, `apostrophe`, `quote`, `lparen`, `rparen`, `plus`, `percent`, `ampersand`, `asterisk`, `equals`, `less`, `greater`, `underscore`, `space`) and extra glyphs (`arrow_up`, `arrow_down`, `arrow_left`, `arrow_right`, `cursor` ▶, `dot` ·). `dark` = DARKEST, for light backgrounds; `light` = LIGHTEST, for dark backgrounds | 7 px high, width per char in `font.json` |
+| `ui/font/font.json` | char → file name, `width` (regular) and `bold_width` | — |
+| `ui/keys/<key>.png`, `<key>-pressed.png` | key caps: `up down left right w a s d p esc enter space backspace f1`–`f6` | 30 px high |
+| `ui/buttons/<word>-normal.png`, `-selected.png` | `save skip ok back retry quit` | 200 × 50 |
+| `ui/badges/<name>.png` | `cheat-on new-best paused ready` | 26 px high |
+| `ui/slots/empty.png`, `cursor.png` | name entry slot | 38 × 46 |
+| `ui/titles/<name>.png`, `<name>-light.png` | ready-made bold titles: `game-over you-win` (40 px capitals), `how-to-play highscores paused ready clear` (25 px), `controls points cheat-mode` (15 px) | — |
+| `ui/icons/<name>.png`, `@4x` | `heart clock trophy star lock` | 16 × 16 |
+
+### Drawing text with the font
+
+The letters are pixel art at their real size: a capital letter is 5 px
+high, starting 1 px below the top of the 7 px image. Draw them bigger
+with a whole number `k` so they stay sharp (`k = 2` → 10 px capitals,
+like the menu text; `k = 3` → name slots; `k = 4` → 20 px):
+
+```
+x_now = x
+for each char in the text:
+    w = font.json width of char
+    draw_ui_image("ui/font/regular/dark/<file>", x_now, y, w * k, 7 * k)
+    x_now += w * k
+```
+
+Each image already has 1 px of space on both sides, so the letters
+need no extra gap. Text width = sum of the widths × `k`, which also
+gives the x to centre it: `(screen_width - text_width) // 2`.

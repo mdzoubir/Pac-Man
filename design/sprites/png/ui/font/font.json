@@ -1,0 +1,316 @@
+{
+ "height": 7,
+ "cap_top": 1,
+ "cap_height": 5,
+ "chars": {
+  "A": {
+   "file": "A.png",
+   "width": 6,
+   "bold_width": 7
+  },
+  "B": {
+   "file": "B.png",
+   "width": 6,
+   "bold_width": 7
+  },
+  "C": {
+   "file": "C.png",
+   "width": 6,
+   "bold_width": 7
+  },
+  "D": {
+   "file": "D.png",
+   "width": 6,
+   "bold_width": 7
+  },
+  "E": {
+   "file": "E.png",
+   "width": 5,
+   "bold_width": 6
+  },
+  "F": {
+   "file": "F.png",
+   "width": 5,
+   "bold_width": 6
+  },
+  "G": {
+   "file": "G.png",
+   "width": 6,
+   "bold_width": 7
+  },
+  "H": {
+   "file": "H.png",
+   "width": 6,
+   "bold_width": 7
+  },
+  "I": {
+   "file": "I.png",
+   "width": 3,
+   "bold_width": 4
+  },
+  "J": {
+   "file": "J.png",
+   "width": 6,
+   "bold_width": 7
+  },
+  "K": {
+   "file": "K.png",
+   "width": 6,
+   "bold_width": 7
+  },
+  "L": {
+   "file": "L.png",
+   "width": 5,
+   "bold_width": 6
+  },
+  "M": {
+   "file": "M.png",
+   "width": 7,
+   "bold_width": 8
+  },
+  "N": {
+   "file": "N.png",
+   "width": 7,
+   "bold_width": 8
+  },
+  "O": {
+   "file": "O.png",
+   "width": 6,
+   "bold_width": 7
+  },
+  "P": {
+   "file": "P.png",
+   "width": 6,
+   "bold_width": 7
+  },
+  "Q": {
+   "file": "Q.png",
+   "width": 6,
+   "bold_width": 7
+  },
+  "R": {
+   "file": "R.png",
+   "width": 6,
+   "bold_width": 7
+  },
+  "S": {
+   "file": "S.png",
+   "width": 6,
+   "bold_width": 7
+  },
+  "T": {
+   "file": "T.png",
+   "width": 5,
+   "bold_width": 6
+  },
+  "U": {
+   "file": "U.png",
+   "width": 6,
+   "bold_width": 7
+  },
+  "V": {
+   "file": "V.png",
+   "width": 7,
+   "bold_width": 8
+  },
+  "W": {
+   "file": "W.png",
+   "width": 7,
+   "bold_width": 8
+  },
+  "X": {
+   "file": "X.png",
+   "width": 7,
+   "bold_width": 8
+  },
+  "Y": {
+   "file": "Y.png",
+   "width": 7,
+   "bold_width": 8
+  },
+  "Z": {
+   "file": "Z.png",
+   "width": 5,
+   "bold_width": 6
+  },
+  "0": {
+   "file": "0.png",
+   "width": 6,
+   "bold_width": 7
+  },
+  "1": {
+   "file": "1.png",
+   "width": 5,
+   "bold_width": 6
+  },
+  "2": {
+   "file": "2.png",
+   "width": 6,
+   "bold_width": 7
+  },
+  "3": {
+   "file": "3.png",
+   "width": 6,
+   "bold_width": 7
+  },
+  "4": {
+   "file": "4.png",
+   "width": 6,
+   "bold_width": 7
+  },
+  "5": {
+   "file": "5.png",
+   "width": 6,
+   "bold_width": 7
+  },
+  "6": {
+   "file": "6.png",
+   "width": 6,
+   "bold_width": 7
+  },
+  "7": {
+   "file": "7.png",
+   "width": 6,
+   "bold_width": 7
+  },
+  "8": {
+   "file": "8.png",
+   "width": 6,
+   "bold_width": 7
+  },
+  "9": {
+   "file": "9.png",
+   "width": 6,
+   "bold_width": 7
+  },
+  " ": {
+   "file": "space.png",
+   "width": 4,
+   "bold_width": 4
+  },
+  ":": {
+   "file": "colon.png",
+   "width": 3,
+   "bold_width": 4
+  },
+  "!": {
+   "file": "exclamation.png",
+   "width": 3,
+   "bold_width": 4
+  },
+  "?": {
+   "file": "question.png",
+   "width": 6,
+   "bold_width": 7
+  },
+  ".": {
+   "file": "period.png",
+   "width": 3,
+   "bold_width": 4
+  },
+  ",": {
+   "file": "comma.png",
+   "width": 4,
+   "bold_width": 5
+  },
+  "-": {
+   "file": "dash.png",
+   "width": 5,
+   "bold_width": 6
+  },
+  "/": {
+   "file": "slash.png",
+   "width": 5,
+   "bold_width": 6
+  },
+  "#": {
+   "file": "hash.png",
+   "width": 7,
+   "bold_width": 8
+  },
+  "'": {
+   "file": "apostrophe.png",
+   "width": 3,
+   "bold_width": 4
+  },
+  "\"": {
+   "file": "quote.png",
+   "width": 5,
+   "bold_width": 6
+  },
+  "(": {
+   "file": "lparen.png",
+   "width": 4,
+   "bold_width": 5
+  },
+  ")": {
+   "file": "rparen.png",
+   "width": 4,
+   "bold_width": 5
+  },
+  "+": {
+   "file": "plus.png",
+   "width": 7,
+   "bold_width": 8
+  },
+  "%": {
+   "file": "percent.png",
+   "width": 7,
+   "bold_width": 8
+  },
+  "&": {
+   "file": "ampersand.png",
+   "width": 6,
+   "bold_width": 7
+  },
+  "*": {
+   "file": "asterisk.png",
+   "width": 7,
+   "bold_width": 8
+  },
+  "=": {
+   "file": "equals.png",
+   "width": 5,
+   "bold_width": 6
+  },
+  "<": {
+   "file": "less.png",
+   "width": 5,
+   "bold_width": 6
+  },
+  ">": {
+   "file": "greater.png",
+   "width": 5,
+   "bold_width": 6
+  },
+  "_": {
+   "file": "underscore.png",
+   "width": 6,
+   "bold_width": 7
+  },
+  "{arrow_up}": {
+   "file": "arrow_up.png",
+   "width": 7
+  },
+  "{arrow_down}": {
+   "file": "arrow_down.png",
+   "width": 7
+  },
+  "{arrow_left}": {
+   "file": "arrow_left.png",
+   "width": 7
+  },
+  "{arrow_right}": {
+   "file": "arrow_right.png",
+   "width": 7
+  },
+  "{cursor}": {
+   "file": "cursor.png",
+   "width": 6
+  },
+  "{dot}": {
+   "file": "dot.png",
+   "width": 5
+  }
+ }
+}

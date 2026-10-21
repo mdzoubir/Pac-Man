@@ -1,5 +1,5 @@
 from src.config_loader import Config
-from src.constants import BACKGROUND_COLOR
+from src.constants import BACKGROUND_COLOR, KEY_TO_DIRECTION
 from src.ui.renderer import Renderer
 from src.ui.menu import draw_main_menu
 from src.level import Level
@@ -18,7 +18,6 @@ class Game:
     def run(self) -> None:
         """Process input, update active gameplay, and draw each frame."""
         dt = 0.0
-
         try:
             while self.running:
                 for key in self.renderer.get_keys():
@@ -67,25 +66,12 @@ class Game:
                         elif key == "p":
                             self.state = "PLAYING"
 
-            self.renderer.clear_screen(BACKGROUND_COLOR)
-            if self.state == "MENU":
-                draw_main_menu(self.renderer, self.selected_option)
-            elif self.state == "PLAYING":
-                self.level.draw(self.renderer)
-            elif self.state == "INSTRUCTIONS":
-                self.renderer.draw_ui_image(
-                    "ui/instructions.png", 0, 0,
-                    self.renderer.width, self.renderer.height
-                )
-            elif self.state == "PAUSED":
-                self.level.draw(self.renderer)
-                # i have to make the mase bold
+                if not self.running:
+                    break
 
-                # 2. Advance gameplay only while playing.
                 if self.state == "PLAYING":
                     self.level.update(dt)
 
-                # 3. Draw the current screen, including any pause overlay.
                 self.renderer.clear_screen(BACKGROUND_COLOR)
 
                 if self.state == "MENU":
