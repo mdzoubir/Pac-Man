@@ -9,7 +9,7 @@ built, so that nothing has to be recalculated on every frame.
 
 from typing import Tuple
 
-from src.constants import WALL_COLOR, NORTH, WEST, HUD_HEIGHT
+from src.constants import BACKGROUND_COLOR, TEXT_COLOR, WALL_COLOR, NORTH, WEST, HUD_HEIGHT
 from src.grid import Grid
 from src.ui.renderer import Renderer
 
@@ -48,9 +48,9 @@ class MazeView:
             self.renderer.width - (self.cell_size * self.grid.width)
         ) // 2
         self.offset_y = (
-            self.renderer.height - HUD_HEIGHT -
+            self.renderer.height -
             (self.cell_size * self.grid.height)
-        ) // 2
+        ) // 2 + HUD_HEIGHT
 
     def _cell_to_pixel(self, x: int, y: int) -> Pixel:
         """Give the top left pixel of a cell.
@@ -84,6 +84,14 @@ class MazeView:
         """
         px, py = self._cell_to_pixel(x, y)
         return (px + self.cell_size // 2, py + self.cell_size // 2)
+
+    def draw_hud(self) -> None:
+        # big bg green box
+        self.renderer.draw_rectangle(
+            0, 0, self.renderer.width, self.offset_y - 10,
+            WALL_COLOR)
+        self.renderer.draw_text(
+            "SCORE 0888", self.offset_x, self.offset_y // 2, BACKGROUND_COLOR)
 
     def draw_maze(self) -> None:
         """Draw every wall of the maze.

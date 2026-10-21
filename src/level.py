@@ -159,13 +159,14 @@ class Level:
         if self.view is None:
             self.view = MazeView(self.grid, renderer)
         self.view.draw_maze()
+        self.view.draw_hud()
         for (x, y) in self.pacgums:
             self.view.draw_sprite_at(x, y, "pacgum@4x.png", PACGUM_SIZE)
         for (x, y) in self.super_pacgums:
             self.view.draw_sprite_at(
                 x, y, "super_pacgum@4x.png", SUPER_PACGUM_SIZE)
         self.view.draw_sprite_at(
-            self.player.x, self.player.y, "pacman@4x.png", PLAYER_SIZE)
+            self.player.x, self.player.y, "pacman.png", PLAYER_SIZE)
         colors = ["blinky", "pinky", "inky", "clyde"]
         for ghost in self.ghosts:
             name = f"ghost_{colors[ghost.ghost_id]}_right_a@4x.png"
