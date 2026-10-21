@@ -4,7 +4,6 @@ from src.ui.renderer import Renderer
 from src.ui.menu import draw_main_menu
 from src.level import Level
 from src.grid import Grid
-from src.constants import KEY_TO_DIRECTION
 from tests.fake_maze import REAL_MAZE
 
 
@@ -54,7 +53,7 @@ class Game:
                 )
             elif self.state == "PAUSED":
                 self.level.draw(self.renderer)
-                # i have to make the mase bold 
+                # i have to make the mase bold
 
             dt = self.renderer.show_frame()
 
