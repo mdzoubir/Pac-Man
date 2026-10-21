@@ -17,45 +17,82 @@ class Game:
         self.selected_option = 0
 
     def run(self) -> None:
+        """Process input, update active gameplay, and draw each frame."""
         dt = 0.0
 
-        while self.running:
-            for key in self.renderer.get_keys():
-                if key == "quit":
-                    self.running = False
+        try:
+            while self.running:
+                for key in self.renderer.get_keys():
+                    if key == "quit":
+                        self.running = False
+                        break
 
-                elif self.state == "MENU":
-                    if key == "down":
-                        self.selected_option = (self.selected_option + 1) % 4
-                    elif key == "up":
-                        self.selected_option = (self.selected_option - 1) % 4
-                    elif key == "enter":
-                        if self.selected_option == 0:
-                            self.level = Level(
-                                Grid(REAL_MAZE), self.config.values
-                            )
+                    if self.state == "MENU":
+                        if key == "down":
+                            self.selected_option = (
+                                self.selected_option + 1
+                            ) % 4
+                        elif key == "up":
+                            self.selected_option = (
+                                self.selected_option - 1
+                            ) % 4
+                        elif key == "enter":
+                            if self.selected_option == 0:
+                                self.level = Level(
+                                    Grid(REAL_MAZE), self.config.values
+                                )
+                                self.state = "PLAYING"
+                            elif self.selected_option == 1:
+                                self.state = "HIGHSCORES"
+                            elif self.selected_option == 2:
+                                self.state = "INSTRUCTIONS"
+                            elif self.selected_option == 3:
+                                self.running = False
+                                break
+
+                    elif self.state in ("INSTRUCTIONS", "HIGHSCORES"):
+                        if key == "escape":
+                            self.state = "MENU"
+
+                    elif self.state == "PLAYING":
+                        if key == "escape":
+                            self.state = "MENU"
+                        elif key == "p":
+                            self.state = "PAUSED"
+                        elif key in KEY_TO_DIRECTION:
+                            self.level.set_direction(KEY_TO_DIRECTION[key])
+
+                    elif self.state == "PAUSED":
+                        if key == "escape":
+                            self.state = "MENU"
+                        elif key == "p":
                             self.state = "PLAYING"
-                        elif self.selected_option == 1:
-                            self.state = "HIGHSCORES"
-                        elif self.selected_option == 2:
-                            self.state = "INSTRUCTIONS"
-                        elif self.selected_option == 3:
-                            self.running = False
 
-            self.renderer.clear_screen(BACKGROUND_COLOR)
-            if self.state == "MENU":
-                draw_main_menu(self.renderer, self.selected_option)
-            elif self.state == "PLAYING":
-                self.level.draw(self.renderer)
-            elif self.state == "INSTRUCTIONS":
-                self.renderer.draw_ui_image(
-                    "ui/instructions.png", 0, 0,
-                    self.renderer.width, self.renderer.height
-                )
-            elif self.state == "PAUSED":
-                self.level.draw(self.renderer)
-                # i have to make the mase bold 
+                if not self.running:
+                    break
 
-            dt = self.renderer.show_frame()
+                # 2. Advance gameplay only while playing.
+                if self.state == "PLAYING":
+                    self.level.update(dt)
 
-        self.renderer.close()
+                # 3. Draw the current screen, including any pause overlay.
+                self.renderer.clear_screen(BACKGROUND_COLOR)
+
+                if self.state == "MENU":
+                    draw_main_menu(self.renderer, self.selected_option)
+                elif self.state in ("PLAYING", "PAUSED"):
+                    self.level.draw(self.renderer)
+                    if self.state == "PAUSED":
+                        self.renderer.draw_text(
+                            "PAUSED", self.renderer.width // 2 - 60,
+                            self.renderer.height // 2 - 18,
+                        )
+                elif self.state == "INSTRUCTIONS":
+                    self.renderer.draw_ui_image(
+                        "ui/instructions.png", 0, 0,
+                        self.renderer.width, self.renderer.height,
+                    )
+
+                dt = self.renderer.show_frame()
+        finally:
+            self.renderer.close()
