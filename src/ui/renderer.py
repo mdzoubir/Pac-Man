@@ -183,5 +183,5 @@ class Renderer:
 
     def draw_ui_image(
         self, name: str, x: int, y: int, width: int, height: int
-    ):
+    ) -> None:
         self.screen.blit(self.load_image(name, width, height), (x, y))

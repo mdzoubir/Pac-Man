@@ -78,7 +78,7 @@ class Config:
         try:
             config = json.loads(cleaned)
         except json.JSONDecodeError as e:
-            raise ValueError("invalid JSON")
+            raise ValueError("invalid JSON", e)
 
         if not isinstance(config, dict):
             note(f"config must be a JSON object, got {type(config).__name__}")

@@ -51,9 +51,10 @@ class Entity:
             knows where to eat. An empty list otherwise.
         """
         self.timer += dt
-        if self.timer * self.speed < 1:
+        step_duration = 1.0 / self.speed
+        if self.timer < step_duration:
             return []
-        self.timer = 0.0
+        self.timer -= step_duration
 
         self.choose_direction(grid)
         if self.direction is None:

@@ -3,8 +3,8 @@
 import random
 from typing import Any, Dict, List, Optional, Set
 from src.constants import (
-    GHOST_SIZE, GHOST_SPEED, PACGUM_SIZE, PLAYER_SIZE,
-    PLAYER_SPEED, SUPER_PACGUM_SIZE, Position)
+    GHOST_SIZE, GHOST_SPEED, INVINCIBLE_TIME, PACGUM_SIZE, PLAYER_SIZE,
+    PLAYER_SPEED, RUN_AWAY_DURATION, SUPER_PACGUM_SIZE, Position)
 from src.entities.ghost import Ghost
 from src.grid import Grid
 from src.ui.renderer import Renderer
@@ -37,6 +37,10 @@ class Level:
             Ghost(i, cx, cy, GHOST_SPEED, "chase", self.player_start)
             for i, (cx, cy) in enumerate(self.corners)
         ]
+        self.invincible_timer = 0.0
+        self.lost_life = False
+
+        self.frightened_timer = 0.0
         # cheat mode
         self.invincible = False
         self.ghosts_frozen = False
@@ -87,8 +91,11 @@ class Level:
         self.player.wanted = direction
 
     def player_caught(self) -> bool:
-        """Say whether a ghost caught the player since the last call."""
-        return False
+        """Say whether a ghost is on the same cell as the player."""
+        return any(
+            ghost.x == self.player.x and ghost.y == self.player.y
+            for ghost in self.ghosts
+        )
 
     def _eat(self, pos: Position) -> int:
         """Eat what is on a cell.
@@ -104,6 +111,9 @@ class Level:
             return self.points_per_pacgum
         if pos in self.super_pacgums:
             self.super_pacgums.remove(pos)
+            self.frightened_timer = RUN_AWAY_DURATION
+            for ghost in self.ghosts:
+                ghost.state = "frightened"
             return self.points_per_super_pacgum
         return 0
 
@@ -116,12 +126,28 @@ class Level:
         Returns:
             The points won during this frame.
         """
+        self.invincible_timer = max(0.0, self.invincible_timer - dt)
+
+        if self.frightened_timer > 0:
+            self.frightened_timer = max(0, self.frightened_timer - dt)
+            if self.frightened_timer == 0:
+                for g in self.ghosts:
+                    g.state = "chase"
         point = 0
         for cell in self.player.move(dt, self.grid):
             point += self._eat(cell)
+
         for ghost in self.ghosts:
             ghost.target = (self.player.x, self.player.y)
             ghost.move(dt, self.grid)
+
+        # if the player caught
+        caught = self.player_caught()
+        if caught and self.invincible_timer == 0 and not self.invincible:
+            self.lost_life = True
+            self.player.respawn(self.grid)
+            self.invincible_timer = INVINCIBLE_TIME
+
         return point
 
     def draw(self, renderer: Renderer) -> None:
@@ -133,13 +159,14 @@ class Level:
         if self.view is None:
             self.view = MazeView(self.grid, renderer)
         self.view.draw_maze()
+        self.view.draw_hud()
         for (x, y) in self.pacgums:
             self.view.draw_sprite_at(x, y, "pacgum@4x.png", PACGUM_SIZE)
         for (x, y) in self.super_pacgums:
             self.view.draw_sprite_at(
                 x, y, "super_pacgum@4x.png", SUPER_PACGUM_SIZE)
         self.view.draw_sprite_at(
-            self.player.x, self.player.y, "pacman@4x.png", PLAYER_SIZE)
+            self.player.x, self.player.y, "pacman.png", PLAYER_SIZE)
         colors = ["blinky", "pinky", "inky", "clyde"]
         for ghost in self.ghosts:
             name = f"ghost_{colors[ghost.ghost_id]}_right_a@4x.png"

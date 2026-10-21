@@ -4,7 +4,6 @@ from src.ui.renderer import Renderer
 from src.ui.menu import draw_main_menu
 from src.level import Level
 from src.grid import Grid
-from src.constants import KEY_TO_DIRECTION
 from tests.fake_maze import REAL_MAZE
 
 
@@ -68,8 +67,19 @@ class Game:
                         elif key == "p":
                             self.state = "PLAYING"
 
-                if not self.running:
-                    break
+            self.renderer.clear_screen(BACKGROUND_COLOR)
+            if self.state == "MENU":
+                draw_main_menu(self.renderer, self.selected_option)
+            elif self.state == "PLAYING":
+                self.level.draw(self.renderer)
+            elif self.state == "INSTRUCTIONS":
+                self.renderer.draw_ui_image(
+                    "ui/instructions.png", 0, 0,
+                    self.renderer.width, self.renderer.height
+                )
+            elif self.state == "PAUSED":
+                self.level.draw(self.renderer)
+                # i have to make the mase bold
 
                 # 2. Advance gameplay only while playing.
                 if self.state == "PLAYING":
