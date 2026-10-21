@@ -37,6 +37,7 @@ class Level:
             Ghost(i, cx, cy, GHOST_SPEED, "chase", self.player_start)
             for i, (cx, cy) in enumerate(self.corners)
         ]
+
         # cheat mode
         self.invincible = False
         self.ghosts_frozen = False
@@ -87,8 +88,11 @@ class Level:
         self.player.wanted = direction
 
     def player_caught(self) -> bool:
-        """Say whether a ghost caught the player since the last call."""
-        return False
+        """Say whether a ghost is on the same cell as the player."""
+        return any(
+            ghost.x == self.player.x and ghost.y == self.player.y
+            for ghost in self.ghosts
+        )
 
     def _eat(self, pos: Position) -> int:
         """Eat what is on a cell.

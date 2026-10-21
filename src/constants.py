@@ -12,9 +12,6 @@ Color = Tuple[int, int, int]
 
 BACKGROUND_COLOR: Color = (155, 188, 15)
 WALL_COLOR: Color = (15, 56, 15)
-PACGUM_COLOR: Color = (255, 184, 151)
-SUPER_PACGUM_COLOR: Color = (255, 255, 255)
-PLAYER_COLOR: Color = (255, 255, 0)
 TEXT_COLOR: Color = (255, 255, 255)
 
 # Directions. Each one is also the wall bit of A-Maze-ing for that side:
@@ -79,3 +76,5 @@ PACGUM_SIZE = 0.5
 SUPER_PACGUM_SIZE = 1
 
 HUD_HEIGHT = 40
+
+INVINCIBLE_TIME = 1.5

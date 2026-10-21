@@ -20,6 +20,8 @@ class Ghost(Entity):
         if self.target is None:
             return None
         neighbours = grid.neighbours(self.x, self.y)
+        if not neighbours:
+            return None
         if self.direction is not None:
             dx, dy = MOVES[self.direction]
             came_from = (self.x - dx, self.y - dy)
