@@ -3,8 +3,9 @@
 import random
 from typing import Any, Dict, List, Optional, Set
 from src.constants import (
-    PACGUM_SIZE, PLAYER_SIZE,
+    GHOST_SIZE, GHOST_SPEED, PACGUM_SIZE, PLAYER_SIZE,
     PLAYER_SPEED, SUPER_PACGUM_SIZE, Position)
+from src.entities.ghost import Ghost
 from src.grid import Grid
 from src.ui.renderer import Renderer
 from src.ui.maze_view import MazeView
@@ -32,7 +33,10 @@ class Level:
         self.pacgums: Set[Position] = set()
         self.super_pacgums = set(self.corners)
         self.player = Player(*self.player_start, PLAYER_SPEED)
-
+        self.ghosts = [
+            Ghost(i, cx, cy, GHOST_SPEED, "chase", self.player_start)
+            for i, (cx, cy) in enumerate(self.corners)
+        ]
         # cheat mode
         self.invincible = False
         self.ghosts_frozen = False
@@ -115,6 +119,9 @@ class Level:
         point = 0
         for cell in self.player.move(dt, self.grid):
             point += self._eat(cell)
+        for ghost in self.ghosts:
+            ghost.target = (self.player.x, self.player.y)
+            ghost.move(dt, self.grid)
         return point
 
     def draw(self, renderer: Renderer) -> None:
@@ -133,3 +140,7 @@ class Level:
                 x, y, "super_pacgum@4x.png", SUPER_PACGUM_SIZE)
         self.view.draw_sprite_at(
             self.player.x, self.player.y, "pacman@4x.png", PLAYER_SIZE)
+        colors = ["blinky", "pinky", "inky", "clyde"]
+        for ghost in self.ghosts:
+            name = f"ghost_{colors[ghost.ghost_id]}_right_a@4x.png"
+            self.view.draw_sprite_at(ghost.x, ghost.y, name, GHOST_SIZE)

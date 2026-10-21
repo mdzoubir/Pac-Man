@@ -1,4 +1,5 @@
 from src.config_loader import Config
+from src.constants import BACKGROUND_COLOR
 from src.ui.renderer import Renderer
 from src.ui.menu import draw_main_menu
 from src.level import Level
@@ -41,24 +42,7 @@ class Game:
                         elif self.selected_option == 3:
                             self.running = False
 
-                elif self.state == "PLAYING":
-                    if key == "escape" or key == "p":
-                        self.state = "PAUSED"
-                    elif key in KEY_TO_DIRECTION:
-                        self.level.set_direction(KEY_TO_DIRECTION[key])
-
-                elif self.state in ("INSTRUCTIONS", "HIGHSCORES"):
-                    if key == "escape":
-                        self.state = "MENU"
-
-            if not self.running:
-                break
-
-            if self.state == "PLAYING":
-                self.level.update(dt)
-
-            self.renderer.clear_screen((155, 188, 15))
-
+            self.renderer.clear_screen(BACKGROUND_COLOR)
             if self.state == "MENU":
                 draw_main_menu(self.renderer, self.selected_option)
             elif self.state == "PLAYING":
@@ -71,7 +55,7 @@ class Game:
             elif self.state == "PAUSED":
                 self.level.draw(self.renderer)
                 # i have to make the mase bold 
-                
+
             dt = self.renderer.show_frame()
 
         self.renderer.close()
