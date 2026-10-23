@@ -91,11 +91,10 @@ class Level:
         self.player.wanted = direction
 
     def player_caught(self) -> bool:
-        """Say whether a ghost is on the same cell as the player."""
-        return any(
-            ghost.x == self.player.x and ghost.y == self.player.y
-            for ghost in self.ghosts
-        )
+        """True once after a life is lost."""
+        cuaght = self.lost_life
+        self.lost_life = False
+        return cuaght
 
     def _eat(self, pos: Position) -> int:
         """Eat what is on a cell.
@@ -142,7 +141,10 @@ class Level:
             ghost.move(dt, self.grid)
 
         # if the player caught
-        caught = self.player_caught()
+        caught = any(
+            ghost.x == self.player.x and ghost.y == self.player.y
+            for ghost in self.ghosts
+        )
         if caught and self.invincible_timer == 0 and not self.invincible:
             self.lost_life = True
             self.player.respawn(self.grid)
