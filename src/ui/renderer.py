@@ -148,7 +148,7 @@ class Renderer:
             filename: Sprite file name, with its extension, under
                 SPRITES_DIR (for example "pacman@4x.png").
             width: Width of the result, in pixels.
-            height: Height of the result, in pixels.
+            height: Heigh of the result, in pixels.
 
         Returns:
             The resized image. Exits with a message if the file cannot
@@ -185,3 +185,32 @@ class Renderer:
         self, name: str, x: int, y: int, width: int, height: int
     ) -> None:
         self.screen.blit(self.load_image(name, width, height), (x, y))
+
+
+    def draw_sprite_text(self, text: str, x: int, y: int,
+        scale: int = 1, shade: str = "dark") -> None:
+        lookup = {':': 'colon', '/': 'slash', '!': 'exclamation'}
+        
+        if scale <= 0 or shade not in ('dark', 'light'):
+            return None
+        
+        cursor_x = x
+        for char in text.upper():
+            filename = ""
+            if char == " ":
+                cursor_x += 4 * scale
+                continue
+            if char in "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789":
+                filename = f"ui/font/regular/{shade}/{char}.png"
+            else:
+                symbol = lookup.get(char, None)
+                if symbol is None:
+                    continue
+                filename =  f"ui/font/regular/{shade}/{symbol}.png"
+
+            image = pygame.image.load(str(SPRITES_DIR / filename))
+            width, height = image.get_size()
+            self.draw_ui_image(filename, cursor_x, y, width*scale, height*scale)
+            cursor_x += (width - 1) * scale
+
+

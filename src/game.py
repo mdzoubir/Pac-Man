@@ -88,7 +88,6 @@ class Game:
                         "ui/instructions.png", 0, 0,
                         self.renderer.width, self.renderer.height,
                     )
-
                 dt = self.renderer.show_frame()
         finally:
             self.renderer.close()
