@@ -4,7 +4,8 @@ import random
 from typing import Any, Dict, List, Optional, Set
 from src.constants import (
     GHOST_SIZE, GHOST_SPEED, INVINCIBLE_TIME, PACGUM_SIZE, PLAYER_SIZE,
-    PLAYER_SPEED, RUN_AWAY_DURATION, SUPER_PACGUM_SIZE, Position)
+    PLAYER_SPEED, RUN_AWAY_DURATION, SUPER_PACGUM_SIZE, GHOST_RESPAWN_DELAY,
+    Position)
 from src.entities.ghost import Ghost
 from src.grid import Grid
 from src.ui.renderer import Renderer
@@ -128,29 +129,57 @@ class Level:
         self.invincible_timer = max(0.0, self.invincible_timer - dt)
 
         if self.frightened_timer > 0:
-            self.frightened_timer = max(0, self.frightened_timer - dt)
+            self.frightened_timer = max(0.0, self.frightened_timer - dt)
             if self.frightened_timer == 0:
                 for g in self.ghosts:
                     g.state = "chase"
-        point = 0
+
+        points = 0
         for cell in self.player.move(dt, self.grid):
-            point += self._eat(cell)
+            points += self._eat(cell)
 
         for ghost in self.ghosts:
-            ghost.target = (self.player.x, self.player.y)
-            ghost.move(dt, self.grid)
+            points += self._update_ghost(ghost, dt)
+            if self.lost_life:
+                break
 
-        # if the player caught
-        caught = any(
-            ghost.x == self.player.x and ghost.y == self.player.y
-            for ghost in self.ghosts
-        )
-        if caught and self.invincible_timer == 0 and not self.invincible:
+        return points
+
+    def _update_ghost(self, ghost: Ghost, dt: float) -> int:
+        """Move one ghost and handle its contact with the player.
+
+        Args:
+            ghost: The ghost to update.
+            dt: Time since the last frame, in seconds.
+
+        Returns:
+            The points won (200 for an eaten ghost), 0 otherwise.
+        """
+        if ghost.state == "eaten":
+            ghost.respawn_timer += dt
+            if ghost.respawn_timer >= GHOST_RESPAWN_DELAY:
+                ghost.state = "chase"
+                ghost.respawn_timer = 0.0
+            return 0
+
+        ghost.target = (self.player.x, self.player.y)
+        ghost.move(dt, self.grid)
+
+        if (ghost.x, ghost.y) != (self.player.x, self.player.y):
+            return 0
+
+        if ghost.state == "frightened":
+            ghost.x, ghost.y = ghost.home
+            ghost.respawn_timer = 0.0
+            ghost.state = "eaten"
+            return self.points_per_ghost
+
+        if (ghost.state == "chase" and self.invincible_timer == 0
+                and not self.invincible):
             self.lost_life = True
             self.player.respawn(self.grid)
             self.invincible_timer = INVINCIBLE_TIME
-
-        return point
+        return 0
 
     def draw(self, renderer: Renderer) -> None:
         """Draw the walls, the dots and the player.
@@ -161,15 +190,18 @@ class Level:
         if self.view is None:
             self.view = MazeView(self.grid, renderer)
         self.view.draw_maze()
-        self.view.draw_hud()
         for (x, y) in self.pacgums:
-            self.view.draw_sprite_at(x, y, "pacgum@4x.png", PACGUM_SIZE)
+            self.view.draw_sprite_at(x, y, "pacgum.png", PACGUM_SIZE)
         for (x, y) in self.super_pacgums:
             self.view.draw_sprite_at(
-                x, y, "super_pacgum@4x.png", SUPER_PACGUM_SIZE)
+                x, y, "super_pacgum.png", SUPER_PACGUM_SIZE)
+
+        direction = self.player.direction if self.player.direction else 0
+
         self.view.draw_sprite_at(
-            self.player.x, self.player.y, "pacman.png", PLAYER_SIZE)
+            self.player.x, self.player.y, f"pacman_{direction}.png", PLAYER_SIZE)
         colors = ["blinky", "pinky", "inky", "clyde"]
         for ghost in self.ghosts:
-            name = f"ghost_{colors[ghost.ghost_id]}_right_a@4x.png"
+            direction = ghost.direction if ghost.direction else 1
+            name = f"ghost_{colors[ghost.ghost_id]}_{direction}.png"
             self.view.draw_sprite_at(ghost.x, ghost.y, name, GHOST_SIZE)

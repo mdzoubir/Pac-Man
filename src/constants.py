@@ -79,3 +79,5 @@ HUD_HEIGHT = 40
 
 INVINCIBLE_TIME = 3.0  # seconds of safety after respawen
 RUN_AWAY_DURATION = 5.0
+
+GHOST_RESPAWN_DELAY = 5.0
