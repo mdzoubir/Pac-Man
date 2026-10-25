@@ -5,8 +5,9 @@ from src.ui.menu import draw_main_menu
 from src.level import Level
 from src.grid import Grid
 from tests.fake_maze import REAL_MAZE
+from src.ui.screens import draw_pause_menu
 
-
+ 
 class Game:
     def __init__(self, config: Config, renderer: Renderer) -> None:
         self.renderer = renderer
@@ -14,6 +15,11 @@ class Game:
         self.state = "MENU"
         self.running = True
         self.selected_option = 0
+        self.pause_selected_option = 0
+        self.score = 0
+        self.lives = config.get("lives")
+        self.level_max_time = config.get("level_max_time")
+        self.level_number = 1
 
     def run(self) -> None:
         """Process input, update active gameplay, and draw each frame."""
@@ -36,6 +42,10 @@ class Game:
                             ) % 4
                         elif key == "enter":
                             if self.selected_option == 0:
+                                self.score = 0
+                                self.lives = self.config.get("lives")
+                                self.level_number = 1
+                                self.time_left = float(self.config.get("level_max_time"))
                                 self.level = Level(
                                     Grid(REAL_MAZE), self.config.values
                                 )
@@ -56,33 +66,47 @@ class Game:
                         if key == "escape":
                             self.state = "MENU"
                         elif key == "p":
+                            self.pause_selected_option = 0
                             self.state = "PAUSED"
                         elif key in KEY_TO_DIRECTION:
                             self.level.set_direction(KEY_TO_DIRECTION[key])
 
                     elif self.state == "PAUSED":
-                        if key == "escape":
-                            self.state = "MENU"
+                        if key in ("up", "down"):
+                            self.pause_selected_option = (
+                                self.pause_selected_option + 1
+                            ) % 2
+                        elif key == "enter":
+                            if self.pause_selected_option == 0:
+                                self.state = "PLAYING"
+                            else:
+                                self.state = "MENU"
                         elif key == "p":
                             self.state = "PLAYING"
+                        elif key == "escape":
+                            self.state = "MENU"
 
                 if not self.running:
                     break
 
                 if self.state == "PLAYING":
-                    self.level.update(dt)
-
+                    self.score += self.level.update(dt)
+                    self.time_left = max(0.0, self.time_left - dt)
+ 
                 self.renderer.clear_screen(BACKGROUND_COLOR)
 
                 if self.state == "MENU":
                     draw_main_menu(self.renderer, self.selected_option)
                 elif self.state in ("PLAYING", "PAUSED"):
                     self.level.draw(self.renderer)
+                    print(">>>>>>>>>>>>>>>>")
+                    self.renderer.draw_sprite_text(
+                        f"SCORE {self.score:05d} TIME {int(self.time_left)}",
+                        1, 5, scale=3, shade="light"
+                    )
                     if self.state == "PAUSED":
-                        self.renderer.draw_text(
-                            "PAUSED", self.renderer.width // 2 - 60,
-                            self.renderer.height // 2 - 18,
-                        )
+                        draw_pause_menu(self.renderer, self.pause_selected_option)
+                        
                 elif self.state == "INSTRUCTIONS":
                     self.renderer.draw_ui_image(
                         "ui/instructions.png", 0, 0,
