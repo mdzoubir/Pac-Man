@@ -186,14 +186,15 @@ class Renderer:
     ) -> None:
         self.screen.blit(self.load_image(name, width, height), (x, y))
 
-
-    def draw_sprite_text(self, text: str, x: int, y: int,
-        scale: int = 1, shade: str = "dark") -> None:
+    def draw_sprite_text(
+            self, text: str, x: int, y: int,
+            scale: int = 1, shade: str = "dark"
+    ) -> None:
         lookup = {':': 'colon', '/': 'slash', '!': 'exclamation'}
-        
+
         if scale <= 0 or shade not in ('dark', 'light'):
             return None
-        
+
         cursor_x = x
         for char in text.upper():
             filename = ""
@@ -206,11 +207,10 @@ class Renderer:
                 symbol = lookup.get(char, None)
                 if symbol is None:
                     continue
-                filename =  f"ui/font/regular/{shade}/{symbol}.png"
+                filename = f"ui/font/regular/{shade}/{symbol}.png"
 
             image = pygame.image.load(str(SPRITES_DIR / filename))
             width, height = image.get_size()
-            self.draw_ui_image(filename, cursor_x, y, width*scale, height*scale)
+            self.draw_ui_image(
+                filename, cursor_x, y, width*scale, height*scale)
             cursor_x += (width - 1) * scale
-
-

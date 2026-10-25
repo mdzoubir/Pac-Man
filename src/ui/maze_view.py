@@ -9,7 +9,7 @@ built, so that nothing has to be recalculated on every frame.
 
 from typing import Tuple
 
-from src.constants import BACKGROUND_COLOR, TEXT_COLOR, WALL_COLOR, NORTH, WEST, HUD_HEIGHT
+from src.constants import BACKGROUND_COLOR, WALL_COLOR, NORTH, WEST, HUD_HEIGHT
 from src.grid import Grid
 from src.ui.renderer import Renderer
 
