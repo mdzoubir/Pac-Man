@@ -92,6 +92,9 @@ class Game:
                 if self.state == "PLAYING":
                     self.score += self.level.update(dt)
                     self.time_left = max(0.0, self.time_left - dt)
+
+                    if self.time_left <= 0:
+                        self.state = "GAME_OVER"
  
                 self.renderer.clear_screen(BACKGROUND_COLOR)
 
@@ -99,11 +102,6 @@ class Game:
                     draw_main_menu(self.renderer, self.selected_option)
                 elif self.state in ("PLAYING", "PAUSED"):
                     self.level.draw(self.renderer)
-                    print(">>>>>>>>>>>>>>>>")
-                    self.renderer.draw_sprite_text(
-                        f"SCORE {self.score:05d} TIME {int(self.time_left)}",
-                        1, 5, scale=3, shade="light"
-                    )
                     if self.state == "PAUSED":
                         draw_pause_menu(self.renderer, self.pause_selected_option)
                         
