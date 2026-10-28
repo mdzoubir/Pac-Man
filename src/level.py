@@ -135,10 +135,12 @@ class Level:
                     g.state = "chase"
 
         points = 0
+        self.player.player_old = (self.player.x, self.player.y)
         for cell in self.player.move(dt, self.grid):
             points += self._eat(cell)
 
         for ghost in self.ghosts:
+            ghost.ghost_old = (ghost.x, ghost.y)
             points += self._update_ghost(ghost, dt)
 
         return points
@@ -151,7 +153,7 @@ class Level:
             dt: Time since the last frame, in seconds.
 
         Returns:
-            The points won (200 for an eaten ghost), 0 otherwise.
+            The points won.
         """
         if ghost.state == "eaten":
             ghost.respawn_timer += dt
@@ -163,7 +165,13 @@ class Level:
         ghost.target = (self.player.x, self.player.y)
         ghost.move(dt, self.grid)
 
-        if (ghost.x, ghost.y) != (self.player.x, self.player.y):
+        if not (
+            (ghost.x, ghost.y) == (self.player.x, self.player.y) or
+            (
+                (ghost.x, ghost.y) == self.player.player_old and
+                (self.player.x, self.player.y) == ghost.ghost_old
+            )
+        ):
             return 0
 
         if ghost.state == "frightened":

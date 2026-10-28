@@ -16,6 +16,7 @@ class Ghost(Entity):
         self.target = target
         self.home = (x, y)
         self.respawn_timer = 0.0
+        self.ghost_old: Optional[Tuple[int, int]] = None
 
     # Greedy distance + no reversale
     def choose_direction(self, grid: Grid) -> None:
