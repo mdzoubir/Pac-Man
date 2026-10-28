@@ -10,6 +10,8 @@ CONFIG = {
     "points_per_super_pacgum": 50,
     "points_per_ghost": 200,
     "pacgum": 42,
+    "super_pacgum_duration": 7,
+    "ghost_respawn_delay": 5,
 }
 
 

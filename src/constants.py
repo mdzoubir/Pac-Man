@@ -78,9 +78,6 @@ SUPER_PACGUM_SIZE = 1
 HUD_HEIGHT = 40
 
 INVINCIBLE_TIME = 3.0  # seconds of safety after respawen
-RUN_AWAY_DURATION = 5.0
-
-GHOST_RESPAWN_DELAY = 5.0
 
 DARK = (15, 56, 15)
 LIGHT = (139, 172, 15)

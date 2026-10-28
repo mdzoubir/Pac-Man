@@ -4,8 +4,7 @@ import random
 from typing import Any, Dict, List, Optional, Set
 from src.constants import (
     GHOST_SIZE, GHOST_SPEED, INVINCIBLE_TIME, PACGUM_SIZE, PLAYER_SIZE,
-    PLAYER_SPEED, RUN_AWAY_DURATION, SUPER_PACGUM_SIZE, GHOST_RESPAWN_DELAY,
-    Position)
+    PLAYER_SPEED, SUPER_PACGUM_SIZE, Position)
 from src.entities.ghost import Ghost
 from src.grid import Grid
 from src.ui.renderer import Renderer
@@ -29,6 +28,8 @@ class Level:
         self.points_per_super_pacgum: int = config["points_per_super_pacgum"]
         self.points_per_ghost: int = config["points_per_ghost"]
         self.pacgum_count: int = config["pacgum"]
+        self.frightened_duration: float = config["super_pacgum_duration"]
+        self.ghost_respawn_delay: float = config["ghost_respawn_delay"]
         self.corners = self.grid.corners()
         self.player_start = self.grid.center()
         self.pacgums: Set[Position] = set()
@@ -111,7 +112,7 @@ class Level:
             return self.points_per_pacgum
         if pos in self.super_pacgums:
             self.super_pacgums.remove(pos)
-            self.frightened_timer = RUN_AWAY_DURATION
+            self.frightened_timer = self.frightened_duration
             for ghost in self.ghosts:
                 ghost.state = "frightened"
             return self.points_per_super_pacgum
@@ -132,7 +133,8 @@ class Level:
             self.frightened_timer = max(0.0, self.frightened_timer - dt)
             if self.frightened_timer == 0:
                 for g in self.ghosts:
-                    g.state = "chase"
+                    if g.state == "frightened":
+                        g.state = "chase"
 
         points = 0
         self.player.player_old = (self.player.x, self.player.y)
@@ -157,7 +159,7 @@ class Level:
         """
         if ghost.state == "eaten":
             ghost.respawn_timer += dt
-            if ghost.respawn_timer >= GHOST_RESPAWN_DELAY:
+            if ghost.respawn_timer >= self.ghost_respawn_delay:
                 ghost.state = "chase"
                 ghost.respawn_timer = 0.0
             return 0

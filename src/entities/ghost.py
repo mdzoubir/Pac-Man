@@ -6,10 +6,22 @@ from src.grid import Grid
 
 
 class Ghost(Entity):
+    """A ghost: chases the player, flees when edible, goes home if eaten."""
+
     def __init__(
             self, ghost_id: int, x: int, y: int, speed: float,
             state: str, target: Optional[Tuple[int, int]]
     ) -> None:
+        """Place the ghost on its corner and set its starting state.
+
+        Args:
+            ghost_id: Which ghost (0-3); picks its sprite colour.
+            x: Column of the start cell.
+            y: Row of the start cell.
+            speed: Speed in cells per second.
+            state: "chase", "frightened" or "eaten".
+            target: Cell the ghost heads to, or None.
+        """
         super().__init__(x, y, speed)
         self.ghost_id = ghost_id
         self.state = state
@@ -18,8 +30,16 @@ class Ghost(Entity):
         self.respawn_timer = 0.0
         self.ghost_old: Optional[Tuple[int, int]] = None
 
-    # Greedy distance + no reversale
     def choose_direction(self, grid: Grid) -> None:
+        """Aim toward the target, or away from it when frightened.
+
+        Picks the open neighbour nearest the target (farthest when
+        fleeing), never turning straight back unless it is the only way,
+        and stores the result in self.direction.
+
+        Args:
+            grid: The maze, to find the open neighbours.
+        """
         if self.target is None:
             return None
         neighbours = grid.neighbours(self.x, self.y)

@@ -125,20 +125,6 @@ class Renderer:
             self.rectangles[key] = surface
         self.screen.blit(self.rectangles[key], (x, y))
 
-    def draw_text(
-        self, text: str, x: int, y: int,
-        color: Color = TEXT_COLOR
-    ) -> None:
-        """Draw a line of text.
-
-        Args:
-            text: The text to display.
-            x: Left edge of the text, in pixels.
-            y: Top edge of the text, in pixels.
-            color: Text colour as (red, green, blue).
-        """
-        self.screen.blit(self.font.render(text, True, color), (x, y))
-
     def load_image(
         self, filename: str, width: int, height: int
     ) -> pygame.Surface:
@@ -178,18 +164,47 @@ class Renderer:
     def draw_image(
             self, name: str, center_x: int, center_y: int, size: int
             ) -> None:
+        """Draw a square sprite centred on a point.
+
+        Args:
+            name: Sprite file name, with extension, under SPRITES_DIR.
+            center_x: X of the centre, in pixels.
+            center_y: Y of the centre, in pixels.
+            size: Width and height of the sprite, in pixels.
+        """
         image = self.load_image(name, size, size)
         self.screen.blit(image, (center_x - size // 2, center_y - size // 2))
 
     def draw_ui_image(
         self, name: str, x: int, y: int, width: int, height: int
     ) -> None:
+        """Draw an image at a position, scaled to width x height.
+
+        Args:
+            name: Image file name, with extension, under SPRITES_DIR.
+            x: Left edge, in pixels.
+            y: Top edge, in pixels.
+            width: Width to draw, in pixels.
+            height: Height to draw, in pixels.
+        """
         self.screen.blit(self.load_image(name, width, height), (x, y))
 
     def draw_sprite_text(
             self, text: str, x: int, y: int,
             scale: int = 1, shade: str = "dark"
     ) -> None:
+        """Draw text from the bitmap-font glyph images, left to right.
+
+        Each character is drawn as its own image, so no font engine is
+        used. Unknown characters are skipped.
+
+        Args:
+            text: The text to draw (letters, digits and a few symbols).
+            x: Left edge of the first glyph, in pixels.
+            y: Top edge, in pixels.
+            scale: How many times to enlarge each glyph.
+            shade: "light" or "dark" glyph set.
+        """
         lookup = {':': 'colon', '/': 'slash', '!': 'exclamation'}
 
         if scale <= 0 or shade not in ('dark', 'light'):
