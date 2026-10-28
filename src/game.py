@@ -94,6 +94,10 @@ class Game:
 
                 if self.state == "PLAYING":
                     self.score += self.level.update(dt)
+                    if (self.level.player_caught()):
+                        self.lives -= 1
+                    if self.lives <= 0:
+                        self.state = "GAME_OVER"
                     self.time_left = max(0.0, self.time_left - dt)
 
                     if self.time_left <= 0:
