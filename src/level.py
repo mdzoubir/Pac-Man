@@ -140,8 +140,6 @@ class Level:
 
         for ghost in self.ghosts:
             points += self._update_ghost(ghost, dt)
-            if self.lost_life:
-                break
 
         return points
 
@@ -199,9 +197,13 @@ class Level:
         direction = self.player.direction if self.player.direction else 0
 
         self.view.draw_sprite_at(
-            self.player.x, self.player.y, f"pacman_{direction}.png", PLAYER_SIZE)
+            self.player.x, self.player.y,
+            f"pacman_{direction}.png", PLAYER_SIZE)
         colors = ["blinky", "pinky", "inky", "clyde"]
         for ghost in self.ghosts:
-            direction = ghost.direction if ghost.direction else 1
-            name = f"ghost_{colors[ghost.ghost_id]}_{direction}.png"
+            if ghost.state == "frightened":
+                name = "ghost_frightened_a.png"
+            else:
+                direction = ghost.direction if ghost.direction else 1
+                name = f"ghost_{colors[ghost.ghost_id]}_{direction}.png"
             self.view.draw_sprite_at(ghost.x, ghost.y, name, GHOST_SIZE)

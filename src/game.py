@@ -1,5 +1,6 @@
 from src.config_loader import Config
 from src.constants import BACKGROUND_COLOR, KEY_TO_DIRECTION
+from src.ui.hud import Hud
 from src.ui.renderer import Renderer
 from src.ui.menu import draw_main_menu
 from src.level import Level
@@ -7,7 +8,7 @@ from src.grid import Grid
 from tests.fake_maze import REAL_MAZE
 from src.ui.screens import draw_pause_menu
 
- 
+
 class Game:
     def __init__(self, config: Config, renderer: Renderer) -> None:
         self.renderer = renderer
@@ -24,6 +25,7 @@ class Game:
     def run(self) -> None:
         """Process input, update active gameplay, and draw each frame."""
         dt = 0.0
+        hud = Hud(self.renderer)
         try:
             while self.running:
                 for key in self.renderer.get_keys():
@@ -45,7 +47,8 @@ class Game:
                                 self.score = 0
                                 self.lives = self.config.get("lives")
                                 self.level_number = 1
-                                self.time_left = float(self.config.get("level_max_time"))
+                                self.time_left = float(
+                                    self.config.get("level_max_time"))
                                 self.level = Level(
                                     Grid(REAL_MAZE), self.config.values
                                 )
@@ -95,16 +98,18 @@ class Game:
 
                     if self.time_left <= 0:
                         self.state = "GAME_OVER"
- 
                 self.renderer.clear_screen(BACKGROUND_COLOR)
 
                 if self.state == "MENU":
                     draw_main_menu(self.renderer, self.selected_option)
                 elif self.state in ("PLAYING", "PAUSED"):
                     self.level.draw(self.renderer)
+                    hud.draw_hud(
+                        self.score, self.level_number,
+                        self.lives, self.time_left)
                     if self.state == "PAUSED":
-                        draw_pause_menu(self.renderer, self.pause_selected_option)
-                        
+                        draw_pause_menu(
+                            self.renderer, self.pause_selected_option)
                 elif self.state == "INSTRUCTIONS":
                     self.renderer.draw_ui_image(
                         "ui/instructions.png", 0, 0,

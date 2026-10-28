@@ -2,7 +2,6 @@ from src.ui.renderer import Renderer
 from src.constants import DARK, LIGHT
 
 
-
 def draw_pause_menu(renderer: Renderer, selected_option: int) -> None:
     scale = 6
     title_width = 120
@@ -24,18 +23,19 @@ def draw_pause_menu(renderer: Renderer, selected_option: int) -> None:
         LIGHT,
     )
 
-    title_x  = panel_x + (panel_width - title_width)  // 2
+    title_x = panel_x + (panel_width - title_width) // 2
     option_x = panel_x + (panel_width - option_width) // 2
 
-    top_padding          = 24
+    top_padding = 24
     title_to_options_gap = 20
-    option_gap           = 10
+    option_gap = 10
 
-    title_y     = panel_y + top_padding
-    resume_y    = title_y  + title_height  + title_to_options_gap
+    title_y = panel_y + top_padding
+    resume_y = title_y + title_height + title_to_options_gap
     main_menu_y = resume_y + option_height + option_gap
 
-    renderer.draw_sprite_text("PAUSED", title_x - 30, title_y, scale, shade="dark")
+    renderer.draw_sprite_text(
+        "PAUSED", title_x - 30, title_y, scale, shade="dark")
 
     resume_sprite = (
         "ui/menu/resume-selected.png" if selected_option == 0
@@ -46,5 +46,7 @@ def draw_pause_menu(renderer: Renderer, selected_option: int) -> None:
         else "ui/menu/main-menu-normal.png"
     )
 
-    renderer.draw_ui_image(resume_sprite,    option_x, resume_y,    option_width, option_height)
-    renderer.draw_ui_image(main_menu_sprite, option_x, main_menu_y, option_width, option_height)
+    renderer.draw_ui_image(
+        resume_sprite, option_x, resume_y, option_width, option_height)
+    renderer.draw_ui_image(
+        main_menu_sprite, option_x, main_menu_y, option_width, option_height)

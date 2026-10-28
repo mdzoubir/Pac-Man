@@ -33,10 +33,7 @@ class Player(Entity):
         if (self.wanted is not None
                 and not grid.has_wall(self.x, self.y, self.wanted)):
             self.direction = self.wanted
-        # elif (self.direction is not None
-        #       and grid.has_wall(self.x, self.y, self.direction)):
-        #     self.direction = None
-        #
+
     def respawn(self, grid: Grid) -> None:
         """Put Pac-Man back on the middle cell, stopped.
 
