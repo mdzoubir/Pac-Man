@@ -44,4 +44,5 @@ class Player(Entity):
         self.direction = None
         self.wanted = None
         self.x, self.y = grid.center()
+        self.prev_x, self.prev_y = self.x, self.y
         self.timer = 0.0

@@ -30,10 +30,11 @@ set of graphics calls in the project.
 
 ### Notes and limits
 
-- **Frame timing.** We use `pygame.time.Clock().tick(60)` to cap the frame rate.
-  MiniLibX has no timing function; in C the same result is obtained with
-  `gettimeofday()` inside `mlx_loop_hook()`. This is a timing call, not a drawing
-  call, so it does not break the rule — the drawing itself stays within the MLX set.
+- **Frame timing.** We measure the time between frames with `time.perf_counter()`
+  and cap the frame rate with `time.sleep()`, instead of `pygame.time.Clock`.
+  Both are standard library, not pygame, and map directly to C
+  (`clock_gettime()` and `usleep()`/`nanosleep()`) inside `mlx_loop_hook()`.
+  This is timing, not drawing, so the drawing itself stays within the MLX set.
 - **Shapes.** MiniLibX offers no rectangle or circle primitive, so we do **not** use
   `pygame.draw`. A shape is built the MLX way: an image is created
   (`pygame.Surface` = `mlx_new_image`), filled with `fill` or pixel by pixel with

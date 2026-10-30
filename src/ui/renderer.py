@@ -6,6 +6,7 @@ All the other modules work with numbers and grid positions only.
 """
 
 import sys
+import time
 import pygame
 
 from typing import Dict, List, Tuple
@@ -39,7 +40,7 @@ class Renderer:
     """Owns the game window and draws on it."""
 
     def __init__(self, width: int = 1400, height: int = 1000) -> None:
-        """Open the game window and prepare the clock and the font.
+        """Open the game window and start the frame timer.
 
         Args:
             width: Window width in pixels.
@@ -51,7 +52,7 @@ class Renderer:
         self.screen = pygame.display.set_mode((width, height))
         pygame.display.set_caption("Pac-Man")
 
-        self.clock = pygame.time.Clock()
+        self.last_time = time.perf_counter()
 
         # Shapes already drawn once, reused on every frame.
         self.rectangles: Dict[Tuple[int, int, Color], pygame.Surface] = {}
@@ -83,6 +84,9 @@ class Renderer:
     def show_frame(self, fps: int = 60) -> float:
         """Display the finished frame and wait to keep a steady speed.
 
+        The timing uses the system clock and a sleep, not a pygame clock,
+        so it maps directly to C (clock_gettime + usleep) for MiniLibX.
+
         Args:
             fps: Maximum number of frames per second.
 
@@ -90,8 +94,14 @@ class Renderer:
             Seconds since the previous frame, at most 0.05.
         """
         pygame.display.flip()
-        m = self.clock.tick(fps)
-        return min(m / 1000.0, 0.05)
+        target = 1.0 / fps
+        elapsed = time.perf_counter() - self.last_time
+        if elapsed < target:
+            time.sleep(target - elapsed)
+        now = time.perf_counter()
+        dt = now - self.last_time
+        self.last_time = now
+        return min(dt, 0.05)
 
     def clear_screen(self, color: Color = BACKGROUND_COLOR) -> None:
         """Fill the whole screen with a single colour.

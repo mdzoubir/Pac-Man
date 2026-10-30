@@ -179,6 +179,7 @@ class Level:
 
         if ghost.state == "frightened":
             ghost.x, ghost.y = ghost.home
+            ghost.prev_x, ghost.prev_y = ghost.home
             ghost.respawn_timer = 0.0
             ghost.state = "eaten"
             return self.points_per_ghost
@@ -206,10 +207,9 @@ class Level:
                 x, y, "super_pacgum.png", SUPER_PACGUM_SIZE)
 
         direction = self.player.direction if self.player.direction else 0
-
+        px, py = self.player.render_position()
         self.view.draw_sprite_at(
-            self.player.x, self.player.y,
-            f"pacman_{direction}.png", PLAYER_SIZE)
+            px, py, f"pacman_{direction}.png", PLAYER_SIZE)
         colors = ["blinky", "pinky", "inky", "clyde"]
         for ghost in self.ghosts:
             if ghost.state == "frightened":
@@ -217,4 +217,5 @@ class Level:
             else:
                 direction = ghost.direction if ghost.direction else 1
                 name = f"ghost_{colors[ghost.ghost_id]}_{direction}.png"
-            self.view.draw_sprite_at(ghost.x, ghost.y, name, GHOST_SIZE)
+            gx, gy = ghost.render_position()
+            self.view.draw_sprite_at(gx, gy, name, GHOST_SIZE)

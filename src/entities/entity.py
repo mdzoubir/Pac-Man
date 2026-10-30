@@ -1,6 +1,6 @@
 """Base class for everything that moves in the maze (player and ghosts)."""
 
-from typing import List, Optional
+from typing import List, Optional, Tuple
 
 from src.constants import MOVES, Position
 from src.grid import Grid
@@ -25,6 +25,9 @@ class Entity:
         """
         self.x = x
         self.y = y
+        # The cell the entity is sliding out of, for smooth drawing only.
+        self.prev_x = x
+        self.prev_y = y
         self.speed = speed
         self.direction: Optional[int] = None
         self.timer: float = 0.0
@@ -55,6 +58,9 @@ class Entity:
         if self.timer < step_duration:
             return []
         self.timer -= step_duration
+        # Remember where we are; if a step happens the sprite slides from
+        # here. If the step is blocked, prev stays equal to the cell.
+        self.prev_x, self.prev_y = self.x, self.y
 
         self.choose_direction(grid)
         if self.direction is None:
@@ -66,3 +72,18 @@ class Entity:
         self.x += dx
         self.y += dy
         return [(self.x, self.y)]
+
+    def render_position(self) -> Tuple[float, float]:
+        """Give the smooth (possibly fractional) position for drawing.
+
+        The logic stays on whole cells; this only interpolates between
+        the previous cell and the current one using the step clock, so a
+        moving sprite slides instead of jumping.
+
+        Returns:
+            The (x, y) cell position to draw at, as floats.
+        """
+        fraction = min(1.0, self.timer * self.speed)
+        rx = self.prev_x + (self.x - self.prev_x) * fraction
+        ry = self.prev_y + (self.y - self.prev_y) * fraction
+        return (rx, ry)
