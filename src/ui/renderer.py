@@ -38,7 +38,7 @@ for number in range(1, 7):
 class Renderer:
     """Owns the game window and draws on it."""
 
-    def __init__(self, width: int = 1070, height: int = 800) -> None:
+    def __init__(self, width: int = 1400, height: int = 1000) -> None:
         """Open the game window and prepare the clock and the font.
 
         Args:

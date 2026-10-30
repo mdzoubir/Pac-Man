@@ -114,7 +114,8 @@ class Level:
             self.super_pacgums.remove(pos)
             self.frightened_timer = self.frightened_duration
             for ghost in self.ghosts:
-                ghost.state = "frightened"
+                if ghost.state == "chase":
+                    ghost.state = "frightened"
             return self.points_per_super_pacgum
         return 0
 
@@ -164,7 +165,7 @@ class Level:
                 ghost.respawn_timer = 0.0
             return 0
 
-        ghost.target = (self.player.x, self.player.y)
+        ghost.update_target(self.player, self.grid)
         ghost.move(dt, self.grid)
 
         if not (

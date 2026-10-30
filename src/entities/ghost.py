@@ -1,9 +1,10 @@
-from typing import Optional, Tuple
+from typing import Optional, Tuple, List
 
-from src.constants import MOVES, OFFSET_TO_DIRECTION
+from src.constants import MOVES, OFFSET_TO_DIRECTION, Position
 from src.entities.entity import Entity
+from src.entities.player import Player
 from src.grid import Grid
-
+import random
 
 class Ghost(Entity):
     """A ghost: chases the player, flees when edible, goes home if eaten."""
@@ -61,3 +62,27 @@ class Ghost(Entity):
             best = neighbours[distances.index(min(distances))]
         offset = (best[0] - self.x, best[1] - self.y)
         self.direction = OFFSET_TO_DIRECTION[offset]
+
+    def update_target(self, player: Player, grid: Grid) -> None:
+        """Set the target cell according to this ghost's personality.
+
+        Args:
+            player: The player to chase or flee from.
+            grid: The maze, used to clamp and pick random cells.
+        """
+        here = (player.x, player.y)
+        if self.state == "frightened" or self.ghost_id == 0:
+            self.target = here
+        elif self.ghost_id == 1:
+            dx, dy = MOVES[player.direction] if player.direction else (0, 0)
+            self.target = (
+                max(0, min(grid.width - 1, here[0] + 4 * dx)),
+                max(0, min(grid.height - 1, here[1] + 4 * dy)),
+            )
+        elif self.ghost_id == 2:
+            d = (self.x - here[0]) ** 2 + (self.y - here[1]) ** 2
+            self.target = self.home if d < 64 else here
+        else:
+            if self.target is None or (self.x, self.y) == self.target:
+                self.target = (random.randrange(grid.width),
+                           random.randrange(grid.height))
