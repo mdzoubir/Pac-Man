@@ -12,7 +12,7 @@ from typing import Dict, List, Tuple
 from string import ascii_lowercase, digits
 
 from src.constants import (
-    BACKGROUND_COLOR, Color, TEXT_COLOR, WALL_COLOR,
+    BACKGROUND_COLOR, Color, WALL_COLOR,
     SPRITES_DIR
 )
 
@@ -52,7 +52,6 @@ class Renderer:
         pygame.display.set_caption("Pac-Man")
 
         self.clock = pygame.time.Clock()
-        self.font = pygame.font.SysFont(None, 36)
 
         # Shapes already drawn once, reused on every frame.
         self.rectangles: Dict[Tuple[int, int, Color], pygame.Surface] = {}
@@ -208,11 +207,10 @@ class Renderer:
         lookup = {':': 'colon', '/': 'slash', '!': 'exclamation'}
 
         if scale <= 0 or shade not in ('dark', 'light'):
-            return None
+            return
 
         cursor_x = x
         for char in text.upper():
-            filename = ""
             if char == " ":
                 cursor_x += 4 * scale
                 continue

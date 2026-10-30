@@ -1,10 +1,11 @@
-from typing import Optional, Tuple, List
+import random
+from typing import Optional, Tuple
 
-from src.constants import MOVES, OFFSET_TO_DIRECTION, Position
+from src.constants import MOVES, OFFSET_TO_DIRECTION
 from src.entities.entity import Entity
 from src.entities.player import Player
 from src.grid import Grid
-import random
+
 
 class Ghost(Entity):
     """A ghost: chases the player, flees when edible, goes home if eaten."""
@@ -42,10 +43,10 @@ class Ghost(Entity):
             grid: The maze, to find the open neighbours.
         """
         if self.target is None:
-            return None
+            return
         neighbours = grid.neighbours(self.x, self.y)
         if not neighbours:
-            return None
+            return
         if self.direction is not None:
             dx, dy = MOVES[self.direction]
             came_from = (self.x - dx, self.y - dy)
@@ -84,5 +85,7 @@ class Ghost(Entity):
             self.target = self.home if d < 64 else here
         else:
             if self.target is None or (self.x, self.y) == self.target:
-                self.target = (random.randrange(grid.width),
-                           random.randrange(grid.height))
+                self.target = (
+                    random.randrange(grid.width),
+                    random.randrange(grid.height),
+                )

@@ -1,5 +1,5 @@
 from src.ui.renderer import Renderer
-from src.constants import DARK, LIGHT
+from src.constants import LIGHT, WALL_COLOR
 
 
 def draw_pause_menu(renderer: Renderer, selected_option: int) -> None:
@@ -16,7 +16,8 @@ def draw_pause_menu(renderer: Renderer, selected_option: int) -> None:
     panel_x = (renderer.width - panel_width) // 2
     panel_y = (renderer.height - panel_height) // 2
 
-    renderer.draw_rectangle(panel_x, panel_y, panel_width, panel_height, DARK)
+    renderer.draw_rectangle(
+        panel_x, panel_y, panel_width, panel_height, WALL_COLOR)
     renderer.draw_rectangle(
         panel_x + 6, panel_y + 6,
         panel_width - 12, panel_height - 12,
