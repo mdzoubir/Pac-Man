@@ -78,3 +78,83 @@ def draw_main_menu(renderer: Renderer, selected_option: int) -> None:
 
     renderer.draw_ui_image(
         "ui/menu-hint.png", hint_x, hint_y, s(206), s(20))
+
+def draw_highscores(
+    renderer: Renderer,
+    entries: list[tuple[str, int]],
+) -> None:
+
+    margin = 40
+    table_x = margin
+    table_width = renderer.width - margin * 2
+    table_y = 140
+    row_height = (renderer.height - table_y - 70) // 11
+
+    title_scale = 7
+    title_width = 47 * title_scale
+
+    renderer.draw_sprite_text(
+        "HIGHSCORES",
+        (renderer.width - title_width) // 2,
+        30,
+        scale=title_scale,
+        shade="dark",
+    )
+
+    renderer.draw_rectangle(
+        margin, 105,
+        table_width, 6,
+        WALL_COLOR,
+    )
+
+    renderer.draw_rectangle(
+        table_x, table_y, table_width, row_height, WALL_COLOR
+    )
+
+    renderer.draw_sprite_text(
+        "RANK", table_x + 16, table_y + 12,
+        scale=2, shade="light",
+    )
+    renderer.draw_sprite_text(
+        "NAME", table_x + 110, table_y + 12,
+        scale=2, shade="light",
+    )
+    renderer.draw_sprite_text(
+        "SCORE", table_x + 390, table_y + 12,
+        scale=2, shade="light",
+    )
+
+    for index in range(10):
+        row_y = table_y + (index + 1) * row_height
+
+        if index % 2 == 0:
+            renderer.draw_rectangle(
+                table_x, row_y, table_width, row_height,
+                (139, 172, 15),
+            )
+
+        if index < len(entries):
+            name, score = entries[index]
+            score_text = f"{score:05d}"
+        else:
+            name = "----------"
+            score_text = "-----"
+
+        renderer.draw_sprite_text(
+            f"{index + 1:02d}", table_x + 16, row_y + 12,
+            scale=2, shade="dark",
+        )
+        renderer.draw_sprite_text(
+            name, table_x + 110, row_y + 12,
+            scale=2, shade="dark",
+        )
+        renderer.draw_sprite_text(
+            score_text, table_x + 390, row_y + 12,
+            scale=2, shade="dark",
+        )
+
+    renderer.draw_sprite_text(
+        "ESC BACK TO MENU",
+        table_x, table_y + 11 * row_height + 30,
+        scale=2, shade="dark",
+    )

@@ -1,11 +1,13 @@
 from src.config_loader import Config
 from src.constants import BACKGROUND_COLOR, KEY_TO_DIRECTION
 from src.ui.renderer import Renderer
-from src.ui.menu import draw_main_menu
+from src.ui.menu import draw_main_menu, draw_highscores
 from src.level import Level
 from src.grid import Grid
 from tests.fake_maze import REAL_MAZE
-from src.ui.screens import draw_pause_menu
+from src.ui.screens import draw_pause_menu, draw_end_screen
+from src.highscore import HighscoreTable
+
 
  
 class Game:
@@ -20,6 +22,13 @@ class Game:
         self.lives = config.get("lives")
         self.level_max_time = config.get("level_max_time")
         self.level_number = 1
+        self.player_name = ""
+        self.game_over_selected = 0
+        self.highscores = HighscoreTable(
+            config.get("highscore_filename")
+        )
+        self.highscores.load()
+
 
     def run(self) -> None:
         """Process input, update active gameplay, and draw each frame."""
@@ -43,6 +52,8 @@ class Game:
                         elif key == "enter":
                             if self.selected_option == 0:
                                 self.score = 0
+                                self.player_name = ""
+                                self.game_over_selected = 0
                                 self.lives = self.config.get("lives")
                                 self.level_number = 1
                                 self.time_left = float(self.config.get("level_max_time"))
@@ -70,6 +81,8 @@ class Game:
                             self.state = "PAUSED"
                         elif key in KEY_TO_DIRECTION:
                             self.level.set_direction(KEY_TO_DIRECTION[key])
+                        elif key == "f2":
+                            self.level.eat_all()
 
                     elif self.state == "PAUSED":
                         if key in ("up", "down"):
@@ -85,16 +98,64 @@ class Game:
                             self.state = "PLAYING"
                         elif key == "escape":
                             self.state = "MENU"
+                    elif self.state == "LEVEL_DONE":
+                        if key == "enter":
+                            if self.level_number >= 10:
+                                self.player_name = ""
+                                self.game_over_selected = 0
+                                self.state = "VICTORY"
+                            else:
+                                self.level_number += 1
+                                self.level = Level(
+                                    Grid(REAL_MAZE), self.config.values
+                                )
+                                self.time_left = float(
+                                    self.config.get("level_max_time")
+                                )
+                                self.state = "PLAYING"
+                    elif self.state in ("GAME_OVER", "VICTORY"):
+                        if key in ("left", "right"):
+                            self.game_over_selected = 1 - self.game_over_selected
+
+                        elif key == "escape":
+                            self.state = "HIGHSCORES"
+
+                        elif key == "enter":
+                            if self.game_over_selected == 1:
+                                self.state = "HIGHSCORES"
+                            else:
+                                try:
+                                    self.highscores.add(self.player_name, self.score)
+                                    self.highscores.save()
+                                except ValueError as error:
+                                    print(f"Highscore error: {error}")
+                                else:
+                                    self.state = "HIGHSCORES"
+                        if key == "backspace":
+                            self.player_name = self.player_name[:-1]
+                        elif key == "space":
+                            if len(self.player_name) < 10:
+                                self.player_name += " "
+                        elif len(key) == 1 and key in "abcdefghijklmnopqrstuvwxyz0123456789":
+                            if len(self.player_name) < 10:
+                                self.player_name += key.upper()
+
 
                 if not self.running:
                     break
 
                 if self.state == "PLAYING":
                     self.score += self.level.update(dt)
+                    if self.level.player_caught():
+                        self.lives = max(0, self.lives - 1)
                     self.time_left = max(0.0, self.time_left - dt)
 
-                    if self.time_left <= 0:
+                    if self.lives <= 0 or self.time_left <= 0:
+                        self.player_name = ""
+                        self.game_over_selected = 0
                         self.state = "GAME_OVER"
+                    elif self.level.is_cleared():
+                        self.state = "LEVEL_DONE"
  
                 self.renderer.clear_screen(BACKGROUND_COLOR)
 
@@ -102,6 +163,10 @@ class Game:
                     draw_main_menu(self.renderer, self.selected_option)
                 elif self.state in ("PLAYING", "PAUSED"):
                     self.level.draw(self.renderer)
+                    self.renderer.draw_sprite_text(
+                        f"SCORE {self.score:05d}  LIVES {self.lives}",
+                        20, 10, scale=3, shade="dark",
+                    )
                     if self.state == "PAUSED":
                         draw_pause_menu(self.renderer, self.pause_selected_option)
                         
@@ -110,6 +175,30 @@ class Game:
                         "ui/instructions.png", 0, 0,
                         self.renderer.width, self.renderer.height,
                     )
+                elif self.state == "LEVEL_DONE":
+                    self.renderer.draw_sprite_text(
+                        f"LEVEL {self.level_number:02d} CLEAR!",
+                        self.renderer.width // 2 - 180,
+                        self.renderer.height // 2 - 60,
+                        scale=5, shade="dark",
+                    )
+                    self.renderer.draw_sprite_text(
+                        "ENTER TO CONTINUE",
+                        self.renderer.width // 2 - 140,
+                        self.renderer.height // 2 + 30,
+                        scale=3, shade="dark",
+                    )
+
+                elif self.state in ("GAME_OVER", "VICTORY"):
+                    title = "YOU WIN!" if self.state == "VICTORY" else "GAME OVER"
+
+                    draw_end_screen(
+                        self.renderer, title, self.score,
+                        self.level_number, self.player_name,
+                        self.game_over_selected,
+                    )
+                elif self.state == "HIGHSCORES":
+                    draw_highscores(self.renderer, self.highscores.entries())
                 dt = self.renderer.show_frame()
         finally:
             self.renderer.close()

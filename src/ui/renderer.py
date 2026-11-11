@@ -190,7 +190,7 @@ class Renderer:
             self, text: str, x: int, y: int,
             scale: int = 1, shade: str = "dark"
     ) -> None:
-        lookup = {':': 'colon', '/': 'slash', '!': 'exclamation'}
+        lookup = {':': 'colon', '/': 'slash', '!': 'exclamation', "-": "dash",}
 
         if scale <= 0 or shade not in ('dark', 'light'):
             return None
