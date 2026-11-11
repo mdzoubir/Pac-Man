@@ -10,6 +10,8 @@ CONFIG = {
     "points_per_super_pacgum": 50,
     "points_per_ghost": 200,
     "pacgum": 42,
+    "super_pacgum_duration": 7,
+    "ghost_respawn_delay": 5,
 }
 
 
@@ -126,6 +128,7 @@ def test_update_moves_and_eats() -> None:
 def test_update_super_pacgum() -> None:
     """Walking on a corner eats the super-pacgum."""
     level = make_level()
+    level.ghosts.clear()  # isolate the pellet: no ghost on the corner to eat
     level.player.x, level.player.y = 1, 0
     level.set_direction(WEST)
     assert level.update(1.0) == 50

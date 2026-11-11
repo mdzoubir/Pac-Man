@@ -6,13 +6,14 @@ All the other modules work with numbers and grid positions only.
 """
 
 import sys
+import time
 import pygame
 
 from typing import Dict, List, Tuple
 from string import ascii_lowercase, digits
 
 from src.constants import (
-    BACKGROUND_COLOR, Color, TEXT_COLOR, WALL_COLOR,
+    BACKGROUND_COLOR, Color, WALL_COLOR,
     SPRITES_DIR
 )
 
@@ -38,8 +39,8 @@ for number in range(1, 7):
 class Renderer:
     """Owns the game window and draws on it."""
 
-    def __init__(self, width: int = 1000, height: int = 800) -> None:
-        """Open the game window and prepare the clock and the font.
+    def __init__(self, width: int = 1400, height: int = 1000) -> None:
+        """Open the game window and start the frame timer.
 
         Args:
             width: Window width in pixels.
@@ -51,8 +52,7 @@ class Renderer:
         self.screen = pygame.display.set_mode((width, height))
         pygame.display.set_caption("Pac-Man")
 
-        self.clock = pygame.time.Clock()
-        self.font = pygame.font.SysFont(None, 36)
+        self.last_time = time.perf_counter()
 
         # Shapes already drawn once, reused on every frame.
         self.rectangles: Dict[Tuple[int, int, Color], pygame.Surface] = {}
@@ -84,6 +84,9 @@ class Renderer:
     def show_frame(self, fps: int = 60) -> float:
         """Display the finished frame and wait to keep a steady speed.
 
+        The timing uses the system clock and a sleep, not a pygame clock,
+        so it maps directly to C (clock_gettime + usleep) for MiniLibX.
+
         Args:
             fps: Maximum number of frames per second.
 
@@ -91,8 +94,14 @@ class Renderer:
             Seconds since the previous frame, at most 0.05.
         """
         pygame.display.flip()
-        m = self.clock.tick(fps)
-        return min(m / 1000.0, 0.05)
+        target = 1.0 / fps
+        elapsed = time.perf_counter() - self.last_time
+        if elapsed < target:
+            time.sleep(target - elapsed)
+        now = time.perf_counter()
+        dt = now - self.last_time
+        self.last_time = now
+        return min(dt, 0.05)
 
     def clear_screen(self, color: Color = BACKGROUND_COLOR) -> None:
         """Fill the whole screen with a single colour.
@@ -124,20 +133,6 @@ class Renderer:
             surface.fill(color)
             self.rectangles[key] = surface
         self.screen.blit(self.rectangles[key], (x, y))
-
-    def draw_text(
-        self, text: str, x: int, y: int,
-        color: Color = TEXT_COLOR
-    ) -> None:
-        """Draw a line of text.
-
-        Args:
-            text: The text to display.
-            x: Left edge of the text, in pixels.
-            y: Top edge of the text, in pixels.
-            color: Text colour as (red, green, blue).
-        """
-        self.screen.blit(self.font.render(text, True, color), (x, y))
 
     def load_image(
         self, filename: str, width: int, height: int
@@ -178,26 +173,54 @@ class Renderer:
     def draw_image(
             self, name: str, center_x: int, center_y: int, size: int
             ) -> None:
+        """Draw a square sprite centred on a point.
+
+        Args:
+            name: Sprite file name, with extension, under SPRITES_DIR.
+            center_x: X of the centre, in pixels.
+            center_y: Y of the centre, in pixels.
+            size: Width and height of the sprite, in pixels.
+        """
         image = self.load_image(name, size, size)
         self.screen.blit(image, (center_x - size // 2, center_y - size // 2))
 
     def draw_ui_image(
         self, name: str, x: int, y: int, width: int, height: int
     ) -> None:
+        """Draw an image at a position, scaled to width x height.
+
+        Args:
+            name: Image file name, with extension, under SPRITES_DIR.
+            x: Left edge, in pixels.
+            y: Top edge, in pixels.
+            width: Width to draw, in pixels.
+            height: Height to draw, in pixels.
+        """
         self.screen.blit(self.load_image(name, width, height), (x, y))
 
     def draw_sprite_text(
             self, text: str, x: int, y: int,
             scale: int = 1, shade: str = "dark"
     ) -> None:
-        lookup = {':': 'colon', '/': 'slash', '!': 'exclamation', "-": "dash",}
+        """Draw text from the bitmap-font glyph images, left to right.
+
+        Each character is drawn as its own image, so no font engine is
+        used. Unknown characters are skipped.
+
+        Args:
+            text: The text to draw (letters, digits and a few symbols).
+            x: Left edge of the first glyph, in pixels.
+            y: Top edge, in pixels.
+            scale: How many times to enlarge each glyph.
+            shade: "light" or "dark" glyph set.
+        """
+        lookup = {':': 'colon', '/': 'slash', '!': 'exclamation', '-': 'dash'}
 
         if scale <= 0 or shade not in ('dark', 'light'):
-            return None
+            return
 
         cursor_x = x
         for char in text.upper():
-            filename = ""
             if char == " ":
                 cursor_x += 4 * scale
                 continue

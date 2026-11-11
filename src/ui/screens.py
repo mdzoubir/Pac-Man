@@ -1,6 +1,5 @@
 from src.ui.renderer import Renderer
-from src.constants import DARK, LIGHT, BACKGROUND_COLOR
-
+from src.constants import LIGHT, WALL_COLOR, BACKGROUND_COLOR
 
 
 def draw_pause_menu(renderer: Renderer, selected_option: int) -> None:
@@ -17,25 +16,27 @@ def draw_pause_menu(renderer: Renderer, selected_option: int) -> None:
     panel_x = (renderer.width - panel_width) // 2
     panel_y = (renderer.height - panel_height) // 2
 
-    renderer.draw_rectangle(panel_x, panel_y, panel_width, panel_height, DARK)
+    renderer.draw_rectangle(
+        panel_x, panel_y, panel_width, panel_height, WALL_COLOR)
     renderer.draw_rectangle(
         panel_x + 6, panel_y + 6,
         panel_width - 12, panel_height - 12,
         LIGHT,
     )
 
-    title_x  = panel_x + (panel_width - title_width)  // 2
+    title_x = panel_x + (panel_width - title_width) // 2
     option_x = panel_x + (panel_width - option_width) // 2
 
-    top_padding          = 24
+    top_padding = 24
     title_to_options_gap = 20
-    option_gap           = 10
+    option_gap = 10
 
-    title_y     = panel_y + top_padding
-    resume_y    = title_y  + title_height  + title_to_options_gap
+    title_y = panel_y + top_padding
+    resume_y = title_y + title_height + title_to_options_gap
     main_menu_y = resume_y + option_height + option_gap
 
-    renderer.draw_sprite_text("PAUSED", title_x - 30, title_y, scale, shade="dark")
+    renderer.draw_sprite_text(
+        "PAUSED", title_x - 30, title_y, scale, shade="dark")
 
     resume_sprite = (
         "ui/menu/resume-selected.png" if selected_option == 0
@@ -80,7 +81,7 @@ def draw_end_screen(
     )
 
     renderer.draw_rectangle(
-        panel_x, panel_y, panel_width, panel_height, DARK
+        panel_x, panel_y, panel_width, panel_height, WALL_COLOR
     )
     renderer.draw_rectangle(
         panel_x + 4, panel_y + 4,
@@ -118,7 +119,7 @@ def draw_end_screen(
     )
     for index in range(10):
         slot_x = row_x + index * (slot_width + slot_gap)
-        slot_color = DARK if index == len(player_name) else LIGHT
+        slot_color = WALL_COLOR if index == len(player_name) else LIGHT
         renderer.draw_rectangle(
             slot_x, slots_y, slot_width, slot_height, slot_color
         )
@@ -152,7 +153,7 @@ def draw_end_screen(
         selected = game_over_selected == index
 
         renderer.draw_rectangle(
-            button_x, buttons_y, button_width, button_height, DARK
+            button_x, buttons_y, button_width, button_height, WALL_COLOR
         )
 
         if not selected:

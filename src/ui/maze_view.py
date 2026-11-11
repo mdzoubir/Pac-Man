@@ -9,7 +9,7 @@ built, so that nothing has to be recalculated on every frame.
 
 from typing import Tuple
 
-from src.constants import BACKGROUND_COLOR, WALL_COLOR, NORTH, WEST, HUD_HEIGHT
+from src.constants import WALL_COLOR, NORTH, WEST, HUD_HEIGHT
 from src.grid import Grid
 from src.ui.renderer import Renderer
 
@@ -45,18 +45,14 @@ class MazeView:
             (self.renderer.height - HUD_HEIGHT) // self.grid.height
         ))
         self.offset_x = (
-            self.renderer.width - (self.cell_size * self.grid.width)
+            self.renderer.width - self.cell_size * self.grid.width
         ) // 2
-        self.offset_y = (
-            self.renderer.height -
-            (self.cell_size * self.grid.height)
-        ) // 2 + HUD_HEIGHT
 
     def _cell_to_pixel(self, x: int, y: int) -> Pixel:
         """Give the top left pixel of a cell.
 
         This is what the rectangles need, since a rectangle is drawn from
-        its top left corner.
+        its top left corner.:
 
         Args:
             x: Column of the cell.
@@ -65,33 +61,7 @@ class MazeView:
         Returns:
             The pixel of the top left corner of the cell.
         """
-        return (self.offset_x + x * self.cell_size,
-                self.offset_y + y * self.cell_size)
-
-    def _cell_middle(self, x: int, y: int) -> Pixel:
-        """Give the pixel in the middle of a cell.
-
-        This is what the sprites need, since a sprite is drawn from its
-        middle. Without the half cell, every sprite would sit up and to
-        the left of its real place.
-
-        Args:
-            x: Column of the cell.
-            y: Row of the cell.
-
-        Returns:
-            The pixel in the middle of the cell.
-        """
-        px, py = self._cell_to_pixel(x, y)
-        return (px + self.cell_size // 2, py + self.cell_size // 2)
-
-    def draw_hud(self) -> None:
-        # big bg green box
-        self.renderer.draw_rectangle(
-            0, 0, self.renderer.width, self.offset_y - 10,
-            WALL_COLOR)
-        self.renderer.draw_text(
-            "SCORE 0888", self.offset_x, self.offset_y // 2, BACKGROUND_COLOR)
+        return (self.offset_x + x * self.cell_size, y * self.cell_size)
 
     def draw_maze(self) -> None:
         """Draw every wall of the maze.
@@ -125,20 +95,22 @@ class MazeView:
                         px + size, py, thick, size + thick, WALL_COLOR)
 
     def draw_sprite_at(
-        self, x: int, y: int, name: str, size_ratio: float
+        self, x: float, y: float, name: str, size_ratio: float
     ) -> None:
-        """Draw a sprite in the middle of a cell.
+        """Draw a sprite centred on a cell position.
 
-        The size is a part of a cell, not pixels, so sprites keep the
-        right size when the maze is bigger or smaller.
+        The position may be fractional, so a moving sprite slides
+        smoothly between cells instead of jumping. The size is a part of
+        a cell, so sprites keep the right size at any maze size.
 
         Args:
-            x: Column of the cell.
-            y: Row of the cell.
-            name: Sprite name without extension, e.g. "pacgum".
-            size_ratio: Size of the sprite as a part of a cell, for
-                example 0.9 for the player and 0.25 for a pacgum.
+            x: Column of the cell (may be fractional while moving).
+            y: Row of the cell (may be fractional while moving).
+            name: Sprite file name, with extension, e.g. "pacgum.png".
+            size_ratio: Size of the sprite as a part of a cell.
         """
-        cx, cy = self._cell_middle(x, y)
+        half = self.cell_size / 2
+        cx = round(self.offset_x + x * self.cell_size + half)
+        cy = round(y * self.cell_size + half)
         size = max(1, int(self.cell_size * size_ratio))
         self.renderer.draw_image(name, cx, cy, size)

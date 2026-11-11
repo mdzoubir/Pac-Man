@@ -4,8 +4,7 @@ import random
 from typing import Any, Dict, List, Optional, Set
 from src.constants import (
     GHOST_SIZE, GHOST_SPEED, INVINCIBLE_TIME, PACGUM_SIZE, PLAYER_SIZE,
-    PLAYER_SPEED, RUN_AWAY_DURATION, SUPER_PACGUM_SIZE, GHOST_RESPAWN_DELAY,
-    Position)
+    PLAYER_SPEED, SUPER_PACGUM_SIZE, Position)
 from src.entities.ghost import Ghost
 from src.grid import Grid
 from src.ui.renderer import Renderer
@@ -29,6 +28,8 @@ class Level:
         self.points_per_super_pacgum: int = config["points_per_super_pacgum"]
         self.points_per_ghost: int = config["points_per_ghost"]
         self.pacgum_count: int = config["pacgum"]
+        self.frightened_duration: float = config["super_pacgum_duration"]
+        self.ghost_respawn_delay: float = config["ghost_respawn_delay"]
         self.corners = self.grid.corners()
         self.player_start = self.grid.center()
         self.pacgums: Set[Position] = set()
@@ -111,9 +112,10 @@ class Level:
             return self.points_per_pacgum
         if pos in self.super_pacgums:
             self.super_pacgums.remove(pos)
-            self.frightened_timer = RUN_AWAY_DURATION
+            self.frightened_timer = self.frightened_duration
             for ghost in self.ghosts:
-                ghost.state = "frightened"
+                if ghost.state == "chase":
+                    ghost.state = "frightened"
             return self.points_per_super_pacgum
         return 0
 
@@ -132,16 +134,17 @@ class Level:
             self.frightened_timer = max(0.0, self.frightened_timer - dt)
             if self.frightened_timer == 0:
                 for g in self.ghosts:
-                    g.state = "chase"
+                    if g.state == "frightened":
+                        g.state = "chase"
 
         points = 0
+        self.player.player_old = (self.player.x, self.player.y)
         for cell in self.player.move(dt, self.grid):
             points += self._eat(cell)
 
         for ghost in self.ghosts:
+            ghost.ghost_old = (ghost.x, ghost.y)
             points += self._update_ghost(ghost, dt)
-            if self.lost_life:
-                break
 
         return points
 
@@ -153,23 +156,30 @@ class Level:
             dt: Time since the last frame, in seconds.
 
         Returns:
-            The points won (200 for an eaten ghost), 0 otherwise.
+            The points won.
         """
         if ghost.state == "eaten":
             ghost.respawn_timer += dt
-            if ghost.respawn_timer >= GHOST_RESPAWN_DELAY:
+            if ghost.respawn_timer >= self.ghost_respawn_delay:
                 ghost.state = "chase"
                 ghost.respawn_timer = 0.0
             return 0
 
-        ghost.target = (self.player.x, self.player.y)
+        ghost.update_target(self.player, self.grid)
         ghost.move(dt, self.grid)
 
-        if (ghost.x, ghost.y) != (self.player.x, self.player.y):
+        if not (
+            (ghost.x, ghost.y) == (self.player.x, self.player.y) or
+            (
+                (ghost.x, ghost.y) == self.player.player_old and
+                (self.player.x, self.player.y) == ghost.ghost_old
+            )
+        ):
             return 0
 
         if ghost.state == "frightened":
             ghost.x, ghost.y = ghost.home
+            ghost.prev_x, ghost.prev_y = ghost.home
             ghost.respawn_timer = 0.0
             ghost.state = "eaten"
             return self.points_per_ghost
@@ -197,11 +207,15 @@ class Level:
                 x, y, "super_pacgum.png", SUPER_PACGUM_SIZE)
 
         direction = self.player.direction if self.player.direction else 0
-
+        px, py = self.player.render_position()
         self.view.draw_sprite_at(
-            self.player.x, self.player.y, f"pacman_{direction}.png", PLAYER_SIZE)
+            px, py, f"pacman_{direction}.png", PLAYER_SIZE)
         colors = ["blinky", "pinky", "inky", "clyde"]
         for ghost in self.ghosts:
-            direction = ghost.direction if ghost.direction else 1
-            name = f"ghost_{colors[ghost.ghost_id]}_{direction}.png"
-            self.view.draw_sprite_at(ghost.x, ghost.y, name, GHOST_SIZE)
+            if ghost.state == "frightened":
+                name = "ghost_frightened_a.png"
+            else:
+                direction = ghost.direction if ghost.direction else 1
+                name = f"ghost_{colors[ghost.ghost_id]}_{direction}.png"
+            gx, gy = ghost.render_position()
+            self.view.draw_sprite_at(gx, gy, name, GHOST_SIZE)

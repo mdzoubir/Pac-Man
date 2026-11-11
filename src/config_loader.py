@@ -14,6 +14,8 @@ CONFIG_SPEC: dict[str, dict[str, Any]] = {
     "points_per_super_pacgum":
         {"type": int, "min": 1, "max": 100000, "default": 50},
     "points_per_ghost": {"type": int, "min": 1, "max": 100000, "default": 200},
+    "super_pacgum_duration": {"type": int, "min": 1, "max": 30, "default": 7},
+    "ghost_respawn_delay": {"type": int, "min": 1, "max": 30, "default": 5},
     "highscore_filename":
         {"type": str,  "min": None, "max": None, "default": "highscore.json"},
     "level": {"type": list, "min": None, "max": None, "default": []},
