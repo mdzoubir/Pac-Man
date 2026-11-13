@@ -1,3 +1,5 @@
+"""The game loop and state machine: menus, play, pause and end screens."""
+
 from src.config_loader import Config
 from src.constants import BACKGROUND_COLOR, KEY_TO_DIRECTION
 from src.ui.hud import Hud
@@ -10,9 +12,16 @@ from src.ui.screens import draw_pause_menu, draw_end_screen
 from src.highscore import HighscoreTable
 
 
-
 class Game:
+    """Owns the state machine, score, lives and the main loop."""
+
     def __init__(self, config: Config, renderer: Renderer) -> None:
+        """Set up the menus, counters and the highscore table.
+
+        Args:
+            config: The validated configuration values.
+            renderer: The window to draw on and read keys from.
+        """
         self.renderer = renderer
         self.config = config
         self.state = "MENU"
@@ -29,7 +38,6 @@ class Game:
             config.get("highscore_filename")
         )
         self.highscores.load()
-
 
     def run(self) -> None:
         """Process input, update active gameplay, and draw each frame."""
@@ -118,7 +126,8 @@ class Game:
                                 self.state = "PLAYING"
                     elif self.state in ("GAME_OVER", "VICTORY"):
                         if key in ("left", "right"):
-                            self.game_over_selected = 1 - self.game_over_selected
+                            self.game_over_selected = (
+                                1 - self.game_over_selected)
 
                         elif key == "escape":
                             self.state = "HIGHSCORES"
@@ -128,7 +137,8 @@ class Game:
                                 self.state = "HIGHSCORES"
                             else:
                                 try:
-                                    self.highscores.add(self.player_name, self.score)
+                                    self.highscores.add(
+                                        self.player_name, self.score)
                                     self.highscores.save()
                                 except ValueError as error:
                                     print(f"Highscore error: {error}")
@@ -139,10 +149,12 @@ class Game:
                         elif key == "space":
                             if len(self.player_name) < 10:
                                 self.player_name += " "
-                        elif len(key) == 1 and key in "abcdefghijklmnopqrstuvwxyz0123456789":
+                        elif (
+                            len(key) == 1
+                            and key in "abcdefghijklmnopqrstuvwxyz0123456789"
+                        ):
                             if len(self.player_name) < 10:
                                 self.player_name += key.upper()
-
 
                 if not self.running:
                     break
@@ -159,7 +171,7 @@ class Game:
                         self.state = "GAME_OVER"
                     elif self.level.is_cleared():
                         self.state = "LEVEL_DONE"
- 
+
                 self.renderer.clear_screen(BACKGROUND_COLOR)
 
                 if self.state == "MENU":
@@ -192,7 +204,9 @@ class Game:
                     )
 
                 elif self.state in ("GAME_OVER", "VICTORY"):
-                    title = "YOU WIN!" if self.state == "VICTORY" else "GAME OVER"
+                    title = (
+                        "YOU WIN!" if self.state == "VICTORY"
+                        else "GAME OVER")
 
                     draw_end_screen(
                         self.renderer, title, self.score,

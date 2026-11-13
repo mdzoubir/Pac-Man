@@ -9,7 +9,7 @@ built, so that nothing has to be recalculated on every frame.
 
 from typing import Tuple
 
-from src.constants import WALL_COLOR, NORTH, WEST, HUD_HEIGHT
+from src.constants import WALL_COLOR, NORTH, WEST, HUD_HEIGHT, MAZE_PADDING
 from src.grid import Grid
 from src.ui.renderer import Renderer
 
@@ -40,13 +40,17 @@ class MazeView:
             raise ValueError("the maze is empty")
         self.grid = grid
         self.renderer = renderer
+        pad = MAZE_PADDING
         self.cell_size = max(1, min(
-            self.renderer.width // self.grid.width,
-            (self.renderer.height - HUD_HEIGHT) // self.grid.height
+            (self.renderer.width - 2 * pad) // self.grid.width,
+            (self.renderer.height - HUD_HEIGHT - 2 * pad) // self.grid.height
         ))
-        self.offset_x = (
-            self.renderer.width - self.cell_size * self.grid.width
-        ) // 2
+        maze_w = self.cell_size * self.grid.width
+        maze_h = self.cell_size * self.grid.height
+        # Centre the maze in the space above the HUD, leaving a green
+        # margin on the top, left and right.
+        self.offset_x = (self.renderer.width - maze_w) // 2
+        self.offset_y = (self.renderer.height - HUD_HEIGHT - maze_h) // 2
 
     def _cell_to_pixel(self, x: int, y: int) -> Pixel:
         """Give the top left pixel of a cell.
@@ -61,7 +65,8 @@ class MazeView:
         Returns:
             The pixel of the top left corner of the cell.
         """
-        return (self.offset_x + x * self.cell_size, y * self.cell_size)
+        return (self.offset_x + x * self.cell_size,
+                self.offset_y + y * self.cell_size)
 
     def draw_maze(self) -> None:
         """Draw every wall of the maze.
@@ -111,6 +116,6 @@ class MazeView:
         """
         half = self.cell_size / 2
         cx = round(self.offset_x + x * self.cell_size + half)
-        cy = round(y * self.cell_size + half)
+        cy = round(self.offset_y + y * self.cell_size + half)
         size = max(1, int(self.cell_size * size_ratio))
         self.renderer.draw_image(name, cx, cy, size)

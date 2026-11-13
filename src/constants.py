@@ -58,7 +58,9 @@ PACGUM_SIZE = 0.5
 SUPER_PACGUM_SIZE = 1
 
 HUD_HEIGHT = 40
+MAZE_PADDING = 40  # green margin kept around the maze, in pixels
 
 INVINCIBLE_TIME = 3.0  # seconds of safety after respawen
+CATCH_RADIUS = 0.5     # how close (in cells) the sprites must be to touch
 
 LIGHT = (139, 172, 15)
