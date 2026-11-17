@@ -11,12 +11,13 @@ def main() -> None:
 
     config = Config()
     config.load(sys.argv[1])
-    # print(config.values)
+    renderer = Renderer(width=1000, height=750)
 
-    renderer = Renderer()
-    game = Game(config, renderer)
-    game.run()
-
+    try:
+        game = Game(config, renderer)
+        game.run()
+    finally:
+        renderer.close()
 
 if __name__ == "__main__":
     try:

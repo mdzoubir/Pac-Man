@@ -1,5 +1,4 @@
 {
-    # Each level has its own dimensions; missing levels are filled up to ten.
     "levels": [
         {"width": 15, "height": 15},
         {"width": 20, "height": 15},
@@ -15,8 +14,8 @@
     "lives": 3,
     "level_max_time": 90,
     "seed": 42,
-    "pacgum": 44,
-    "points_per_pacgum": 10,
+    "pacgum": 2,
+    "points_per_pacgum": 2,
     "points_per_super_pacgum": 50,
     "points_per_ghost": 200,
     "super_pacgum_duration": 7,
