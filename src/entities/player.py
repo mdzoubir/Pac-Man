@@ -1,6 +1,6 @@
 """Pac-Man, moved by the player's keys."""
 
-from typing import Optional, Tuple
+from typing import Optional
 
 from src.entities.entity import Entity
 from src.grid import Grid
@@ -19,7 +19,6 @@ class Player(Entity):
         """
         super().__init__(x, y, speed)
         self.wanted: Optional[int] = None
-        self.player_old: Optional[Tuple[int, int]] = None
 
     def choose_direction(self, grid: Grid) -> None:
         """Turn to the wanted direction if possible, else keep going.

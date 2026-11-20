@@ -1,3 +1,5 @@
+"""The game loop and state machine: menus, play, pause and end screens."""
+
 from src.config_loader import Config
 from src.constants import BACKGROUND_COLOR, KEY_TO_DIRECTION
 from src.ui.hud import Hud
@@ -12,7 +14,10 @@ from src.cheat import CheatMode
 
 
 class Game:
+    """Owns the state machine, score, lives and the main loop."""
+
     def __init__(self, config: Config, renderer: Renderer) -> None:
+        """Store dependencies and initialize menus and session state."""
         self.renderer = renderer
         self.config = config
         self.state = "MENU"
@@ -42,7 +47,7 @@ class Game:
         return Level(grid, self.config.values)
 
     def run(self) -> None:
-        """`Process input, update active gameplay, and draw each frame."""
+        """Process input, update active gameplay, and draw each frame."""
         dt = 0.0
         hud = Hud(self.renderer)
 
@@ -166,14 +171,15 @@ class Game:
 
             # Update active gameplay.
             if self.state == "PLAYING":
-                self.level.invincible = self.cheats.invincible
+                self.level.invincible = self.cheats.enabled
                 self.score += self.level.update(dt)
 
                 caught = self.level.player_caught()
-                if caught and not self.cheats.infinite_lives:
+                if caught and not self.cheats.enabled:
                     self.lives = max(0, self.lives - 1)
 
-                self.time_left = max(0.0, self.time_left - dt)
+                if not self.cheats.enabled:
+                    self.time_left = max(0.0, self.time_left - dt)
 
                 if self.lives <= 0 or self.time_left <= 0:
                     self.player_name = ""
@@ -195,11 +201,7 @@ class Game:
                     self.level_number,
                     self.lives,
                     self.time_left,
-                    cheat_active=(
-                        self.cheats.infinite_lives
-                        or self.cheats.invincible
-                        or self.cheats.skip_used
-                    ),
+                    cheat_active=self.cheats.enabled,
                 )
 
                 if self.state == "PAUSED":

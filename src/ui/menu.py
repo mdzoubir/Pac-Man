@@ -1,13 +1,22 @@
-from src.constants import BACKGROUND_COLOR, WALL_COLOR
+"""Main menu and highscores screens drawn with the renderer."""
+
+from src.constants import BACKGROUND_COLOR, LIGHT, WALL_COLOR
 from src.ui.renderer import Renderer
 
 
 def draw_main_menu(renderer: Renderer, selected_option: int) -> None:
+    """Draw the main menu with its four options, one highlighted.
+
+    Args:
+        renderer: The window to draw on.
+        selected_option: 0 Start, 1 Highscores, 2 Instructions, 3 Exit.
+    """
     # The menu art was drawn for an 800x600 screen. s() turns those design
     # pixels into screen pixels so the menu scales with the window.
     scale = renderer.width / 800
 
     def s(value: int) -> int:
+        """Scale a design pixel value to the current window size."""
         return int(value * scale)
 
     renderer.draw_ui_image(
@@ -79,11 +88,17 @@ def draw_main_menu(renderer: Renderer, selected_option: int) -> None:
     renderer.draw_ui_image(
         "ui/menu-hint.png", hint_x, hint_y, s(206), s(20))
 
+
 def draw_highscores(
     renderer: Renderer,
     entries: list[tuple[str, int]],
 ) -> None:
+    """Draw the top-10 highscores table with ranks, names and scores.
 
+    Args:
+        renderer: The window to draw on.
+        entries: The (name, score) pairs, highest first.
+    """
     margin = 40
     table_x = margin
     table_width = renderer.width - margin * 2
@@ -129,8 +144,7 @@ def draw_highscores(
 
         if index % 2 == 0:
             renderer.draw_rectangle(
-                table_x, row_y, table_width, row_height,
-                (139, 172, 15),
+                table_x, row_y, table_width, row_height, LIGHT,
             )
 
         if index < len(entries):

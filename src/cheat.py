@@ -1,17 +1,12 @@
 class CheatMode:
+    """Toggle invincibility, frozen time and access to level skipping."""
 
     def __init__(self) -> None:
-        self.infinite_lives = False
-        self.invincible = False
-        self.skip_used = False
-    
+        """Start each game with cheat mode disabled."""
+        self.enabled = False
+
     def handle_key(self, key: str) -> bool:
-        if key == "i":
-            self.infinite_lives = not self.infinite_lives
-        elif key == "v":
-            self.invincible = not self.invincible
-        elif key == "k":
-            self.skip_used = True
-            return True
-        return False
-    
+        """Toggle with C; request a skip with K only while enabled."""
+        if key == "c":
+            self.enabled = not self.enabled
+        return key == "k" and self.enabled

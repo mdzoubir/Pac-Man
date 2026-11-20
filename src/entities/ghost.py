@@ -30,7 +30,6 @@ class Ghost(Entity):
         self.target = target
         self.home = (x, y)
         self.respawn_timer = 0.0
-        self.ghost_old: Optional[Tuple[int, int]] = None
 
     def choose_direction(self, grid: Grid) -> None:
         """Aim toward the target, or away from it when frightened.

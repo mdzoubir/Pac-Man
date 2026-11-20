@@ -3,6 +3,12 @@ from src.constants import LIGHT, WALL_COLOR, BACKGROUND_COLOR
 
 
 def draw_pause_menu(renderer: Renderer, selected_option: int) -> None:
+    """Draw the pause panel with the Resume and Main Menu options.
+
+    Args:
+        renderer: The window to draw on.
+        selected_option: 0 for Resume, 1 for Main Menu (highlighted).
+    """
     scale = 6
     title_width = 120
     title_height = 7 * scale
@@ -47,8 +53,12 @@ def draw_pause_menu(renderer: Renderer, selected_option: int) -> None:
         else "ui/menu/main-menu-normal.png"
     )
 
-    renderer.draw_ui_image(resume_sprite,    option_x, resume_y,    option_width, option_height)
-    renderer.draw_ui_image(main_menu_sprite, option_x, main_menu_y, option_width, option_height)
+    renderer.draw_ui_image(
+        resume_sprite, option_x, resume_y, option_width, option_height)
+    renderer.draw_ui_image(
+        main_menu_sprite, option_x, main_menu_y,
+        option_width, option_height)
+
 
 def draw_end_screen(
     renderer: Renderer,
@@ -58,6 +68,16 @@ def draw_end_screen(
     player_name: str,
     game_over_selected: int,
 ) -> None:
+    """Draw the game-over / victory screen with score and name entry.
+
+    Args:
+        renderer: The window to draw on.
+        title: The heading, e.g. "YOU WIN!" or "GAME OVER".
+        score: The final score.
+        level_number: The level reached.
+        player_name: The name being typed in.
+        game_over_selected: 0 for Save, 1 for Skip (highlighted).
+    """
     panel_width = 500
     panel_height = 150
     panel_x = (renderer.width - panel_width) // 2

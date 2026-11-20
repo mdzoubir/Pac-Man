@@ -4,8 +4,6 @@ import sys
 
 
 CONFIG_SPEC: dict[str, dict[str, Any]] = {
-    # "width": {"type": int, "min": 10, "max": 100, "default": 20},
-    # "height": {"type": int, "min": 10, "max": 100, "default": 20},
     "lives": {"type": int, "min": 1,  "max": 10,  "default": 3},
     "level_max_time": {"type": int, "min": 10, "max": 600, "default": 90},
     "seed": {"type": int, "min": 0,  "max": 2**31, "default": 42},
@@ -98,7 +96,9 @@ class Config:
                 result[key] = fix_value(key, parsed[key], spec)
 
         levels = []
-        for index, entry in enumerate(result["levels"]):
+        if len(result["levels"]) > 10:
+            note("more than ten levels, ignoring extra entries")
+        for index, entry in enumerate(result["levels"][:10]):
             if not isinstance(entry, dict):
                 note(f"levels[{index}] invalid, using default dimensions")
                 entry = {}

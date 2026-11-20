@@ -39,7 +39,7 @@ for number in range(1, 7):
 class Renderer:
     """Owns the game window and draws on it."""
 
-    def __init__(self, width: int = 1400, height: int = 1000) -> None:
+    def __init__(self, width: int = 1500, height: int = 1000) -> None:
         """Open the game window and start the frame timer.
 
         Args:
