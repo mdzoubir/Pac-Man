@@ -45,10 +45,7 @@ class Level:
         self.lost_life = False
 
         self.frightened_timer = 0.0
-        # cheat mode
-        self.invincible = False
-        self.ghosts_frozen = False
-        self.speed_boost = False
+        self.invincible = False  # cheat mode: player cannot be caught
 
         # drawing
         self.view: Optional[MazeView] = None
@@ -161,7 +158,10 @@ class Level:
         if ghost.state == "eaten":
             ghost.respawn_timer += dt
             if ghost.respawn_timer >= self.ghost_respawn_delay:
-                ghost.state = "chase"
+                # Come back edible if the power window is still running,
+                # so a revived ghost is not lethal mid-energizer.
+                ghost.state = ("frightened" if self.frightened_timer > 0
+                               else "chase")
                 ghost.respawn_timer = 0.0
             return 0
 

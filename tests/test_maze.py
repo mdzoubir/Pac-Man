@@ -45,7 +45,9 @@ class MazeTests(unittest.TestCase):
 
     def test_generator_failure(self) -> None:
         """Package failures become clear adapter errors."""
-        with patch("src.maze.MazeGenerator", side_effect=RuntimeError("failed")):
+        with patch(
+            "src.maze.MazeGenerator", side_effect=RuntimeError("failed")
+        ):
             with self.assertRaises(MazeError):
                 generate_maze(15, 15, 42)
 

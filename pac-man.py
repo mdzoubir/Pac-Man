@@ -23,6 +23,7 @@ def main() -> None:
     finally:
         renderer.close()
 
+
 if __name__ == "__main__":
     try:
         main()

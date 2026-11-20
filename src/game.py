@@ -12,7 +12,6 @@ from src.highscore import HighscoreTable
 from src.cheat import CheatMode
 
 
-
 class Game:
     """Owns the state machine, score, lives and the main loop."""
 
@@ -35,7 +34,6 @@ class Game:
         )
         self.highscores.load()
         self.cheats = CheatMode()
-
 
     def create_level(self) -> Level:
         """Use the configured seed for level one and random seeds afterward."""

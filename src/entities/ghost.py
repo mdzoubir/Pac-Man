@@ -79,10 +79,8 @@ class Ghost(Entity):
                 max(0, min(grid.width - 1, here[0] + 4 * dx)),
                 max(0, min(grid.height - 1, here[1] + 4 * dy)),
             )
-        elif self.ghost_id == 2:
-            d = (self.x - here[0]) ** 2 + (self.y - here[1]) ** 2
-            self.target = self.home if d < 64 else here
         else:
+            # Inky and Clyde wander: pick a new random cell on arrival.
             if self.target is None or (self.x, self.y) == self.target:
                 self.target = (
                     random.randrange(grid.width),
