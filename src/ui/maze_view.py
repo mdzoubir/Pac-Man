@@ -56,7 +56,7 @@ class MazeView:
         """Give the top left pixel of a cell.
 
         This is what the rectangles need, since a rectangle is drawn from
-        its top left corner.:
+        its top left corner.
 
         Args:
             x: Column of the cell.

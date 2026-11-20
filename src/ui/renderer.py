@@ -9,7 +9,7 @@ import sys
 import time
 import pygame
 
-from typing import Dict, List, Tuple
+from typing import Dict, List, Optional, Tuple
 from string import ascii_lowercase, digits
 
 from src.constants import (
@@ -57,6 +57,7 @@ class Renderer:
         # Shapes already drawn once, reused on every frame.
         self.rectangles: Dict[Tuple[int, int, Color], pygame.Surface] = {}
         self.images: Dict[Tuple[str, int, int], pygame.Surface] = {}
+        self._glyph_sizes: Dict[str, Tuple[int, int]] = {}
 
     def get_keys(self) -> List[str]:
         """Read the keys pressed during this frame.
@@ -141,9 +142,9 @@ class Renderer:
 
         Args:
             filename: Sprite file name, with its extension, under
-                SPRITES_DIR (for example "pacman@4x.png").
+                SPRITES_DIR (for example "pacman_0.png").
             width: Width of the result, in pixels.
-            height: Heigh of the result, in pixels.
+            height: Height of the result, in pixels.
 
         Returns:
             The resized image. Exits with a message if the file cannot
@@ -232,8 +233,31 @@ class Renderer:
                     continue
                 filename = f"ui/font/regular/{shade}/{symbol}.png"
 
-            image = pygame.image.load(str(SPRITES_DIR / filename))
-            width, height = image.get_size()
+            size = self._glyph_size(filename)
+            if size is None:
+                continue
+            width, height = size
             self.draw_ui_image(
-                filename, cursor_x, y, width*scale, height*scale)
+                filename, cursor_x, y, width * scale, height * scale)
             cursor_x += (width - 1) * scale
+
+    def _glyph_size(self, filename: str) -> Optional[Tuple[int, int]]:
+        """Give a glyph image's native (width, height), loaded once.
+
+        The size is read from disk the first time and then cached, so the
+        text is not re-loaded every frame. A missing glyph returns None
+        and is skipped instead of crashing.
+
+        Args:
+            filename: The glyph image path under SPRITES_DIR.
+
+        Returns:
+            The (width, height) in pixels, or None if it cannot load.
+        """
+        if filename not in self._glyph_sizes:
+            try:
+                image = pygame.image.load(str(SPRITES_DIR / filename))
+            except Exception:
+                return None
+            self._glyph_sizes[filename] = image.get_size()
+        return self._glyph_sizes[filename]

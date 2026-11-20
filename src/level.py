@@ -11,6 +11,8 @@ from src.ui.renderer import Renderer
 from src.ui.maze_view import MazeView
 from src.entities.player import Player
 
+GHOST_COLORS = ["blinky", "pinky", "inky", "clyde"]
+
 
 class Level:
     """A maze with its pacgums, super-pacgums and player."""
@@ -94,9 +96,9 @@ class Level:
 
     def player_caught(self) -> bool:
         """True once after a life is lost."""
-        cuaght = self.lost_life
+        caught = self.lost_life
         self.lost_life = False
-        return cuaght
+        return caught
 
     def _eat(self, pos: Position) -> int:
         """Eat what is on a cell.
@@ -207,12 +209,11 @@ class Level:
         px, py = self.player.render_position()
         self.view.draw_sprite_at(
             px, py, f"pacman_{direction}.png", PLAYER_SIZE)
-        colors = ["blinky", "pinky", "inky", "clyde"]
         for ghost in self.ghosts:
             if ghost.state == "frightened":
                 name = "ghost_frightened_a.png"
             else:
                 direction = ghost.direction if ghost.direction else 1
-                name = f"ghost_{colors[ghost.ghost_id]}_{direction}.png"
+                name = f"ghost_{GHOST_COLORS[ghost.ghost_id]}_{direction}.png"
             gx, gy = ghost.render_position()
             self.view.draw_sprite_at(gx, gy, name, GHOST_SIZE)
