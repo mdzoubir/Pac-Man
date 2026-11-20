@@ -22,7 +22,8 @@ class Hud:
         self.renderer = renderer
 
     def draw_hud(
-            self, score: int, level: int, lives: int, time_left: float
+            self, score: int, level: int, lives: int, time_left: float,
+            cheat_active: bool = False,
     ) -> None:
         """Draw the HUD bar: score, level, lives and time, in four slots.
 
@@ -34,10 +35,13 @@ class Hud:
             level: The current level number.
             lives: The remaining lives.
             time_left: The seconds left in the level.
+            cheat_active: Whether to show the cheat indicator in the bar.
         """
         r = self.renderer
         top = r.height - HUD_HEIGHT
-        text_y = top + (HUD_HEIGHT - GLYPH_HEIGHT * SCALE) // 2
+        text_scale = 2 if cheat_active else SCALE
+        text_y = (top + RULE + 2 if cheat_active
+                  else top + (HUD_HEIGHT - GLYPH_HEIGHT * text_scale) // 2)
         slot = (r.width - 2 * MARGIN) // 4
         seconds = int(time_left)
         items = [
@@ -55,4 +59,7 @@ class Hud:
             if i > 0:
                 r.draw_rectangle(x, top + 10, 2, HUD_HEIGHT - 20, LIGHT)
                 x += 16
-            r.draw_sprite_text(text, x, text_y, SCALE, "light")
+            r.draw_sprite_text(text, x, text_y, text_scale, "light")
+
+        if cheat_active:
+            r.draw_sprite_text("CHEAT ON", MARGIN, top + 24, 2, "light")

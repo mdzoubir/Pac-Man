@@ -15,10 +15,13 @@ def main() -> None:
     config = Config()
     config.load(sys.argv[1])
 
-    renderer = Renderer()
-    game = Game(config, renderer)
-    game.run()
+    renderer = Renderer(width=1000, height=750)
 
+    try:
+        game = Game(config, renderer)
+        game.run()
+    finally:
+        renderer.close()
 
 if __name__ == "__main__":
     try:

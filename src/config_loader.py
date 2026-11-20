@@ -4,8 +4,6 @@ import sys
 
 
 CONFIG_SPEC: dict[str, dict[str, Any]] = {
-    "width": {"type": int, "min": 10, "max": 100, "default": 20},
-    "height": {"type": int, "min": 10, "max": 100, "default": 20},
     "lives": {"type": int, "min": 1,  "max": 10,  "default": 3},
     "level_max_time": {"type": int, "min": 10, "max": 600, "default": 90},
     "seed": {"type": int, "min": 0,  "max": 2**31, "default": 42},
@@ -18,7 +16,7 @@ CONFIG_SPEC: dict[str, dict[str, Any]] = {
     "ghost_respawn_delay": {"type": int, "min": 1, "max": 30, "default": 5},
     "highscore_filename":
         {"type": str,  "min": None, "max": None, "default": "highscore.json"},
-    "level": {"type": list, "min": None, "max": None, "default": []},
+    "levels": {"type": list, "min": None, "max": None, "default": []},
 }
 
 
@@ -39,9 +37,9 @@ def fix_value(key: str, value: Any, spec: dict[str, Any]) -> Any:
     if spec["type"] is int and (
         value < spec["min"] or value > spec["max"]
     ):
-        note(f"{key} out of range (got {value}), "
-             f"using default {spec['default']}")
-        return spec["default"]
+        clamped = max(spec["min"], min(value, spec["max"]))
+        note(f"{key} out of range (got {value}), clamped to {clamped}")
+        return clamped
 
     return value
 
@@ -74,13 +72,12 @@ class Config:
                 kept_lines.append(line)
             cleaned = "".join(kept_lines)
         except (OSError, UnicodeDecodeError) as e:
-            note(f"cannot read config file: {e}")
-            return {}
+            raise ValueError(f"Cannot read config file: {e}") from e
 
         try:
             config = json.loads(cleaned)
         except json.JSONDecodeError as e:
-            raise ValueError("invalid JSON", e)
+            raise ValueError("Invalid JSON") from e
 
         if not isinstance(config, dict):
             note(f"config must be a JSON object, got {type(config).__name__}")
@@ -98,6 +95,25 @@ class Config:
             else:
                 result[key] = fix_value(key, parsed[key], spec)
 
+        levels = []
+        if len(result["levels"]) > 10:
+            note("more than ten levels, ignoring extra entries")
+        for index, entry in enumerate(result["levels"][:10]):
+            if not isinstance(entry, dict):
+                note(f"levels[{index}] invalid, using default dimensions")
+                entry = {}
+            dimensions = {}
+            for key in ("width", "height"):
+                spec = {"type": int, "min": 10, "max": 50, "default": 15}
+                dimensions[key] = fix_value(
+                    f"levels[{index}].{key}", entry.get(key, 15), spec,
+                )
+            levels.append(dimensions)
+        if len(levels) < 10:
+            note("fewer than ten levels, adding default 15x15 levels")
+            levels.extend({"width": 15, "height": 15}
+                          for _ in range(10 - len(levels)))
+        result["levels"] = levels
         return result
 
     def get(self, key: str) -> Any:
