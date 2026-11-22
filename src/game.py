@@ -73,9 +73,7 @@ class Game:
                             self.game_over_selected = 0
                             self.lives = self.config.get("lives")
                             self.level_number = 1
-                            self.time_left = float(
-                                self.config.get("level_max_time")
-                            )
+                            self.time_left = float(self.level_max_time)
                             self.level = self.create_level()
                             self.state = "PLAYING"
                         elif self.selected_option == 1:
@@ -127,9 +125,7 @@ class Game:
                         else:
                             self.level_number += 1
                             self.level = self.create_level()
-                            self.time_left = float(
-                                self.config.get("level_max_time")
-                            )
+                            self.time_left = float(self.level_max_time)
                             self.state = "PLAYING"
 
                 elif self.state in ("GAME_OVER", "VICTORY"):

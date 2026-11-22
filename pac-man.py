@@ -15,7 +15,7 @@ def main() -> None:
     config = Config()
     config.load(sys.argv[1])
 
-    renderer = Renderer(width=1000, height=750)
+    renderer = Renderer()
 
     try:
         game = Game(config, renderer)
