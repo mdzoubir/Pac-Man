@@ -169,7 +169,7 @@ class Game:
                 self.score += self.level.update(dt)
 
                 caught = self.level.player_caught()
-                if caught and not self.cheats.enabled:
+                if caught:
                     self.lives = max(0, self.lives - 1)
 
                 if not self.cheats.enabled:
