@@ -32,9 +32,6 @@ KEY_NAMES: Dict[int, str] = {
 for char in digits + ascii_lowercase:
     KEY_NAMES[getattr(pygame, f"K_{char}")] = char
 
-for number in range(1, 7):
-    KEY_NAMES[getattr(pygame, f"K_F{number}")] = f"f{number}"
-
 
 class Renderer:
     """Owns the game window and draws on it."""

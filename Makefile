@@ -10,9 +10,6 @@ run:
 debug:
 	$(PYTHON) -m pdb pac-man.py $(CONFIG)
 
-test:
-	$(PYTHON) -m pytest tests
-
 clean:
 	find . -path ./.venv -prune -o -name __pycache__ -type d -exec rm -rf {} +
 	rm -rf .mypy_cache .pytest_cache build dist
@@ -28,4 +25,4 @@ lint-strict:
 build:
 	pyinstaller build.spec
 
-.PHONY: install run debug test clean lint lint-strict build
+.PHONY: install run debug clean lint lint-strict build
