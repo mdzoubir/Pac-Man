@@ -45,9 +45,8 @@ class Level:
         self.lost_life = False
 
         self.frightened_timer = 0.0
-        self.invincible = False  # cheat mode: player cannot be caught
+        self.invincible = False
 
-        # drawing
         self.view: Optional[MazeView] = None
 
         self._place_items()
