@@ -1,0 +1,260 @@
+"""Window and drawing primitives for the game.
+
+This is the only module allowed to use pygame. Every function here has an
+equivalent in MiniLibX (see project-management/analysis-and-choices.md).
+All the other modules work with numbers and grid positions only.
+"""
+
+import sys
+import time
+import pygame
+
+from typing import Dict, List, Optional, Tuple
+from string import ascii_lowercase, digits
+
+from src.constants import (
+    BACKGROUND_COLOR, Color, WALL_COLOR,
+    SPRITES_DIR
+)
+
+# pygame key -> name used by the rest of the game.
+KEY_NAMES: Dict[int, str] = {
+    pygame.K_UP: "up",
+    pygame.K_DOWN: "down",
+    pygame.K_LEFT: "left",
+    pygame.K_RIGHT: "right",
+    pygame.K_RETURN: "enter",
+    pygame.K_ESCAPE: "escape",
+    pygame.K_BACKSPACE: "backspace",
+    pygame.K_SPACE: "space",
+}
+
+for char in digits + ascii_lowercase:
+    KEY_NAMES[getattr(pygame, f"K_{char}")] = char
+
+
+class Renderer:
+    """Owns the game window and draws on it."""
+
+    def __init__(self, width: int = 1600, height: int = 1000) -> None:
+        """Open the game window and start the frame timer.
+
+        Args:
+            width: Window width in pixels.
+            height: Window height in pixels.
+        """
+        pygame.init()
+        self.width = width
+        self.height = height
+        self.screen = pygame.display.set_mode((width, height))
+        pygame.display.set_caption("Pac-Man")
+
+        self.last_time = time.perf_counter()
+
+        # Shapes already drawn once, reused on every frame.
+        self.rectangles: Dict[Tuple[int, int, Color], pygame.Surface] = {}
+        self.images: Dict[Tuple[str, int, int], pygame.Surface] = {}
+        self._glyph_sizes: Dict[str, Tuple[int, int]] = {}
+
+    def get_keys(self) -> List[str]:
+        """Read the keys pressed during this frame.
+
+        Returns:
+            The names of the keys pressed, and "quit" if the window
+            was closed. Other keys are ignored.
+        """
+        keys = []
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                keys.append("quit")
+            elif event.type == pygame.KEYDOWN and event.key in KEY_NAMES:
+                keys.append(KEY_NAMES[event.key])
+        return keys
+
+    def close(self) -> None:
+        """Close the window and release pygame.
+
+        The program is not stopped here: the caller decides what to do
+        next, so the highscores can still be saved before exiting.
+        """
+        pygame.quit()
+
+    def show_frame(self, fps: int = 60) -> float:
+        """Display the finished frame and wait to keep a steady speed.
+
+        The timing uses the system clock and a sleep, not a pygame clock,
+        so it maps directly to C (clock_gettime + usleep) for MiniLibX.
+
+        Args:
+            fps: Maximum number of frames per second.
+
+        Returns:
+            Seconds since the previous frame, at most 0.05.
+        """
+        pygame.display.flip()
+        target = 1.0 / fps
+        elapsed = time.perf_counter() - self.last_time
+        if elapsed < target:
+            time.sleep(target - elapsed)
+        now = time.perf_counter()
+        dt = now - self.last_time
+        self.last_time = now
+        return min(dt, 0.05)
+
+    def clear_screen(self, color: Color = BACKGROUND_COLOR) -> None:
+        """Fill the whole screen with a single colour.
+
+        Args:
+            color: Fill colour as (red, green, blue).
+        """
+        self.screen.fill(color)
+
+    def draw_rectangle(
+        self, x: int, y: int, width: int,
+        height: int, color: Color = WALL_COLOR
+    ) -> None:
+        """Draw a filled rectangle.
+
+        The rectangle is made once as an image (mlx_new_image), then
+        put on the screen (mlx_put_image_to_window) every time.
+
+        Args:
+            x: Left edge, in pixels.
+            y: Top edge, in pixels.
+            width: Rectangle width in pixels.
+            height: Rectangle height in pixels.
+            color: Fill colour as (red, green, blue).
+        """
+        key = (width, height, color)
+        if key not in self.rectangles:
+            surface = pygame.Surface((width, height))
+            surface.fill(color)
+            self.rectangles[key] = surface
+        self.screen.blit(self.rectangles[key], (x, y))
+
+    def load_image(
+        self, filename: str, width: int, height: int
+    ) -> pygame.Surface:
+        """Load a sprite and resize it to width x height, once per size.
+
+        Args:
+            filename: Sprite file name, with its extension, under
+                SPRITES_DIR (for example "pacman_0.png").
+            width: Width of the result, in pixels.
+            height: Height of the result, in pixels.
+
+        Returns:
+            The resized image. Exits with a message if the file cannot
+            be loaded.
+        """
+        key = (filename, width, height)
+        if key in self.images:
+            return self.images[key]
+
+        path = SPRITES_DIR / filename
+        try:
+            source = pygame.image.load(str(path))
+        except Exception as e:
+            print(f"Cannot load sprite {path}: {e}", file=sys.stderr)
+            sys.exit(1)
+
+        src_w, src_h = source.get_size()
+        scaled = pygame.Surface((width, height), pygame.SRCALPHA)
+        for y in range(height):
+            for x in range(width):
+                color = source.get_at(
+                    (x * src_w // width, y * src_h // height))
+                scaled.set_at((x, y), color)
+        self.images[key] = scaled
+        return scaled
+
+    def draw_image(
+            self, name: str, center_x: int, center_y: int, size: int
+            ) -> None:
+        """Draw a square sprite centred on a point.
+
+        Args:
+            name: Sprite file name, with extension, under SPRITES_DIR.
+            center_x: X of the centre, in pixels.
+            center_y: Y of the centre, in pixels.
+            size: Width and height of the sprite, in pixels.
+        """
+        image = self.load_image(name, size, size)
+        self.screen.blit(image, (center_x - size // 2, center_y - size // 2))
+
+    def draw_ui_image(
+        self, name: str, x: int, y: int, width: int, height: int
+    ) -> None:
+        """Draw an image at a position, scaled to width x height.
+
+        Args:
+            name: Image file name, with extension, under SPRITES_DIR.
+            x: Left edge, in pixels.
+            y: Top edge, in pixels.
+            width: Width to draw, in pixels.
+            height: Height to draw, in pixels.
+        """
+        self.screen.blit(self.load_image(name, width, height), (x, y))
+
+    def draw_sprite_text(
+            self, text: str, x: int, y: int,
+            scale: int = 1, shade: str = "dark"
+    ) -> None:
+        """Draw text from the bitmap-font glyph images, left to right.
+
+        Each character is drawn as its own image, so no font engine is
+        used. Unknown characters are skipped.
+
+        Args:
+            text: The text to draw (letters, digits and a few symbols).
+            x: Left edge of the first glyph, in pixels.
+            y: Top edge, in pixels.
+            scale: How many times to enlarge each glyph.
+            shade: "light" or "dark" glyph set.
+        """
+        lookup = {':': 'colon', '/': 'slash', '!': 'exclamation', '-': 'dash'}
+
+        if scale <= 0 or shade not in ('dark', 'light'):
+            return
+
+        cursor_x = x
+        for char in text.upper():
+            if char == " ":
+                cursor_x += 4 * scale
+                continue
+            if char in "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789":
+                filename = f"ui/font/regular/{shade}/{char}.png"
+            else:
+                symbol = lookup.get(char, None)
+                if symbol is None:
+                    continue
+                filename = f"ui/font/regular/{shade}/{symbol}.png"
+
+            size = self._glyph_size(filename)
+            if size is None:
+                continue
+            width, height = size
+            self.draw_ui_image(
+                filename, cursor_x, y, width * scale, height * scale)
+            cursor_x += (width - 1) * scale
+
+    def _glyph_size(self, filename: str) -> Optional[Tuple[int, int]]:
+        """Give a glyph image's native (width, height), loaded once.
+
+        The size is read from disk the first time and then cached, so the
+        text is not re-loaded every frame. A missing glyph returns None
+        and is skipped instead of crashing.
+
+        Args:
+            filename: The glyph image path under SPRITES_DIR.
+
+        Returns:
+            The (width, height) in pixels, or None if it cannot load.
+        """
+        if filename not in self._glyph_sizes:
+            try:
+                image = pygame.image.load(str(SPRITES_DIR / filename))
+            except Exception:
+                return None
+            self._glyph_sizes[filename] = image.get_size()
+        return self._glyph_sizes[filename]

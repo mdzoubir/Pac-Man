@@ -1,0 +1,40 @@
+"""Adapt the assigned external maze generator to the game grid."""
+
+import random
+
+from mazegenerator import MazeGenerator
+
+from src.grid import Grid
+
+
+def generate_maze(width: int, height: int, seed: int | None) -> Grid:
+    """Generate a non-perfect maze; None selects a fresh random seed.
+
+    Args:
+        width: Maze width in cells.
+        height: Maze height in cells.
+        seed: A fixed seed, or None for a random maze.
+
+    Returns:
+        The generated maze as a Grid.
+
+    Raises:
+        Exception: If the generator fails or returns an invalid maze.
+    """
+    # Zero means "random" to this package, so map a configured zero to a seed.
+    generator_seed = random.randint(1, 2**31) if seed is None else max(1, seed)
+    try:
+        cells = MazeGenerator(
+            size=(width, height), perfect=False, seed=generator_seed,
+        ).maze
+    except Exception as error:
+        raise Exception(f"Cannot generate maze: {error}") from error
+
+    if not isinstance(cells, list) or len(cells) != height:
+        raise Exception("Generator returned an invalid maze height")
+    for row in cells:
+        if not isinstance(row, list) or len(row) != width:
+            raise Exception("Generator returned an invalid maze width")
+        if any(type(cell) is not int or not 0 <= cell <= 15 for cell in row):
+            raise Exception("Generator returned invalid wall values")
+    return Grid(cells)
