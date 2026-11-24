@@ -1,3 +1,5 @@
+"""Load, validate and clamp the game configuration from a JSON file."""
+
 import json
 from typing import Any
 import sys
@@ -21,12 +23,26 @@ CONFIG_SPEC: dict[str, dict[str, Any]] = {
 
 
 def note(msg: str) -> None:
-    """Print a short config warning to stderr."""
+    """Print a short config warning to stderr.
+
+    Args:
+        msg: The warning text to show.
+    """
     print(f"[config] {msg}", file=sys.stderr)
 
 
 def fix_value(key: str, value: Any, spec: dict[str, Any]) -> Any:
-    """Return a safe value for one config key, applying defaults."""
+    """Return a safe value for one config key, applying defaults.
+
+    Args:
+        key: The config key, used only in warnings.
+        value: The raw value read from the file.
+        spec: Its spec, with "type", "min", "max" and "default".
+
+    Returns:
+        The value if valid, clamped to range if out of range, or the
+        default if the type is wrong.
+    """
     if type(value) is not spec["type"]:
         note(
             f"{key} has wrong type (got {value}), "
@@ -52,12 +68,26 @@ class Config:
         self.values: dict[str, Any] = {}
 
     def load(self, path: str) -> None:
-        """Load and validate a config file, storing the result."""
+        """Load and validate a config file, storing the result.
+
+        Args:
+            path: Path to the JSON config file.
+        """
         parsed = self.read_file(path)
         self.values = self.validate(parsed)
 
     def read_file(self, path: str) -> dict[str, Any]:
-        """Read a config file, strip comment lines, and parse it as JSON."""
+        """Read a config file, strip comment lines, and parse it as JSON.
+
+        Args:
+            path: Path to the JSON config file.
+
+        Returns:
+            The parsed object, or an empty dict if it is not an object.
+
+        Raises:
+            ValueError: If the file cannot be read or is invalid JSON.
+        """
         try:
             with open(path, "r", encoding="utf-8") as config_file:
                 content = config_file.readlines()
@@ -85,7 +115,14 @@ class Config:
         return config
 
     def validate(self, parsed: dict[str, Any]) -> dict[str, Any]:
-        """Merge parsed values with defaults, validating each key."""
+        """Merge parsed values with defaults, validating each key.
+
+        Args:
+            parsed: The raw values read from the config file.
+
+        Returns:
+            Every known key with a valid value, and exactly ten levels.
+        """
         result = {}
 
         for key, spec in CONFIG_SPEC.items():
@@ -117,5 +154,12 @@ class Config:
         return result
 
     def get(self, key: str) -> Any:
-        """Return the value for key, or None if not present."""
+        """Return the value for key, or None if not present.
+
+        Args:
+            key: The config key to look up.
+
+        Returns:
+            The stored value, or None if the key is absent.
+        """
         return self.values.get(key)

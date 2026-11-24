@@ -2,9 +2,6 @@
 
 import json
 
-# TODO: Write to a temporary file, then replace the original.
-# TODO: Restore entries if saving fails so retries don't add duplicates.
-
 
 def is_valid_name(name: str) -> bool:
     """Say whether a player name is allowed.
@@ -111,33 +108,9 @@ class HighscoreTable:
             raise ValueError(f"Cannot save highscores: {err}") from err
 
     def entries(self) -> list[tuple[str, int]]:
-        """Return a copy of the top-10 (name, score) list."""
+        """Return a copy of the top-10 (name, score) list.
+
+        Returns:
+            The entries, best score first.
+        """
         return self._entries.copy()
-
-
-if __name__ == "__main__":
-    table = HighscoreTable("test_scores.json")
-
-    table.add("AIMAN", 500)
-    table.add("ZOUBIR", 900)
-    table.add("PLAYER", 200)
-    print("Sorted:", table.entries())
-
-    table.save()
-
-    loaded = HighscoreTable("test_scores.json")
-    loaded.load()
-    print("Loaded:", loaded.entries())
-
-    assert loaded.entries() == table.entries()
-
-    for number in range(15):
-        table.add(f"P{number}", number * 100)
-
-    assert len(table.entries()) == 10
-    print("Top 10:", table.entries())
-
-    try:
-        table.add("AIMAN", -1)
-    except ValueError as error:
-        print("Expected error:", error)

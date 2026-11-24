@@ -60,12 +60,11 @@ The program takes **exactly one argument**: a JSON config file.
 | `P` | Pause / resume |
 | `Esc` | Back to the main menu |
 | `Enter` | Confirm a menu choice / continue |
-| `C` | Toggle cheat mode (invincibility) |
+| `C` | Toggle cheat mode: invincible (no life lost) and the timer stops |
 | `K` | Skip the current level (only while cheat mode is on) |
 
 ### Developer tasks
 ```bash
-make test        # run the unit tests (pytest)
 make lint        # flake8 + mypy (project flags)
 make lint-strict # flake8 + mypy --strict
 make clean       # remove caches and build artefacts

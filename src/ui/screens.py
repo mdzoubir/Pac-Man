@@ -1,3 +1,5 @@
+"""The pause menu and the game-over / victory end screens."""
+
 from src.ui.renderer import Renderer
 from src.constants import LIGHT, WALL_COLOR, BACKGROUND_COLOR
 
@@ -149,11 +151,11 @@ def draw_end_screen(
                 slot_x + 10, slots_y + 12,
                 scale=3, shade="dark",
             )
-        renderer.draw_sprite_text(
-            "A-Z 0-9 SPACE MAX 10 BACKSPACE DELETES",
-            row_x + 40, slots_y + slot_height + 16,
-            scale=2, shade="dark",
-        )
+    renderer.draw_sprite_text(
+        "A-Z 0-9 SPACE MAX 10 BACKSPACE DELETES",
+        row_x + 40, slots_y + slot_height + 16,
+        scale=2, shade="dark",
+    )
 
     button_width = 200
     button_height = 50

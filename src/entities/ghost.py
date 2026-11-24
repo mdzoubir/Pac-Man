@@ -1,3 +1,5 @@
+"""The ghosts: their targets, personalities and frightened behaviour."""
+
 import random
 from typing import Optional, Tuple
 
