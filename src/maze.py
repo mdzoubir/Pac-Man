@@ -6,7 +6,7 @@ from mazegenerator import MazeGenerator
 
 from src.grid import Grid
 
-
+# TODO: why this class and why just not use randint
 class MazeError(Exception):
     """Report a generator failure without exposing its implementation."""
 

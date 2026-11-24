@@ -50,7 +50,6 @@ class Game:
         hud = Hud(self.renderer)
 
         while self.running:
-            # Handle input.
             for key in self.renderer.get_keys():
                 if key == "quit":
                     self.running = False
