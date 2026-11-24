@@ -45,9 +45,8 @@ class Level:
         self.lost_life = False
 
         self.frightened_timer = 0.0
-        self.invincible = False  # cheat mode: player cannot be caught
+        self.invincible = False
 
-        # drawing
         self.view: Optional[MazeView] = None
 
         self._place_items()
@@ -75,7 +74,11 @@ class Level:
         self.pacgums = set(random.sample(free, count))
 
     def is_cleared(self) -> bool:
-        """Say whether every pacgum and super-pacgum has been eaten."""
+        """Say whether every pacgum and super-pacgum has been eaten.
+
+        Returns:
+            True once the maze is empty.
+        """
         return not (self.pacgums or self.super_pacgums)
 
     def eat_all(self) -> None:
@@ -92,7 +95,11 @@ class Level:
         self.player.wanted = direction
 
     def player_caught(self) -> bool:
-        """True once after a life is lost."""
+        """Say whether a life was just lost, clearing the flag.
+
+        Returns:
+            True exactly once after the player is caught.
+        """
         caught = self.lost_life
         self.lost_life = False
         return caught

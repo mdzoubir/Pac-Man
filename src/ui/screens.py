@@ -1,3 +1,5 @@
+"""The pause menu and the game-over / victory end screens."""
+
 from src.ui.renderer import Renderer
 from src.constants import LIGHT, WALL_COLOR, BACKGROUND_COLOR
 

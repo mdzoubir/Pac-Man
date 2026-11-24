@@ -16,7 +16,12 @@ class Game:
     """Owns the state machine, score, lives and the main loop."""
 
     def __init__(self, config: Config, renderer: Renderer) -> None:
-        """Store dependencies and initialize menus and session state."""
+        """Store dependencies and initialize menus and session state.
+
+        Args:
+            config: The validated game configuration.
+            renderer: The window to read input from and draw on.
+        """
         self.renderer = renderer
         self.config = config
         self.state = "MENU"
@@ -36,7 +41,11 @@ class Game:
         self.cheats = CheatMode()
 
     def create_level(self) -> Level:
-        """Use the configured seed for level one and random seeds afterward."""
+        """Use the configured seed for level one and random seeds afterward.
+
+        Returns:
+            A new Level built from this level number's maze.
+        """
         dimensions = self.config.get("levels")[self.level_number - 1]
         seed = self.config.get("seed") if self.level_number == 1 else None
         grid = generate_maze(

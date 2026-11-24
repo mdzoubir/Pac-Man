@@ -2,9 +2,6 @@
 
 import json
 
-# TODO: Write to a temporary file, then replace the original.
-# TODO: Restore entries if saving fails so retries don't add duplicates.
-
 
 def is_valid_name(name: str) -> bool:
     """Say whether a player name is allowed.
@@ -111,5 +108,9 @@ class HighscoreTable:
             raise ValueError(f"Cannot save highscores: {err}") from err
 
     def entries(self) -> list[tuple[str, int]]:
-        """Return a copy of the top-10 (name, score) list."""
+        """Return a copy of the top-10 (name, score) list.
+
+        Returns:
+            The entries, best score first.
+        """
         return self._entries.copy()

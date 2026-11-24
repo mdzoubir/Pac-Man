@@ -16,7 +16,14 @@ def draw_main_menu(renderer: Renderer, selected_option: int) -> None:
     scale = renderer.width / 800
 
     def s(value: int) -> int:
-        """Scale a design pixel value to the current window size."""
+        """Scale a design pixel value to the current window size.
+
+        Args:
+            value: A length in the original 800x600 design.
+
+        Returns:
+            The length in screen pixels for the current window.
+        """
         return int(value * scale)
 
     renderer.draw_ui_image(
