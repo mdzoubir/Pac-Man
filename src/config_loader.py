@@ -8,7 +8,7 @@ import sys
 CONFIG_SPEC: dict[str, dict[str, Any]] = {
     "lives": {"type": int, "min": 1,  "max": 10,  "default": 3},
     "level_max_time": {"type": int, "min": 10, "max": 600, "default": 90},
-    "seed": {"type": int, "min": 0,  "max": 2**31, "default": 42},
+    "seed": {"type": int, "min": 1,  "max": 2**31, "default": 42},
     "pacgum": {"type": int, "min": 1,  "max": 10000, "default": 42},
     "points_per_pacgum": {"type": int, "min": 1, "max": 100000, "default": 10},
     "points_per_super_pacgum":
