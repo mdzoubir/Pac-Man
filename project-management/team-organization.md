@@ -1,11 +1,9 @@
-# Who works on which file
+# Team Organization & File Ownership
 
-Put this file in `project-management/file-ownership.md`.
-It also counts as evidence for the "team organization" part of the subject.
+This document defines module ownership and collaboration rules between teammates.
 
-**The rule: never edit a file in the other person's column.**
-If you need something changed there, ask them. This is what stops merge conflicts
-when two people work on the same project every day.
+**The rule: coordinate before editing a file in the other person's column.**
+This keeps responsibilities clear and avoids merge conflicts.
 
 ---
 
@@ -38,9 +36,8 @@ when two people work on the same project every day.
 | `src/entities/ghost.py` | The 4 ghosts: chase, run away, get eaten, and their drawing |
 | `src/ui/renderer.py` | The window, the keys and the drawing primitives |
 | `src/ui/maze_view.py` | Draw the maze and the dots |
-| `src/ui/hud.py` | The top bar: score, lives, level, time |
-| `tests/` | The tests |
-| `project-management/acceptance-test-plan.md` | The test list |
+| `src/ui/hud.py` | The bottom bar: score, lives, level, time |
+| `project-management/acceptance-test-plan.md` | The acceptance test plan and verification results |
 
 ---
 

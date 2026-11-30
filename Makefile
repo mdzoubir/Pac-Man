@@ -1,5 +1,5 @@
 PYTHON = python3
-CONFIG = config.json
+CONFIG = config.txt
 
 install:
 	pip install -r requirements.txt
