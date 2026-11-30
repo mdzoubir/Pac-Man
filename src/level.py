@@ -217,7 +217,12 @@ class Level:
         self.view.draw_sprite_at(
             px, py, f"pacman_{direction}.png", PLAYER_SIZE)
         for ghost in self.ghosts:
-            if ghost.state == "frightened":
+            if ghost.state == "eaten":
+                ghost_dir = ghost.direction if ghost.direction else 1
+                dir_name = {1: "up", 2: "right", 4: "down", 8: "left"}.get(
+                    ghost_dir, "up")
+                name = f"ghost_eyes_{dir_name}.png"
+            elif ghost.state == "frightened":
                 name = "ghost_frightened_a.png"
             else:
                 direction = ghost.direction if ghost.direction else 1
