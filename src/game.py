@@ -268,7 +268,7 @@ class Game:
                 draw_pause_menu(
                     self.renderer, self.pause_selected_option
                 )
-
+ 
         elif self.state == "INSTRUCTIONS":
             self.renderer.draw_ui_image(
                 "ui/instructions.png",
