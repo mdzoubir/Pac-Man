@@ -31,6 +31,16 @@ def note(msg: str) -> None:
     print(f"[config] {msg}", file=sys.stderr)
 
 
+def reject_duplicate_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    """Reject ambiguous JSON objects, including nested level objects."""
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"Duplicate config key: {key}")
+        result[key] = value
+    return result
+
+
 def fix_value(key: str, value: Any, spec: dict[str, Any]) -> Any:
     """Return a safe value for one config key, applying defaults.
 
@@ -105,7 +115,9 @@ class Config:
             raise ValueError(f"Cannot read config file: {e}") from e
 
         try:
-            config = json.loads(cleaned)
+            config = json.loads(
+                cleaned, object_pairs_hook=reject_duplicate_keys,
+            )
         except json.JSONDecodeError as e:
             raise ValueError("Invalid JSON") from e
 

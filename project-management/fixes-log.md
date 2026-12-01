@@ -169,3 +169,78 @@ the time down when cheat mode is off).
 `C`: "Toggle cheat mode: invincible (no life lost) and the timer stops".
 The `K` row (skip level, only with cheat mode on) did not change. No code
 changed.
+
+---
+
+## Fix 5: packaging spec no longer copies the config twice
+
+**Date:** 2026-11-24
+**Owner:** Ayman
+**File:** `build.spec`
+
+### Problem
+
+`build.spec` put `config.json` and `PLAYING.txt` in two places: inside
+`_internal/` (through `datas`) and next to the executable (through the
+`shutil.copy2` lines at the end). The game never reads the copies in
+`_internal/`, because the config path is the command-line argument. Two copies
+of the config is confusing: a player could edit the wrong one.
+
+### What changed
+
+Removed the two `datas` lines for `config.json` and `PLAYING.txt`. Only the
+sprites and the font licence are still in `datas`. The copies next to the
+executable did not change. No code changed.
+
+### Checked
+
+- `make build` on macOS works. `dist/PacMan42/` holds `PacMan42`,
+  `_internal/`, `config.json` and `PLAYING.txt`. `_internal/` has no
+  `config.json` or `PLAYING.txt` anymore.
+- The built game was copied outside the repo and started with
+  `./PacMan42 config.json`: it runs with no error. So the sprites load inside
+  the build: `SPRITES_DIR` (`Path(__file__)` in `src/constants.py`) needs no
+  change, because in PyInstaller 6 `__file__` points inside `_internal/`.
+- `mazegenerator` is in the build (no PyInstaller warning about it).
+- This is a macOS build. PyInstaller does not cross-compile, so the Linux
+  build still has to be made with `make build` on a school machine.
+
+---
+
+## Fix 6: `game.py` split into small methods
+
+**Date:** 2026-11-26
+**Owner:** Aiman
+**File:** `src/game.py`
+
+### Problem
+
+`run()` held the whole game in one long loop: key handling for every
+screen, the gameplay update and the drawing, about 200 lines. It was hard
+to read and hard to explain at the defense.
+
+### What changed
+
+The code from commit `fd7090b` ("making the game file readable", reverted in
+`b8c837f`) is back, with the full `Args:` / `Returns:` docstrings that
+`bd11dbc` added, so every parameter is still documented (subject III.1).
+
+- `run()` is now 4 steps per frame: `_handle_input()`, `_update(dt)`,
+  `_draw(hud)`, `show_frame()`.
+- `_handle_input()` sends each key to the method of the current screen:
+  `_menu_keys`, `_playing_keys`, `_paused_keys`, `_level_done_keys`,
+  `_end_screen_keys`.
+- Repeated code became helpers: `start_new_game()` (reset and start
+  level 1), `_enter_end_screen(state)` (reset the name entry),
+  `_save_score()`, `_draw_level_done()`.
+
+The game behaves exactly the same. `level.py` (Zoubir's) was not touched.
+
+### Checked
+
+- The code, docstrings aside, is identical to `fd7090b` (compared with
+  Python's `ast` module).
+- `make lint`: flake8 and mypy clean (21 files).
+- Headless playthrough with scripted keys: menu, instructions,
+  highscores, play, pause, cheat C, K through all 10 levels, victory
+  screen. Same results as before the change.

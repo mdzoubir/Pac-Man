@@ -1,6 +1,5 @@
 # Who works on which file
 
-Put this file in `project-management/file-ownership.md`.
 It also counts as evidence for the "team organization" part of the subject.
 
 **The rule: never edit a file in the other person's column.**
@@ -9,7 +8,7 @@ when two people work on the same project every day.
 
 ---
 
-## AYMAN — around the maze
+## AIMAN — around the maze
 
 | File | What is inside |
 |---|---|
@@ -27,7 +26,7 @@ when two people work on the same project every day.
 
 ---
 
-## SIMO — inside the maze
+## ZOUBIR — inside the maze
 
 | File | What is inside |
 |---|---|
@@ -38,7 +37,7 @@ when two people work on the same project every day.
 | `src/entities/ghost.py` | The 4 ghosts: chase, run away, get eaten, and their drawing |
 | `src/ui/renderer.py` | The window, the keys and the drawing primitives |
 | `src/ui/maze_view.py` | Draw the maze and the dots |
-| `src/ui/hud.py` | The top bar: score, lives, level, time |
+| `src/ui/hud.py` | The HUD bar: score, lives, level, time |
 | `tests/` | The tests |
 | `project-management/acceptance-test-plan.md` | The test list |
 
@@ -57,10 +56,10 @@ when two people work on the same project every day.
 ## Where our two sides meet
 
 Each of us owns a whole feature: the logic **and** the drawing.
-The calls only go one way, from Ayman's side to Simo's side:
+The calls only go one way, from Aiman's side to Zoubir's side:
 
 ```
-AYMAN                                   SIMO
+AIMAN                                   ZOUBIR
 -----                                   ----
 config_loader.py ──── config values ──► level.py
 maze.py ─────────── makes a Grid ─────► grid.py
@@ -70,9 +69,9 @@ menu.py, screens.py ── draw with ─────► renderer.py
 cheat.py ────────── sets flags on ────► level.py
 ```
 
-- Simo never waits for Ayman: until the real config is ready, he uses a plain
+- Zoubir never waits for Aiman: until the real config is ready, he uses a plain
   dict with the default values.
-- Ayman never waits for Simo: the functions he calls (see section 3 of
+- Aiman never waits for Zoubir: the functions he calls (see section 3 of
   `planning.md`) exist from Day 1 as stubs that return fake values.
 
 As long as those functions do not change, we can both work every day without
