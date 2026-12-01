@@ -1,3 +1,23 @@
+# Risk Analysis & Mitigation
+
+| ID | Risk | Likelihood | Impact | Mitigation Strategy | Current Status / Outcome |
+|---|---|---|---|---|---|
+| R1 | **External A-Maze-ing package incompatibility or reinstall breakage during defense** | Medium | High | Keep `mazegenerator` unmodified; wrap all calls in `src/maze.py`, validate returned dimensions and cell bitmasks (`0..15`), and raise cleanly on failure. | Mitigated. Wheel integrated unmodified (`mazegenerator-2.1.0-py3-none-any.whl`); 28-maze reachability check passed with 0 isolated cells. |
+| R2 | **Modified or malformed `config.json` during defense** | High | High | Strip `#`/`//` comments, validate types strictly (`type(v) is int`), clamp numeric ranges, supply defaults on missing/invalid keys, and reject non-`.json` CLI arguments without tracebacks. | Mitigated. Hardened `pac-man.py` and `src/config_loader.py` (including empty `highscore_filename` guard and supporting `> 10` levels). |
+| R3 | **Graphical library fails MLX-equivalence rule** | Medium | High | Isolate all `pygame` imports/calls inside `src/ui/renderer.py`; forbid `pygame.draw`, `pygame.transform`, `pygame.font`, `pygame.time.Clock`, and `pygame.mixer`. | Mitigated and documented in [analysis-and-choices.md](analysis-and-choices.md). |
+| R4 | **`pygame` build failure on Python 3.14 during `make install`** | High | High | Use `pygame-ce` in `requirements.txt` (prebuilt wheels for Python 3.14) instead of legacy `pygame==2.6.1`. | Open (`requirements.txt` still lists `pygame==2.6.1`; tracked for Phase 1.1). |
+| R5 | **Packaging / PyInstaller build failure or missing Itch.io artifact** | Medium | High | Maintain a working `build.spec` at repo root, bundle `design/sprites/png` with `_MEIPASS` path support, and test standalone execution before submission. | Open (`build.spec` currently empty; tracked for Phase 1.2). |
+| R6 | **Corrupt or missing `highscores.json`** | Medium | Medium | Handle `FileNotFoundError`, `JSONDecodeError`, `OSError`, and invalid per-entry types/names gracefully in `src/highscore.py`. | Mitigated for loading; save-error UI feedback tracked for Phase 2.5. |
+| R7 | **Ghost AI stuck / visual lag on large mazes** | Medium | Medium | Avoid unreachable `"42"` cells in random targets; keep `dt` clamped (`<= 0.05` s) in `Renderer.show_frame()`. | Partially open (Inky/Clyde `"42"` target & `Entity` step lag tracked in Phase 2.1–2.2). |
+| R8 | **Defense "Recode" readiness across teammates** | Medium | High | Enforce modular boundaries (`grid`, `level`, `entities`, `ui`, `config_loader`) and maintain PEP 257 docstrings + strict type annotations. | Mitigated; `Game.run()` refactoring tracked in Phase 4.3. |
+
+---
+
+## Historical local record (2026-11-23)
+
+The following records the earlier delivery session. Its statuses apply to that
+session; the current plan above takes precedence where work has since changed.
+
 # Risks and blocking points
 
 | Risk | Impact | Mitigation / next action | Owner | Status |

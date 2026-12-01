@@ -6,11 +6,6 @@ A complete, playable Pac-Man game written in Python with object-oriented,
 modular code and a graphical layer restricted to functions that have a
 MiniLibX (MLX) equivalent.
 
-> **Note for the team:** confirm the exact 42/1337 logins in the first line
-> above (`mzoubir` is confirmed from the intra email; replace `arochd` with
-> Ayman's real login), add the itch.io build link in *Instructions*, and
-> review the *Resources → AI usage* section before submission.
-
 ---
 
 ## Description
@@ -113,26 +108,26 @@ non-whitespace characters are `#` or `//` is ignored.
 ### Keys
 | Key | Type | Default | Range / notes |
 |-----|------|---------|---------------|
-| `levels` | list of `{width, height}` | 10 × 15×15 | padded to 10, extras ignored; each dimension clamped to 10–50 |
+| `levels` | list of `{width, height}` | 10 × 15×15 | padded to 10 if fewer (supports ≥ 10 levels); each dimension clamped to 10–50 |
 | `lives` | int | 3 | 1–10 |
 | `level_max_time` | int (seconds) | 90 | 10–600 |
 | `seed` | int | 42 | ≥ 0 (used for level 1; later levels are random) |
-| `pacgum` | int | 42 | 1–10000 (max pacgums placed per level) |
+| `pacgum` | int | 42 | 1–10000 (max pacgums placed per level; `config.json` sets `1000`) |
 | `points_per_pacgum` | int | 10 | 1–100000 |
 | `points_per_super_pacgum` | int | 50 | 1–100000 |
 | `points_per_ghost` | int | 200 | 1–100000 |
 | `super_pacgum_duration` | int (seconds) | 7 | 1–30 |
 | `ghost_respawn_delay` | int (seconds) | 5 | 1–30 |
-| `highscore_filename` | str | `highscore.json` | — |
+| `highscore_filename` | str | `highscores.json` | non-empty string |
 
 ### Faulty-config handling
 `src/config_loader.py` never crashes on bad input:
 - **Missing key** → the documented default is used (with a `[config]` message).
-- **Wrong type** → the default is used.
+- **Wrong type / empty `highscore_filename`** → the default is used.
 - **Out-of-range number** → clamped into range.
 - **Unknown key** → ignored (only known keys are read).
-- **Unreadable file / invalid JSON** → a clear `ValueError` is raised and the
-  program exits with a message — never a Python traceback.
+- **Non-`.json` extension / unreadable file / invalid JSON** → a clear error is
+  reported and the program exits cleanly — never a Python traceback.
 
 ---
 
@@ -166,8 +161,9 @@ Mazes are produced by the assigned external **A-Maze-ing** package, used
 - **Level 1** uses the configured `seed`; **every later level** uses a fresh
   random seed, so the first level is reproducible and the rest vary.
 - The adapter **validates** the generator's output (correct dimensions, each
-  cell an integer 0–15) and wraps any generator failure in a `MazeError`, so a
-  broken or incompatible generator is reported cleanly instead of crashing.
+  cell an integer 0–15) and wraps any generator failure in an `Exception` with
+  a descriptive message, so a broken or incompatible generator is reported
+  cleanly instead of crashing.
 
 Each cell is an integer whose bits are its walls: `1`=North, `2`=East,
 `4`=South, `8`=West (a value of `15` is a fully-closed "42"-pattern block).

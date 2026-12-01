@@ -17,7 +17,7 @@ CONFIG_SPEC: dict[str, dict[str, Any]] = {
     "super_pacgum_duration": {"type": int, "min": 1, "max": 30, "default": 7},
     "ghost_respawn_delay": {"type": int, "min": 1, "max": 30, "default": 5},
     "highscore_filename":
-        {"type": str,  "min": None, "max": None, "default": "highscore.json"},
+        {"type": str, "min": None, "max": None, "default": "highscores.json"},
     "levels": {"type": list, "min": None, "max": None, "default": []},
 }
 
@@ -51,11 +51,18 @@ def fix_value(key: str, value: Any, spec: dict[str, Any]) -> Any:
 
     Returns:
         The value if valid, clamped to range if out of range, or the
-        default if the type is wrong.
+        default if the type is wrong or string is empty.
     """
     if type(value) is not spec["type"]:
         note(
             f"{key} has wrong type (got {value}), "
+            f"using default {spec['default']}"
+        )
+        return spec["default"]
+
+    if spec["type"] is str and not value.strip():
+        note(
+            f"{key} cannot be empty, "
             f"using default {spec['default']}"
         )
         return spec["default"]
@@ -119,7 +126,10 @@ class Config:
                 cleaned, object_pairs_hook=reject_duplicate_keys,
             )
         except json.JSONDecodeError as e:
-            raise ValueError("Invalid JSON") from e
+            raise ValueError(
+                f"Invalid JSON in {path}: {e.msg} "
+                f"(line {e.lineno}, column {e.colno})"
+            ) from e
 
         if not isinstance(config, dict):
             note(f"config must be a JSON object, got {type(config).__name__}")
@@ -133,7 +143,7 @@ class Config:
             parsed: The raw values read from the config file.
 
         Returns:
-            Every known key with a valid value, and exactly ten levels.
+            Every known key with a valid value, and at least ten levels.
         """
         result = {}
 
@@ -145,18 +155,21 @@ class Config:
                 result[key] = fix_value(key, parsed[key], spec)
 
         levels = []
-        if len(result["levels"]) > 10:
-            note("more than ten levels, ignoring extra entries")
-        for index, entry in enumerate(result["levels"][:10]):
+        level_spec = {"type": int, "min": 10, "max": 50, "default": 15}
+        for index, entry in enumerate(result["levels"]):
             if not isinstance(entry, dict):
                 note(f"levels[{index}] invalid, using default dimensions")
-                entry = {}
+                levels.append({"width": 15, "height": 15})
+                continue
             dimensions = {}
             for key in ("width", "height"):
-                spec = {"type": int, "min": 10, "max": 50, "default": 15}
-                dimensions[key] = fix_value(
-                    f"levels[{index}].{key}", entry.get(key, 15), spec,
-                )
+                if key not in entry:
+                    note(f"levels[{index}].{key} missing, using default 15")
+                    dimensions[key] = 15
+                else:
+                    dimensions[key] = fix_value(
+                        f"levels[{index}].{key}", entry[key], level_spec,
+                    )
             levels.append(dimensions)
         if len(levels) < 10:
             note("fewer than ten levels, adding default 15x15 levels")

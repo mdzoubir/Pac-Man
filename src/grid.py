@@ -18,7 +18,12 @@ class Grid:
 
         Args:
             cells: The maze as rows of wall values, read as cells[y][x].
+
+        Raises:
+            ValueError: If the maze has no rows or no columns.
         """
+        if not cells or not cells[0]:
+            raise ValueError("Maze cells cannot be empty")
         self.cells = cells
         self.height = len(cells)
         self.width = len(cells[0])

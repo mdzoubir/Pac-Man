@@ -1,10 +1,9 @@
-# Who works on which file
+# Team Organization & File Ownership
 
-It also counts as evidence for the "team organization" part of the subject.
+This document defines module ownership and collaboration rules between teammates.
 
-**The rule: never edit a file in the other person's column.**
-If you need something changed there, ask them. This is what stops merge conflicts
-when two people work on the same project every day.
+**The rule: coordinate before editing a file in the other person's column.**
+This keeps responsibilities clear and avoids merge conflicts.
 
 ---
 
