@@ -268,7 +268,7 @@ class Game:
                 draw_pause_menu(
                     self.renderer, self.pause_selected_option
                 )
- 
+
         elif self.state == "INSTRUCTIONS":
             draw_instructions(self.renderer, self.config)
 
