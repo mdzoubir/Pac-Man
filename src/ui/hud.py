@@ -5,7 +5,6 @@ from src.ui.renderer import Renderer
 
 MARGIN = 30          # side padding of the bar, in pixels
 SCALE = 3            # glyph scale of the HUD text
-TOTAL_LEVELS = 10    # shown as LV xx/TOTAL_LEVELS
 GLYPH_HEIGHT = 7     # native height of a font glyph, for centring
 RULE = 3             # thickness of the bright border lines
 
@@ -23,7 +22,7 @@ class Hud:
 
     def draw_hud(
             self, score: int, level: int, lives: int, time_left: float,
-            cheat_active: bool = False,
+            cheat_active: bool = False, total_levels: int = 10,
     ) -> None:
         """Draw the HUD bar: score, level, lives and time, in four slots.
 
@@ -36,6 +35,7 @@ class Hud:
             lives: The remaining lives.
             time_left: The seconds left in the level.
             cheat_active: Whether to show the cheat indicator in the bar.
+            total_levels: Total number of configured levels.
         """
         r = self.renderer
         top = r.height - HUD_HEIGHT
@@ -46,7 +46,7 @@ class Hud:
         seconds = int(time_left)
         items = [
             f"SCORE {score:06d}",
-            f"LV {level:02d}/{TOTAL_LEVELS}",
+            f"LV {level:02d}/{total_levels}",
             f"LIVES {lives}",
             f"TIME {seconds // 60:02d}:{seconds % 60:02d}",
         ]

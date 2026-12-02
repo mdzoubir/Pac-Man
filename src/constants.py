@@ -4,8 +4,9 @@ Types, colours, directions, keys and speeds are all here, so they are
 changed in one place. Colours are (red, green, blue).
 """
 
-from typing import Dict, Tuple
 from pathlib import Path
+import sys
+from typing import Dict, Tuple
 
 Position = Tuple[int, int]
 Color = Tuple[int, int, int]
@@ -45,9 +46,12 @@ KEY_TO_DIRECTION: Dict[str, int] = {
     "right": EAST,
 }
 
-SPRITES_DIR = (
-    Path(__file__).resolve().parents[1] / "design" / "sprites" / "png"
+_meipass = getattr(sys, "_MEIPASS", None)
+_BASE_DIR = (
+    Path(_meipass) if isinstance(_meipass, str)
+    else Path(__file__).resolve().parents[1]
 )
+SPRITES_DIR = _BASE_DIR / "design" / "sprites" / "png"
 
 PLAYER_SPEED = 6.0
 GHOST_SPEED = 3.0
