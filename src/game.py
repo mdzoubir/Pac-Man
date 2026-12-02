@@ -4,7 +4,7 @@ from src.config_loader import Config
 from src.constants import BACKGROUND_COLOR, KEY_TO_DIRECTION
 from src.ui.hud import Hud
 from src.ui.renderer import Renderer
-from src.ui.menu import draw_main_menu, draw_highscores
+from src.ui.menu import draw_main_menu, draw_highscores, draw_instructions
 from src.level import Level
 from src.maze import generate_maze
 from src.ui.screens import draw_pause_menu, draw_end_screen
@@ -270,12 +270,7 @@ class Game:
                 )
 
         elif self.state == "INSTRUCTIONS":
-            self.renderer.draw_ui_image(
-                "ui/instructions.png",
-                0, 0,
-                self.renderer.width,
-                self.renderer.height,
-            )
+            draw_instructions(self.renderer, self.config)
 
         elif self.state == "LEVEL_DONE":
             self._draw_level_done()

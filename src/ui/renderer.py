@@ -36,7 +36,7 @@ for char in digits + ascii_lowercase:
 class Renderer:
     """Owns the game window and draws on it."""
 
-    def __init__(self, width: int = 1600, height: int = 1200) -> None:
+    def __init__(self, width: int = 1800, height: int = 1200) -> None:
         """Open the game window and start the frame timer.
 
         Args:

@@ -1,5 +1,6 @@
 """Main menu and highscores screens drawn with the renderer."""
 
+from src.config_loader import Config
 from src.constants import BACKGROUND_COLOR, LIGHT, WALL_COLOR
 from src.ui.renderer import Renderer
 
@@ -96,86 +97,93 @@ def draw_main_menu(renderer: Renderer, selected_option: int) -> None:
         "ui/menu-hint.png", hint_x, hint_y, s(206), s(20))
 
 
+def draw_instructions(renderer: Renderer, config: Config) -> None:
+    """Draw the instructions artwork with the configured point values."""
+    renderer.draw_ui_image(
+        "ui/instructions.png", 0, 0, renderer.width, renderer.height,
+    )
+    # Coordinates refer to the original 800x600 instructions artwork.
+    scale_x = renderer.width / 800
+    scale_y = renderer.height / 600
+    text_scale = max(1, int(2 * min(scale_x, scale_y)))
+    point_rows = (
+        (360, "points_per_pacgum"),
+        (400, "points_per_super_pacgum"),
+        (440, "points_per_ghost"),
+    )
+    for row_y, key in point_rows:
+        renderer.draw_rectangle(
+            int(300 * scale_x), int(row_y * scale_y),
+            int(90 * scale_x), int(28 * scale_y), BACKGROUND_COLOR,
+        )
+        renderer.draw_sprite_text(
+            str(config.get(key)), int(310 * scale_x),
+            int((row_y + 7) * scale_y), scale=text_scale, shade="dark",
+        )
+
+
 def draw_highscores(
     renderer: Renderer,
     entries: list[tuple[str, int]],
 ) -> None:
-    """Draw the top-10 highscores table with ranks, names and scores.
+    """Draw ranks 1–5 and 6–10 in two spacious leaderboard panels."""
+    scale = min(renderer.width / 1000, renderer.height / 750)
+    margin = int(40 * scale)
+    gap = int(24 * scale)
+    panel_width = (renderer.width - margin * 2 - gap) // 2
+    table_y = int(140 * scale)
+    row_height = (renderer.height - table_y - int(70 * scale)) // 6
+    text_scale = max(2, int(3 * scale))
+    text_offset_y = (row_height - 7 * text_scale) // 2
 
-    Args:
-        renderer: The window to draw on.
-        entries: The (name, score) pairs, highest first.
-    """
-    margin = 40
-    table_x = margin
-    table_width = renderer.width - margin * 2
-    table_y = 140
-    row_height = (renderer.height - table_y - 70) // 11
-
-    title_scale = 7
+    title_scale = max(1, int(7 * scale))
     title_width = 47 * title_scale
-
     renderer.draw_sprite_text(
-        "HIGHSCORES",
-        (renderer.width - title_width) // 2,
-        30,
-        scale=title_scale,
-        shade="dark",
+        "HIGHSCORES", (renderer.width - title_width) // 2, int(30 * scale),
+        scale=title_scale, shade="dark",
     )
-
     renderer.draw_rectangle(
-        margin, 105,
-        table_width, 6,
-        WALL_COLOR,
+        margin, int(105 * scale), renderer.width - margin * 2,
+        max(1, int(6 * scale)), WALL_COLOR,
     )
 
-    renderer.draw_rectangle(
-        table_x, table_y, table_width, row_height, WALL_COLOR
-    )
-
-    renderer.draw_sprite_text(
-        "RANK", table_x + 16, table_y + 12,
-        scale=2, shade="light",
-    )
-    renderer.draw_sprite_text(
-        "NAME", table_x + 110, table_y + 12,
-        scale=2, shade="light",
-    )
-    renderer.draw_sprite_text(
-        "SCORE", table_x + 390, table_y + 12,
-        scale=2, shade="light",
-    )
-
-    for index in range(10):
-        row_y = table_y + (index + 1) * row_height
-
-        if index % 2 == 0:
-            renderer.draw_rectangle(
-                table_x, row_y, table_width, row_height, LIGHT,
+    for column in range(2):
+        panel_x = margin + column * (panel_width + gap)
+        rank_x = panel_x + int(16 * scale)
+        name_x = panel_x + int(96 * scale)
+        score_x = panel_x + panel_width - int(120 * scale)
+        renderer.draw_rectangle(
+            panel_x, table_y, panel_width, row_height, WALL_COLOR,
+        )
+        for label, x in (("RANK", rank_x), ("NAME", name_x),
+                         ("SCORE", score_x)):
+            renderer.draw_sprite_text(
+                label, x, table_y + text_offset_y,
+                scale=text_scale, shade="light",
             )
 
-        if index < len(entries):
-            name, score = entries[index]
-            score_text = f"{score:05d}"
-        else:
-            name = "----------"
-            score_text = "-----"
+        for row in range(5):
+            index = column * 5 + row
+            row_y = table_y + (row + 1) * row_height
+            renderer.draw_rectangle(
+                panel_x, row_y, panel_width, row_height,
+                LIGHT if row % 2 == 0 else BACKGROUND_COLOR,
+            )
+            if index < len(entries):
+                name, score = entries[index]
+                score_text = f"{score:05d}"
+            else:
+                name, score_text = "----------", "-----"
 
-        renderer.draw_sprite_text(
-            f"{index + 1:02d}", table_x + 16, row_y + 12,
-            scale=2, shade="dark",
-        )
-        renderer.draw_sprite_text(
-            name, table_x + 110, row_y + 12,
-            scale=2, shade="dark",
-        )
-        renderer.draw_sprite_text(
-            score_text, table_x + 390, row_y + 12,
-            scale=2, shade="dark",
-        )
+            for text, x in ((f"{index + 1:02d}", rank_x),
+                            (name, name_x), (score_text, score_x)):
+                renderer.draw_sprite_text(
+                    text, x, row_y + text_offset_y,
+                    scale=text_scale, shade="dark",
+                )
 
     renderer.draw_sprite_text(
-        "ESC BACK TO MENU",
-        table_x, table_y + 11 * row_height + 30,
-        scale=2, shade="dark",
+        "ESC BACK TO MENU", margin,
+        table_y + 6 * row_height + int(20 * scale),
+        scale=max(1, int(2 * scale)), shade="dark",
     )
