@@ -22,7 +22,7 @@ def generate_maze(width: int, height: int, seed: int | None) -> Grid:
         Exception: If the generator fails or returns an invalid maze.
     """
     # Zero means "random" to this package, so map a configured zero to a seed.
-    generator_seed = random.randint(1, 2**31) if seed is None else max(1, seed)
+    generator_seed = random.randint(1, 2**31) if seed is None else seed
     try:
         cells = MazeGenerator(
             size=(width, height), perfect=False, seed=generator_seed,
