@@ -9,3 +9,5 @@ build/
 dist/
 highscores.json
 .DS_Store
+.venv*/
+test_scores.json

@@ -2,5 +2,6 @@ flake8==7.3.0
 mypy==2.3.1
 pygame-ce>=2.5.0
 pyinstaller>=6.0.0
+pytest>=8,<10
 
 ./mazegenerator-2.1.0-py3-none-any.whl

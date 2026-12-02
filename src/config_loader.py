@@ -8,7 +8,7 @@ import sys
 CONFIG_SPEC: dict[str, dict[str, Any]] = {
     "lives": {"type": int, "min": 1,  "max": 10,  "default": 3},
     "level_max_time": {"type": int, "min": 10, "max": 600, "default": 90},
-    "seed": {"type": int, "min": 0,  "max": 2**31, "default": 42},
+    "seed": {"type": int, "min": 1,  "max": 2**31, "default": 42},
     "pacgum": {"type": int, "min": 1,  "max": 10000, "default": 42},
     "points_per_pacgum": {"type": int, "min": 1, "max": 100000, "default": 10},
     "points_per_super_pacgum":
@@ -29,6 +29,16 @@ def note(msg: str) -> None:
         msg: The warning text to show.
     """
     print(f"[config] {msg}", file=sys.stderr)
+
+
+def reject_duplicate_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    """Reject ambiguous JSON objects, including nested level objects."""
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"Duplicate config key: {key}")
+        result[key] = value
+    return result
 
 
 def fix_value(key: str, value: Any, spec: dict[str, Any]) -> Any:
@@ -112,7 +122,9 @@ class Config:
             raise ValueError(f"Cannot read config file: {e}") from e
 
         try:
-            config = json.loads(cleaned)
+            config = json.loads(
+                cleaned, object_pairs_hook=reject_duplicate_keys,
+            )
         except json.JSONDecodeError as e:
             raise ValueError(
                 f"Invalid JSON in {path}: {e.msg} "

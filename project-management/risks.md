@@ -10,3 +10,30 @@
 | R6 | **Corrupt or missing `highscores.json`** | Medium | Medium | Handle `FileNotFoundError`, `JSONDecodeError`, `OSError`, and invalid per-entry types/names gracefully in `src/highscore.py`. | Mitigated for loading; save-error UI feedback tracked for Phase 2.5. |
 | R7 | **Ghost AI stuck / visual lag on large mazes** | Medium | Medium | Avoid unreachable `"42"` cells in random targets; keep `dt` clamped (`<= 0.05` s) in `Renderer.show_frame()`. | Partially open (Inky/Clyde `"42"` target & `Entity` step lag tracked in Phase 2.1–2.2). |
 | R8 | **Defense "Recode" readiness across teammates** | Medium | High | Enforce modular boundaries (`grid`, `level`, `entities`, `ui`, `config_loader`) and maintain PEP 257 docstrings + strict type annotations. | Mitigated; `Game.run()` refactoring tracked in Phase 4.3. |
+
+---
+
+## Historical local record (2026-11-23)
+
+The following records the earlier delivery session. Its statuses apply to that
+session; the current plan above takes precedence where work has since changed.
+
+# Risks and blocking points
+
+| Risk | Impact | Mitigation / next action | Owner | Status |
+|---|---|---|---|---|
+| Build not published | Mandatory deployment absent | Upload tested free unlisted/private archive; verify actual URL | Aiman | Pending account/project |
+| Native OS/CPU mismatch | Download will not launch | Label build platform; build separately on each target OS | Aiman | Target build pending |
+| Highscore write interruption | Existing file can be lost | Atomic temporary-file replacement and in-memory rollback | Aiman | Deferred TODO |
+| Relative save path inside app | Packaged scores cannot be written | Use a writable working directory or absolute highscore path | Aiman | Documented; test target distribution |
+| Duplicate config keys | Silent overrides | Reject duplicates at every JSON object depth | Aiman | Implemented; regression test |
+| Generator reinstall | Interface/dependency mismatch | Ship assigned wheel unchanged; use size/perfect API; clean install check | Both | Generator tests available |
+| Invalid config/file | Defense crash or wrong defaults | Type/range/default tests, invalid JSON and missing-file errors | Aiman | Automated checks |
+| UI disagrees with implementation | Reviewers use wrong keys | Update static instruction image or clearly surface current C/K controls | Both | Image follow-up pending |
+| Score width/window scaling | Text clipped | Test large scores and smaller displays; reduce font scale when needed | Both | Follow-up |
+| Schedule overrun | Delivery tasks incomplete | Prioritize build/docs/manual acceptance ahead of visual extras | Both | Original deadline missed |
+| Unconfirmed identities/AI statement | README not submission-ready | Confirm 42 logins and both authors' actual AI use | Both | Awaiting confirmation |
+
+Merge conflicts were handled locally; a successful test run is not evidence of
+an independent peer review. Acceptance results distinguish automated checks from
+manual tasks still awaiting Zoubir.

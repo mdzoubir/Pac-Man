@@ -36,7 +36,7 @@ for char in digits + ascii_lowercase:
 class Renderer:
     """Owns the game window and draws on it."""
 
-    def __init__(self, width: int = 1600, height: int = 1200) -> None:
+    def __init__(self, width: int = 1800, height: int = 1200) -> None:
         """Open the game window and start the frame timer.
 
         Args:
@@ -99,7 +99,7 @@ class Renderer:
         now = time.perf_counter()
         dt = now - self.last_time
         self.last_time = now
-        return min(dt, 0.05)
+        return dt
 
     def clear_screen(self, color: Color = BACKGROUND_COLOR) -> None:
         """Fill the whole screen with a single colour.

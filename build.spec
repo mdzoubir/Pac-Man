@@ -1,42 +1,39 @@
 # -*- mode: python ; coding: utf-8 -*-
-"""PyInstaller spec for building the standalone Pac-Man executable."""
+"""Build a native folder distribution with assets and editable config."""
+from pathlib import Path
+import shutil
 
+root = Path(SPECPATH)
 a = Analysis(
-    ["pac-man.py"],
-    pathex=["."],
+    [str(root / "pac-man.py")],
+    pathex=[str(root)],
     binaries=[],
     datas=[
-        ("design/sprites/png", "design/sprites/png"),
-        ("config.json", "."),
-        ("README.md", "."),
+        (str(root / "design" / "sprites" / "png"), "design/sprites/png"),
+        (str(root / "design" / "fonts" / "OFL.txt"), "licenses"),
     ],
     hiddenimports=["mazegenerator"],
     hookspath=[],
-    hooksconfig={},
     runtime_hooks=[],
-    excludes=[],
+    excludes=["pytest", "mypy", "flake8"],
     noarchive=False,
 )
-
 pyz = PYZ(a.pure)
-
 exe = EXE(
-    pyz,
-    a.scripts,
-    a.binaries,
-    a.datas,
-    [],
-    name="pac-man",
+    pyz, a.scripts, [],
+    exclude_binaries=True,
+    name="PacMan42",
     debug=False,
-    bootloader_ignore_signals=False,
     strip=False,
-    upx=True,
-    upx_exclude=[],
-    runtime_tmpdir=None,
-    console=False,
-    disable_windowed_traceback=False,
-    argv_emulation=False,
-    target_arch=None,
-    codesign_identity=None,
-    entitlements_file=None,
+    upx=False,
+    console=True,
 )
+coll = COLLECT(
+    exe, a.binaries, a.datas,
+    strip=False, upx=False, name="PacMan42",
+)
+
+# Put the required config and instructions beside the executable.
+output = Path(DISTPATH) / "PacMan42"
+shutil.copy2(root / "PLAYING.txt", output / "PLAYING.txt")
+shutil.copy2(root / "config.json", output / "config.json")
