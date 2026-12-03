@@ -4,7 +4,7 @@ from src.config_loader import Config
 from src.constants import BACKGROUND_COLOR, KEY_TO_DIRECTION
 from src.ui.hud import Hud
 from src.ui.renderer import Renderer
-from src.ui.menu import draw_main_menu, draw_highscores, draw_instructions
+from src.ui.menu import Menu
 from src.level import Level
 from src.maze import generate_maze
 from src.ui.screens import draw_pause_menu, draw_end_screen
@@ -26,7 +26,7 @@ class Game:
         self.config = config
         self.state = "MENU"
         self.running = True
-        self.selected_option = 0
+        self.menu = Menu(renderer, config)
         self.pause_selected_option = 0
         self.score = 0
         self.lives = config.get("lives")
@@ -118,19 +118,13 @@ class Game:
         Args:
             key: The name of the key pressed.
         """
-        if key == "down":
-            self.selected_option = (self.selected_option + 1) % 4
-        elif key == "up":
-            self.selected_option = (self.selected_option - 1) % 4
-        elif key == "enter":
-            if self.selected_option == 0:
-                self.start_new_game()
-            elif self.selected_option == 1:
-                self.state = "HIGHSCORES"
-            elif self.selected_option == 2:
-                self.state = "INSTRUCTIONS"
-            elif self.selected_option == 3:
-                self.running = False
+        action = self.menu.handle_key(key)
+        if action == "START":
+            self.start_new_game()
+        elif action in ("HIGHSCORES", "INSTRUCTIONS"):
+            self.state = action
+        elif action == "EXIT":
+            self.running = False
 
     def _playing_keys(self, key: str) -> None:
         """Pause, leave, steer the player, or trigger the cheat.
@@ -253,7 +247,7 @@ class Game:
         self.renderer.clear_screen(BACKGROUND_COLOR)
 
         if self.state == "MENU":
-            draw_main_menu(self.renderer, self.selected_option)
+            self.menu.draw_main_menu()
 
         elif self.state in ("PLAYING", "PAUSED"):
             self.level.draw(self.renderer)
@@ -270,7 +264,7 @@ class Game:
                 )
 
         elif self.state == "INSTRUCTIONS":
-            draw_instructions(self.renderer, self.config)
+            self.menu.draw_instructions()
 
         elif self.state == "LEVEL_DONE":
             self._draw_level_done()
@@ -291,9 +285,7 @@ class Game:
             )
 
         elif self.state == "HIGHSCORES":
-            draw_highscores(
-                self.renderer, self.highscores.entries()
-            )
+            self.menu.draw_highscores(self.highscores.entries())
 
     def _draw_level_done(self) -> None:
         """Draw the 'level clear' message."""
