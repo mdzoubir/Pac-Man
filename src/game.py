@@ -257,6 +257,7 @@ class Game:
                 self.lives,
                 self.time_left,
                 cheat_active=self.cheats.enabled,
+                total_levels=len(self.config.get("levels")),
             )
             if self.state == "PAUSED":
                 draw_pause_menu(
@@ -282,6 +283,7 @@ class Game:
                 self.level_number,
                 self.player_name,
                 self.game_over_selected,
+                total_levels=len(self.config.get("levels")),
             )
 
         elif self.state == "HIGHSCORES":

@@ -9,11 +9,10 @@ built, so that nothing has to be recalculated on every frame.
 
 from typing import Tuple
 
-from src.constants import WALL_COLOR, NORTH, WEST, HUD_HEIGHT, MAZE_PADDING
+from src.constants import NORTH, WEST, HUD_HEIGHT, MAZE_PADDING
 from src.grid import Grid
 from src.ui.renderer import Renderer
 
-# A point on the screen, as (x, y) in pixels.
 Pixel = Tuple[int, int]
 
 
@@ -40,15 +39,13 @@ class MazeView:
             raise ValueError("the maze is empty")
         self.grid = grid
         self.renderer = renderer
-        pad = MAZE_PADDING
         self.cell_size = max(1, min(
-            (self.renderer.width - 2 * pad) // self.grid.width,
-            (self.renderer.height - HUD_HEIGHT - 2 * pad) // self.grid.height
+            (self.renderer.width - 2 * MAZE_PADDING) // self.grid.width,
+            (self.renderer.height - HUD_HEIGHT - 2 * MAZE_PADDING)
+            // self.grid.height
         ))
         maze_w = self.cell_size * self.grid.width
         maze_h = self.cell_size * self.grid.height
-        # Centre the maze in the space above the HUD, leaving a green
-        # margin on the top, left and right.
         self.offset_x = (self.renderer.width - maze_w) // 2
         self.offset_y = (self.renderer.height - HUD_HEIGHT - maze_h) // 2
 
@@ -84,20 +81,20 @@ class MazeView:
                 px, py = self._cell_to_pixel(x, y)
                 if self.grid.is_closed(x, y):
                     self.renderer.draw_rectangle(
-                        px, py, size, size, WALL_COLOR)
+                        px, py, size, size)
                     continue
                 if self.grid.has_wall(x, y, NORTH):
                     self.renderer.draw_rectangle(
-                        px, py, size + thick, thick, WALL_COLOR)
+                        px, py, size + thick, thick)
                 if self.grid.has_wall(x, y, WEST):
                     self.renderer.draw_rectangle(
-                        px, py, thick, size + thick, WALL_COLOR)
+                        px, py, thick, size + thick)
                 if y == self.grid.height - 1:
                     self.renderer.draw_rectangle(
-                        px, py + size, size + thick, thick, WALL_COLOR)
+                        px, py + size, size + thick, thick)
                 if x == self.grid.width - 1:
                     self.renderer.draw_rectangle(
-                        px + size, py, thick, size + thick, WALL_COLOR)
+                        px + size, py, thick, size + thick)
 
     def draw_sprite_at(
         self, x: float, y: float, name: str, size_ratio: float

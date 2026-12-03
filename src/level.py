@@ -175,9 +175,6 @@ class Level:
         ghost.update_target(self.player, self.grid)
         ghost.move(dt, self.grid)
 
-        # Catch is based on the smooth (drawn) positions, so a life is
-        # only lost when the sprites actually overlap, not when the
-        # logical cells first line up.
         px, py = self.player.render_position()
         gx, gy = ghost.render_position()
         if (px - gx) ** 2 + (py - gy) ** 2 > CATCH_RADIUS ** 2:

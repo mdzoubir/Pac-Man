@@ -51,7 +51,6 @@ class Renderer:
 
         self.last_time = time.perf_counter()
 
-        # Shapes already drawn once, reused on every frame.
         self.rectangles: Dict[Tuple[int, int, Color], pygame.Surface] = {}
         self.images: Dict[Tuple[str, int, int], pygame.Surface] = {}
         self._glyph_sizes: Dict[str, Tuple[int, int]] = {}

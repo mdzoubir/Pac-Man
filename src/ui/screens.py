@@ -74,6 +74,7 @@ def draw_end_screen(
     level_number: int,
     player_name: str,
     game_over_selected: int,
+    total_levels: int = 10,
 ) -> None:
     """Draw the game-over / victory screen with score and name entry.
 
@@ -84,6 +85,7 @@ def draw_end_screen(
         level_number: The level reached.
         player_name: The name being typed in.
         game_over_selected: 0 for Save, 1 for Skip (highlighted).
+        total_levels: Total number of configured levels.
     """
     def s(value: int) -> int:
         """Scale a length from the 1200x800 reference window."""
@@ -130,7 +132,7 @@ def draw_end_screen(
         "LEVEL", label_x, level_y, scale=s(3), shade="dark"
     )
     renderer.draw_sprite_text(
-        f"{level_number:02d}/10",
+        f"{level_number:02d}/{total_levels}",
         value_x, level_y, scale=s(3), shade="dark"
     )
     renderer.draw_sprite_text(
