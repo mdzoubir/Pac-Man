@@ -1,26 +1,35 @@
 # Release checklist
 
-## Prepared locally (2026-11-23)
+Current as of 2026-12-04; supersedes older delivery-session checklists.
 
-- [x] Root build.spec and reproducible `make build` command.
-- [x] Bundled sprites, config, license and playing instructions.
-- [ ] Build and verify the executable on the intended target platform.
-- [x] Both source and executable require one config-file argument.
-- [x] Tests, flake8 and required mypy flags pass locally.
+## Source preparation
 
-## Requires team/account confirmation
+- [x] Authors confirmed: Aiman `arochd`, Zoubir `mzoubir`.
+- [x] Root build.spec and make build command exist.
+- [x] Menu/Screens classes integrated with shared Renderer.
+- [x] Width14..50 and height10..50; at least ten levels.
+- [x] Unused sprites removed; runtime states/fonts retained.
+- [x] Font license restored and missing package input references repaired.
+- [x] Current regression tests and dated management evidence provided.
+- [ ] Both authors approve final AI-use statement and code understanding.
+- [ ] Agree final config values; local points_per_pacgum is an oversized test edit.
+- [ ] Complete native manual acceptance and record findings/sign-off.
 
-- [x] Confirmed 42 logins: arochd (Aiman), mzoubir (Zoubir).
-- [ ] Both authors approve AI-use statement, including separate tools/sessions.
-- [ ] Set final config gameplay values (example still uses two dots for testing).
-- [ ] Refresh static Instructions image to current C/K cheat controls.
-- [ ] Zoubir performs interactive acceptance on real display.
-- [ ] Create/choose itch.io project, downloadable native game, free price.
-- [ ] Archive the complete executable folder and label its supported platform.
-- [ ] Upload the archive to the chosen free unlisted/private project.
-- [ ] Set unlisted/private visibility as required; do not claim public release yet.
-- [ ] Copy actual project URL to README Distribution status.
-- [ ] Download and test on another supported machine.
+## Build and publication
 
-Build separately on each intended target platform. Keep the root spec and full
-source in Git so the package can be regenerated during peer review.
+Local build and out-of-checkout dummy-display startup passed on 2026-12-04.
+Generated artifacts were removed afterward; target-platform verification and
+publication are still required.
+
+- [ ] Build a native executable on the intended distribution platform.
+- [ ] Verify bundled sprites/license, editable config, README and score location.
+- [ ] Launch outside the source checkout with one config argument.
+- [ ] Create/choose a free itch.io project with required unlisted visibility.
+- [ ] Archive the complete executable folder and identify supported platform.
+- [ ] Upload and put the verified project URL in README.
+- [ ] Download and test on a second supported computer without the project venv.
+- [ ] Record release version/commit, native test results and unresolved limitations.
+
+Build artifacts, caches, dependency environments and personal scores are not
+source deliverables and stay ignored. The assigned generator wheel, license,
+subject, tests and management documents must remain versioned.

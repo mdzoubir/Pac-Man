@@ -21,7 +21,12 @@ def generate_maze(width: int, height: int, seed: int | None) -> Grid:
     Raises:
         Exception: If the generator fails or returns an invalid maze.
     """
-    # Zero means "random" to this package, so map a configured zero to a seed.
+    if type(width) is not int or not 14 <= width <= 50:
+        raise ValueError("Maze width must be an integer between 14 and 50")
+    if type(height) is not int or not 10 <= height <= 50:
+        raise ValueError("Maze height must be an integer between 10 and 50")
+
+    # The package treats zero as random; validated config seeds start at one.
     generator_seed = random.randint(1, 2**31) if seed is None else seed
     try:
         cells = MazeGenerator(

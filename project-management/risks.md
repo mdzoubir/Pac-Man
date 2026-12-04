@@ -1,39 +1,22 @@
-# Risk Analysis & Mitigation
+# Risk register
 
-| ID | Risk | Likelihood | Impact | Mitigation Strategy | Current Status / Outcome |
-|---|---|---|---|---|---|
-| R1 | **External A-Maze-ing package incompatibility or reinstall breakage during defense** | Medium | High | Keep `mazegenerator` unmodified; wrap all calls in `src/maze.py`, validate returned dimensions and cell bitmasks (`0..15`), and raise cleanly on failure. | Mitigated. Wheel integrated unmodified (`mazegenerator-2.1.0-py3-none-any.whl`); 28-maze reachability check passed with 0 isolated cells. |
-| R2 | **Modified or malformed `config.json` during defense** | High | High | Strip `#`/`//` comments, validate types strictly (`type(v) is int`), clamp numeric ranges, supply defaults on missing/invalid keys, and reject non-`.json` CLI arguments without tracebacks. | Mitigated. Hardened `pac-man.py` and `src/config_loader.py` (including empty `highscore_filename` guard and supporting `> 10` levels). |
-| R3 | **Graphical library fails MLX-equivalence rule** | Medium | High | Isolate all `pygame` imports/calls inside `src/ui/renderer.py`; forbid `pygame.draw`, `pygame.transform`, `pygame.font`, `pygame.time.Clock`, and `pygame.mixer`. | Mitigated and documented in [analysis-and-choices.md](analysis-and-choices.md). |
-| R4 | **`pygame` build failure on Python 3.14 during `make install`** | High | High | Use `pygame-ce` in `requirements.txt` (prebuilt wheels for Python 3.14) instead of legacy `pygame==2.6.1`. | Open (`requirements.txt` still lists `pygame==2.6.1`; tracked for Phase 1.1). |
-| R5 | **Packaging / PyInstaller build failure or missing Itch.io artifact** | Medium | High | Maintain a working `build.spec` at repo root, bundle `design/sprites/png` with `_MEIPASS` path support, and test standalone execution before submission. | Open (`build.spec` currently empty; tracked for Phase 1.2). |
-| R6 | **Corrupt or missing `highscores.json`** | Medium | Medium | Handle `FileNotFoundError`, `JSONDecodeError`, `OSError`, and invalid per-entry types/names gracefully in `src/highscore.py`. | Mitigated for loading; save-error UI feedback tracked for Phase 2.5. |
-| R7 | **Ghost AI stuck / visual lag on large mazes** | Medium | Medium | Avoid unreachable `"42"` cells in random targets; keep `dt` clamped (`<= 0.05` s) in `Renderer.show_frame()`. | Partially open (Inky/Clyde `"42"` target & `Entity` step lag tracked in Phase 2.1–2.2). |
-| R8 | **Defense "Recode" readiness across teammates** | Medium | High | Enforce modular boundaries (`grid`, `level`, `entities`, `ui`, `config_loader`) and maintain PEP 257 docstrings + strict type annotations. | Mitigated; `Game.run()` refactoring tracked in Phase 4.3. |
+Reviewed 2026-12-04. Owners are responsible for the next check, not a claim that
+all risks have been eliminated. Impact and likelihood are qualitative.
 
----
+| ID | Risk | Likelihood / impact | Mitigation / next action | Owner | Status |
+|---|---|---|---|---|---|---|
+| R1 | Maze too narrow omits 42 | High / high | Clamp width to 14; validate direct adapter calls; test minimum pattern | Aiman | Covered by regression checks |
+| R2 | Generator API or dependency changes | Medium / high | Keep assigned wheel unchanged and validate generated dimensions/cells | Both | Local integration tested; clean target install pending |
+| R3 | Malformed config/file permissions | High / high | Catch read/JSON failures; validate every level entry and numeric type/bounds | Aiman | Automated checks; CLI error check recorded in acceptance plan |
+| R4 | Asset cleanup breaks dynamic paths | Medium / high | Enumerate directions/states and both glyph shades; load retained images and draw all screens | Both | Automated smoke checks |
+| R5 | Shared-file merge loses work | Medium / high | Fetch, inspect diff, integrate without force push, rerun checks | Both | Ongoing process |
+| R6 | Unpublished/unusable build | High / high | Repair spec paths; native build, upload free unlisted project, test downloaded copy | Aiman | Release still open |
+| R7 | Interrupted highscore write / duplicate retry | Medium / medium | Temporary-file replacement plus in-memory rollback on failed save | Aiman | Deferred; current save writes directly |
+| R8 | Huge scores or differing display sizes | Medium / medium | Test UI at 1200x800/1800x1200; inspect extreme score widths | Both | Smoke rendering done; manual clipping review pending |
+| R9 | Long frame or collision edge cases | Medium / high | Playtest frame pauses, respawns, frightened/respawn timing on school PC | Zoubir | Manual check pending; dt currently uncapped |
+| R10 | Schedule already exceeded | High / high | Prioritize acceptance/build/release before optional art; agree remaining schedule | Both | Original October target missed |
+| R11 | Insufficient code understanding / AI disclosure | Medium / high | Review own modules and teammate interfaces; recode exercises; approve README disclosure | Both | In progress; no personal readiness asserted |
+| R12 | Stale evidence misrepresents submission | Medium / high | Date current documents, retain original plan, mark pending release/manual checks | Both | Current evidence consolidated |
 
-## Historical local record (2026-11-23)
-
-The following records the earlier delivery session. Its statuses apply to that
-session; the current plan above takes precedence where work has since changed.
-
-# Risks and blocking points
-
-| Risk | Impact | Mitigation / next action | Owner | Status |
-|---|---|---|---|---|
-| Build not published | Mandatory deployment absent | Upload tested free unlisted/private archive; verify actual URL | Aiman | Pending account/project |
-| Native OS/CPU mismatch | Download will not launch | Label build platform; build separately on each target OS | Aiman | Target build pending |
-| Highscore write interruption | Existing file can be lost | Atomic temporary-file replacement and in-memory rollback | Aiman | Deferred TODO |
-| Relative save path inside app | Packaged scores cannot be written | Use a writable working directory or absolute highscore path | Aiman | Documented; test target distribution |
-| Duplicate config keys | Silent overrides | Reject duplicates at every JSON object depth | Aiman | Implemented; regression test |
-| Generator reinstall | Interface/dependency mismatch | Ship assigned wheel unchanged; use size/perfect API; clean install check | Both | Generator tests available |
-| Invalid config/file | Defense crash or wrong defaults | Type/range/default tests, invalid JSON and missing-file errors | Aiman | Automated checks |
-| UI disagrees with implementation | Reviewers use wrong keys | Update static instruction image or clearly surface current C/K controls | Both | Image follow-up pending |
-| Score width/window scaling | Text clipped | Test large scores and smaller displays; reduce font scale when needed | Both | Follow-up |
-| Schedule overrun | Delivery tasks incomplete | Prioritize build/docs/manual acceptance ahead of visual extras | Both | Original deadline missed |
-| Unconfirmed identities/AI statement | README not submission-ready | Confirm 42 logins and both authors' actual AI use | Both | Awaiting confirmation |
-
-Merge conflicts were handled locally; a successful test run is not evidence of
-an independent peer review. Acceptance results distinguish automated checks from
-manual tasks still awaiting Zoubir.
+Open risks are not hidden by passing lint or rendering checks. See the release
+checklist for the remaining submission steps.

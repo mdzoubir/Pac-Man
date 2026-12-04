@@ -37,7 +37,7 @@ This keeps responsibilities clear and avoids merge conflicts.
 | `src/ui/renderer.py` | The window, the keys and the drawing primitives |
 | `src/ui/maze_view.py` | Draw the maze and the dots |
 | `src/ui/hud.py` | The HUD bar: score, lives, level, time |
-| `tests/` | The tests |
+| `tests/` | Gameplay acceptance ownership; delivery regression suite maintained jointly |
 | `project-management/acceptance-test-plan.md` | The test list |
 
 ---
@@ -108,3 +108,18 @@ reads it before merging.
 
 **Nobody pushes to `main` alone.** With only 2 people, the other one reading your
 code is the only check we have.
+## Current integration practice (2026-12-04)
+
+Aiman (`arochd`) and Zoubir (`mzoubir`) retain the agreed feature split above.
+`Menu` owns menu selection and drawing; `Screens` owns panel drawing and scale;
+`Game` owns lifecycle, pause/end input and transitions. Zoubir's unified
+`Renderer.draw_image` serves both UI rectangles and centered gameplay sprites.
+Changes to these interfaces must update every caller together.
+
+The branch/PR steps above are a proposed workflow, not proof every historical
+change received peer review. Actual sessions also committed directly to dev,
+fetched teammate updates, merged without force pushes, and ran checks before
+pushing. Merge history is recorded in the progress and conflict logs. Each
+teammate should inspect the other's changes before final acceptance and record
+sign-off only after running the manual checklist. No meeting frequency or hours
+worked are asserted without records.

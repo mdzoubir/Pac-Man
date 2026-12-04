@@ -64,11 +64,13 @@ make lint        # flake8 + mypy (project flags)
 make lint-strict # flake8 + mypy --strict
 make clean       # remove caches and build artefacts
 make build       # package with PyInstaller (build.spec)
+make test        # regression checks using temporary files and a dummy display
 ```
 
 ### Packaged build
-A free, unlisted build is published on itch.io: **<add link before submission>**.
-In-package instructions cover the controls, cheat keys, and config file.
+A free, unlisted itch.io release is still pending. No verified download URL
+is recorded yet. Build locally with `make build`; the folder contains the
+executable, sprites, font license, editable config and this README.
 
 ---
 
@@ -94,8 +96,11 @@ specific, bounded tasks — never to generate the project wholesale. Concretely:
   to catch dead code and edge cases.
 - **Documentation**: drafting docstrings and this README.
 
-All code was read, understood, and verified by the team; AI output was treated
-as a draft to review, not an answer to accept blindly.
+OpenAI Codex also assisted with selected code changes, UI refactoring,
+validation, cleanup, tests and documentation in the delivery sessions.
+The automated checks are recorded in the acceptance plan. Both teammates
+still need to approve this disclosure and review the final implementation
+for their defense; automated checks do not demonstrate personal understanding.
 
 ---
 
@@ -108,11 +113,11 @@ non-whitespace characters are `#` or `//` is ignored.
 ### Keys
 | Key | Type | Default | Range / notes |
 |-----|------|---------|---------------|
-| `levels` | list of `{width, height}` | 10 × 15×15 | padded to 10 if fewer (supports ≥ 10 levels); each dimension clamped to 10–50 |
+| `levels` | list of `{width, height}` | 10 × 15×15 | padded to 10 if fewer (supports ≥ 10 levels); width clamped to 14–50, height to 10–50 |
 | `lives` | int | 3 | 1–10 |
 | `level_max_time` | int (seconds) | 90 | 10–600 |
 | `seed` | int | 42 | ≥ 0 (used for level 1; later levels are random) |
-| `pacgum` | int | 42 | 1–10000 (max pacgums placed per level; `config.json` sets `1000`) |
+| `pacgum` | int | 42 | 1–10000 (max pacgums placed per level; release value should be reviewed) |
 | `points_per_pacgum` | int | 10 | 1–100000 |
 | `points_per_super_pacgum` | int | 50 | 1–100000 |
 | `points_per_ghost` | int | 200 | 1–100000 |
@@ -278,3 +283,9 @@ All planning and tracking material lives in the
 [`project-management/`](project-management/) directory: the project plan,
 analysis and choices, team organization, timeline, risk analysis, progress
 tracking and the acceptance test plan.
+
+## Project management evidence
+
+See [project-management/README.md](project-management/README.md) for the original
+plan, actual progress, responsibilities, decisions, risks, acceptance results
+and unresolved delivery blockers.

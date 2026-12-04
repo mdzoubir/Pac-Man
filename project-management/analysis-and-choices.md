@@ -1,49 +1,54 @@
-## Graphics Library — MLX Equivalence
+# Project analysis and implementation choices
 
-The subject allows a library "similar to MLX" provided every function we use has an
-MLX equivalent. We use **pygame-ce** (the maintained version of pygame, with the
-same `import pygame` and the same functions). We chose it over plain pygame
-because plain pygame has no ready-made build for Python 3.14. The table below
-maps each pygame call in our code to its MiniLibX counterpart.
+Reviewed against source on 2026-12-04.
 
-All drawing is confined to `src/ui/renderer.py`, so this table covers the complete
-set of graphics calls in the project.
-
-| What we need | pygame (what we use) | MiniLibX equivalent |
+| Decision | Reason | Tradeoff / evidence |
 |---|---|---|
-| Start the library | `pygame.init()` | `mlx_init()` |
-| Open a window | `pygame.display.set_mode((w, h))` | `mlx_new_window(mlx, w, h, title)` |
-| Set the window title | `pygame.display.set_caption(title)` | title argument of `mlx_new_window()` |
-| Create an off-screen image | `pygame.Surface((w, h))` | `mlx_new_image()` + `mlx_get_data_addr()` |
-| Fill an image with one colour | `surface.fill(color)` | write the colour in every pixel of the image buffer |
-| Transparent pixels in an image | `pygame.Surface(..., pygame.SRCALPHA)` | transparency value in the image buffer |
-| Clear the screen | `screen.fill(color)` | `mlx_clear_window()` |
-| Draw one pixel | `surface.set_at((x, y), color)` | `mlx_pixel_put()` / writing one pixel in an image buffer |
-| Put an image on the window | `screen.blit(image, (x, y))` | `mlx_put_image_to_window()` |
-| Draw text | `pygame.font.Font(...).render()` + `blit` | `mlx_string_put(mlx, win, x, y, color, str)` |
-| Show the finished frame | `pygame.display.flip()` | `mlx_put_image_to_window()` (double buffering) |
-| Main loop | `while running:` | `mlx_loop(mlx)` |
-| Run code every frame | our loop body | `mlx_loop_hook(mlx, func, param)` |
-| Key pressed | `pygame.event.get()` → `KEYDOWN` | `mlx_hook(win, 2, 1L<<0, func, param)` (KeyPress) |
-| Window closed with the X | `pygame.event.get()` → `QUIT` | `mlx_hook(win, 17, 0, func, param)` (DestroyNotify) |
-| Close the window | `pygame.quit()` | `mlx_destroy_window()` + `mlx_destroy_display()` |
+| Split around/inside the maze | Let both teammates work through stable interfaces | Aiman owns app flow; Zoubir owns gameplay/rendering; shared changes require integration checks |
+| Config before opening a window | Invalid/unreadable input fails cleanly before allocating graphics | `pac-man.py`, `Config.load()`; defaults for bad types, clamp numeric bounds |
+| Width 14..50, height 10..50 | Generator's 7x5 pattern needs twice its dimensions | External `_add_42_to_maze()` checks width>=14, height>=10; minimum-maze regression checks closed pattern cells |
+| External generator adapter | Keep assigned package unchanged and isolate its API | `generate_maze()` passes `perfect=False`, validates sizes/output and returns Grid |
+| First seed fixed, later seeds random | Reproduce opening maze while varying later levels | `Game.create_level()` passes config seed only for level one |
+| At least ten configured levels | Follow the minimum requirement without discarding extra levels | Config pads short lists; HUD/end screens receive actual list length |
+| State-machine Game | Separate input, update and drawing; avoid input-dependent rendering | Menu/playing/paused/level done/end/highscores states; paused state skips update |
+| Menu and Screens objects | Share existing renderer and encapsulate screen drawing | Menu owns its cursor; Screens shares one scaling method; Game owns lifecycle/end-screen input |
+| Bitmap text in two green shades | Match pixel artwork without an OS font engine | Regular glyph sets only; no JSON font metadata required |
+| Static instructions with dynamic point overlay | Preserve artwork while reflecting validated config values | Menu draws artwork, covers old values and draws current config points |
+| Greedy ghost targeting | Simple varied chase targets and low per-frame work | Uses distance-based neighbour choices, not the BFS proposed in the original plan |
+| One cheat toggle plus skip key | Small understandable feature set | C enables invincibility and frozen time; K only skips while enabled |
+| Top-ten JSON highscores | Simple portable persistence with validation | Missing/corrupt input handled; atomic replacement and retry rollback still deferred |
+| PyInstaller folder build | Bundle assets with editable config next to executable | Platform-specific binary must be built/tested on intended platform; no deployment inferred from spec |
 
-### Notes and limits
+## Graphics boundary and MLX equivalence
 
-- **Frame timing.** We measure the time between frames with `time.perf_counter()`
-  and cap the frame rate with `time.sleep()`, instead of `pygame.time.Clock`.
-  Both are standard library, not pygame, and map directly to C
-  (`clock_gettime()` and `usleep()`/`nanosleep()`) inside `mlx_loop_hook()`.
-  This is timing, not drawing, so the drawing itself stays within the MLX set.
-- **Shapes.** MiniLibX offers no rectangle or circle primitive, so we do **not** use
-  `pygame.draw`. A shape is built the MLX way: an image is created
-  (`pygame.Surface` = `mlx_new_image`), filled with `fill` or pixel by pixel with
-  `set_at` using the circle equation (`mlx_pixel_put` into the image buffer), and
-  put on the window with `blit` (`mlx_put_image_to_window`).
-- **Speed.** Drawing every circle pixel by pixel on every frame is too slow with
-  hundreds of pacgums. Each shape image is therefore built **once** per size and
-  colour, stored in a dictionary, and only blitted afterwards. This is the usual
-  MLX technique: prepare images once, put them on the window many times.
-- **Sound.** We deliberately do **not** use `pygame.mixer`. MiniLibX has no audio
-  function, so any sound effect would have no MLX equivalent and would break the
-  rule stated in the subject.
+Only `src/ui/renderer.py` imports pygame. The dependency is `pygame-ce`, which
+provides the same import name. The current primitives map to MLX-style operations:
+
+| Renderer operation | pygame operation | MLX-style counterpart |
+|---|---|---|
+| Initialize/open | init, display.set_mode/set_caption | mlx_init, mlx_new_window |
+| Create/fill image | Surface, fill, set_at | mlx_new_image and pixel buffer writes |
+| Load PNG pixels | image.load, convert_alpha | image decoding into a drawable buffer |
+| Read/copy image pixels | get_size, get_at, set_at | image dimensions and buffer reads/writes |
+| Put image | blit | mlx_put_image_to_window |
+| Present | display.flip | present completed image / double buffering |
+| Read events/close | event.get, KEYDOWN/QUIT, quit | key/destroy hooks and window cleanup |
+
+Scaling copies pixels manually in the renderer. Text uses image glyphs rather
+than pygame.font. Timing uses standard-library perf_counter/sleep. No pygame.draw,
+transform or mixer is required. Equivalence remains subject to peer evaluation;
+this mapping documents the approach rather than guaranteeing an assessment result.
+
+## Asset cleanup rule
+
+Keep every image reached by literal paths, every directional Pac-Man/ghost sprite,
+every eaten/frightened state, and every supported alphanumeric/symbol glyph in
+both shades. Remove unused animation exports, bold fonts, unsupported symbols,
+unused panels/buttons and font metadata. Keep the font license, generator wheel,
+subject, source, tests and management evidence even when they are not loaded by
+the runtime. Dependency environments and personal saved scores remain local.
+
+Cleanup outcome: 359 unused files removed; 122 runtime PNGs retained (27 gameplay,
+15 UI artwork, 80 regular font glyphs). A regression test loads every retained
+image and exercises computed sprite paths. The old pytest dependency is removed
+because the retained acceptance suite uses standard-library unittest.

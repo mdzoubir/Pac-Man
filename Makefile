@@ -22,7 +22,10 @@ lint-strict:
 	flake8 .
 	mypy . --strict
 
+test:
+	$(PYTHON) -m unittest discover -s tests -v
+
 build:
 	$(PYTHON) -m PyInstaller --noconfirm build.spec
 
-.PHONY: install run debug clean lint lint-strict build
+.PHONY: install run debug clean lint lint-strict test build

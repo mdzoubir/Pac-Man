@@ -33,7 +33,7 @@ coll = COLLECT(
     strip=False, upx=False, name="PacMan42",
 )
 
-# Put the required config and instructions beside the executable.
+# Put the required config and project instructions beside the executable.
 output = Path(DISTPATH) / "PacMan42"
-shutil.copy2(root / "PLAYING.txt", output / "PLAYING.txt")
+shutil.copy2(root / "README.md", output / "README.md")
 shutil.copy2(root / "config.json", output / "config.json")

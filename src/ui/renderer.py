@@ -137,7 +137,7 @@ class Renderer:
 
         Args:
             filename: Sprite file name, with its extension, under
-                SPRITES_DIR (for example "pacman_0.png").
+                SPRITES_DIR (for example "pacman_2.png").
             width: Width of the result, in pixels.
             height: Height of the result, in pixels.
 

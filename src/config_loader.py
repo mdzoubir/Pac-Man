@@ -155,7 +155,10 @@ class Config:
                 result[key] = fix_value(key, parsed[key], spec)
 
         levels = []
-        level_spec = {"type": int, "min": 10, "max": 50, "default": 15}
+        level_specs = {
+            "width": {"type": int, "min": 14, "max": 50, "default": 15},
+            "height": {"type": int, "min": 10, "max": 50, "default": 15},
+        }
         for index, entry in enumerate(result["levels"]):
             if not isinstance(entry, dict):
                 note(f"levels[{index}] invalid, using default dimensions")
@@ -168,7 +171,7 @@ class Config:
                     dimensions[key] = 15
                 else:
                     dimensions[key] = fix_value(
-                        f"levels[{index}].{key}", entry[key], level_spec,
+                        f"levels[{index}].{key}", entry[key], level_specs[key],
                     )
             levels.append(dimensions)
         if len(levels) < 10:

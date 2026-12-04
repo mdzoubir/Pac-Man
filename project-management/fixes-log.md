@@ -244,3 +244,18 @@ The game behaves exactly the same. `level.py` (Zoubir's) was not touched.
 - Headless playthrough with scripted keys: menu, instructions,
   highscores, play, pause, cheat C, K through all 10 levels, victory
   screen. Same results as before the change.
+
+## Delivery review: width, assets and management evidence
+
+Date: 2026-12-04. Requested by Aiman; current working-tree changes, commit pending.
+
+- Config clamps width to14..50 separately from height10..50; maze adapter rejects
+  invalid direct dimensions. Minimum real-generator pattern regression added.
+- Removed359 unused art/metadata files, preserving dynamic paths, both supported
+  font shades and all directional ghost/player states; restored required license.
+- Fixed root build.spec references after earlier removal of PLAYING.txt/fonts.
+- Added an executable acceptance suite and consolidated dated management evidence.
+- Tests use temporary scores/configs; the user's local test config is preserved.
+
+Current results are in acceptance-test-plan.md. No deployment or independent
+manual sign-off is implied by this entry.

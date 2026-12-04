@@ -1,5 +1,11 @@
 # Pac-Man — Project Plan
 
+> Historical baseline: written for the original October target. Ayman means
+> Aiman (`arochd`); Simo refers to teammate Zoubir (`mzoubir`). The original
+> proposed BFS/cheat scope is retained as planning evidence, not a statement of
+> current implementation. See README.md, gantt.md and analysis-and-choices.md in
+> this directory for actual decisions, progress and pending release work.
+
 **Team:** Ayman and Simo.
 **Start:** 2026-09-20. **Plan written:** 2026-09-25.
 **Target end:** 2026-10-25 (change the dates below if our deadline is different).
