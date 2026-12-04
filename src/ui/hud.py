@@ -51,7 +51,7 @@ class Hud:
         if cheat_active:
             items.append("CHEAT ON")
 
-        slot = (r.width - 60) // len(items)
+        slot = r.width // len(items)
 
         r.draw_rectangle(0, top, r.width, HUD_HEIGHT)
 
