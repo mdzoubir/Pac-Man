@@ -7,7 +7,7 @@ from src.ui.renderer import Renderer
 from src.ui.menu import Menu
 from src.level import Level
 from src.maze import generate_maze
-from src.ui.screens import draw_pause_menu, draw_end_screen
+from src.ui.screens import Screens
 from src.highscore import HighscoreTable
 from src.cheat import CheatMode
 
@@ -27,6 +27,7 @@ class Game:
         self.state = "MENU"
         self.running = True
         self.menu = Menu(renderer, config)
+        self.screens = Screens(renderer)
         self.pause_selected_option = 0
         self.score = 0
         self.lives = config.get("lives")
@@ -260,9 +261,7 @@ class Game:
                 total_levels=len(self.config.get("levels")),
             )
             if self.state == "PAUSED":
-                draw_pause_menu(
-                    self.renderer, self.pause_selected_option
-                )
+                self.screens.draw_pause_menu(self.pause_selected_option)
 
         elif self.state == "INSTRUCTIONS":
             self.menu.draw_instructions()
@@ -276,8 +275,7 @@ class Game:
                 if self.state == "VICTORY"
                 else "GAME OVER"
             )
-            draw_end_screen(
-                self.renderer,
+            self.screens.draw_end_screen(
                 title,
                 self.score,
                 self.level_number,
