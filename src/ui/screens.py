@@ -69,9 +69,9 @@ class Screens:
             else "ui/menu/main-menu-normal.png"
         )
 
-        renderer.draw_ui_image(
+        renderer.draw_image(
             resume_sprite, option_x, resume_y, option_width, option_height)
-        renderer.draw_ui_image(
+        renderer.draw_image(
             main_menu_sprite, option_x, main_menu_y,
             option_width, option_height)
 
