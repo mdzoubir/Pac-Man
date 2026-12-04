@@ -45,7 +45,9 @@ class Menu:
 
         scale = renderer.width / 800
 
-        s = lambda v: int(v * scale)
+        def s(value: int) -> int:
+            """Scale a length from the original menu artwork."""
+            return int(value * scale)
 
         renderer.draw_image(
             "ui/title-panel.png", s(100), s(40), s(606), s(140))
