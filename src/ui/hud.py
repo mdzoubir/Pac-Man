@@ -44,7 +44,7 @@ class Hud:
 
         items = [
             f"SCORE {score:06d}",
-            f"LV {level:02d}/{total_levels}",
+            f"LEVEL {level:02d}/{total_levels}",
             f"LIVES {lives}",
             f"TIME {mins:02d}:{secs:02d}",
         ]

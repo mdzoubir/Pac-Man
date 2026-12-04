@@ -17,7 +17,6 @@ from src.constants import (
     SPRITES_DIR
 )
 
-# pygame key -> name used by the rest of the game.
 KEY_NAMES: Dict[int, str] = {
     pygame.K_UP: "up",
     pygame.K_DOWN: "down",
@@ -168,32 +167,31 @@ class Renderer:
         return scaled
 
     def draw_image(
-            self, name: str, center_x: int, center_y: int, size: int
-            ) -> None:
-        """Draw a square sprite centred on a point.
-
-        Args:
-            name: Sprite file name, with extension, under SPRITES_DIR.
-            center_x: X of the centre, in pixels.
-            center_y: Y of the centre, in pixels.
-            size: Width and height of the sprite, in pixels.
-        """
-        image = self.load_image(name, size, size)
-        self.screen.blit(image, (center_x - size // 2, center_y - size // 2))
-
-    def draw_ui_image(
-        self, name: str, x: int, y: int, width: int, height: int
+        self,
+        name: str,
+        x: int,
+        y: int,
+        width: int,
+        height: Optional[int] = None,
+        centered: bool = False,
     ) -> None:
-        """Draw an image at a position, scaled to width x height.
+        """Draw an image scaled to width x height, aligned by corner or centre.
 
         Args:
             name: Image file name, with extension, under SPRITES_DIR.
-            x: Left edge, in pixels.
-            y: Top edge, in pixels.
+            x: Left edge, or centre X if centered is True, in pixels.
+            y: Top edge, or centre Y if centered is True, in pixels.
             width: Width to draw, in pixels.
-            height: Height to draw, in pixels.
+            height: Height to draw, in pixels. Defaults to width (square).
+            centered: If True, treat (x, y) as the centre instead of the
+                top left corner.
         """
-        self.screen.blit(self.load_image(name, width, height), (x, y))
+        h = width if height is None else height
+        image = self.load_image(name, width, h)
+        if centered:
+            x -= width // 2
+            y -= h // 2
+        self.screen.blit(image, (x, y))
 
     def draw_sprite_text(
             self, text: str, x: int, y: int,
@@ -233,9 +231,9 @@ class Renderer:
             if size is None:
                 continue
             width, height = size
-            self.draw_ui_image(
+            self.draw_image(
                 filename, cursor_x, y, width * scale, height * scale)
-            cursor_x += (width - 1) * scale
+            cursor_x += width * scale
 
     def _glyph_size(self, filename: str) -> Optional[Tuple[int, int]]:
         """Give a glyph image's native (width, height), loaded once.

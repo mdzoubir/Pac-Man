@@ -115,4 +115,4 @@ class MazeView:
         cx = round(self.offset_x + x * self.cell_size + half)
         cy = round(self.offset_y + y * self.cell_size + half)
         size = max(1, int(self.cell_size * size_ratio))
-        self.renderer.draw_image(name, cx, cy, size)
+        self.renderer.draw_image(name, cx, cy, size, centered=True)

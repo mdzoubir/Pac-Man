@@ -49,7 +49,7 @@ class Menu:
             """
             return int(value * scale)
 
-        renderer.draw_ui_image(
+        renderer.draw_image(
             "ui/title-panel.png", s(100), s(40), s(606), s(140))
 
         menu_width = s(360)
@@ -80,49 +80,49 @@ class Menu:
         exit_y = first_y + row_spacing * 3
 
         if selected_option == 0:
-            renderer.draw_ui_image(
+            renderer.draw_image(
                 "ui/menu/start-game-selected.png",
                 option_x, start_y, option_width, option_height)
         else:
-            renderer.draw_ui_image(
+            renderer.draw_image(
                 "ui/menu/start-game-normal.png",
                 option_x, start_y, option_width, option_height)
         if selected_option == 1:
-            renderer.draw_ui_image(
+            renderer.draw_image(
                 "ui/menu/highscores-selected.png",
                 option_x, highscores_y, option_width, option_height)
         else:
-            renderer.draw_ui_image(
+            renderer.draw_image(
                 "ui/menu/highscores-normal.png",
                 option_x, highscores_y, option_width, option_height)
         if selected_option == 2:
-            renderer.draw_ui_image(
+            renderer.draw_image(
                 "ui/menu/instructions-selected.png",
                 option_x, instructions_y, option_width, option_height)
         else:
-            renderer.draw_ui_image(
+            renderer.draw_image(
                 "ui/menu/instructions-normal.png",
                 option_x, instructions_y, option_width, option_height)
         if selected_option == 3:
-            renderer.draw_ui_image(
+            renderer.draw_image(
                 "ui/menu/exit-selected.png",
                 option_x, exit_y, option_width, option_height)
         else:
-            renderer.draw_ui_image(
+            renderer.draw_image(
                 "ui/menu/exit-normal.png",
                 option_x, exit_y, option_width, option_height)
 
         hint_x = s(12)
         hint_y = renderer.height - s(26)
 
-        renderer.draw_ui_image(
+        renderer.draw_image(
             "ui/menu-hint.png", hint_x, hint_y, s(206), s(20))
 
     def draw_instructions(self) -> None:
         """Draw the instructions artwork with the configured point values."""
         renderer = self.renderer
         config = self.config
-        renderer.draw_ui_image(
+        renderer.draw_image(
             "ui/instructions.png", 0, 0, renderer.width, renderer.height,
         )
         # Coordinates refer to the original 800x600 instructions artwork.
