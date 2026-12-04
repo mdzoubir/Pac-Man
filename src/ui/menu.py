@@ -11,21 +11,30 @@ class Menu:
     OPTIONS = ("START", "HIGHSCORES", "INSTRUCTIONS", "EXIT")
 
     def __init__(self, renderer: Renderer, config: Config) -> None:
-        """Remember the shared renderer and config and select Start."""
+        """Remember the shared renderer and config and select Start.
+
+        Args:
+            renderer: The window to draw the menu screens on.
+            config: Game configuration used to display point values.
+        """
         self.renderer = renderer
         self.config = config
         self.selected_option = 0
 
     def handle_key(self, key: str) -> str | None:
-        """Move the cursor, or return the chosen action on Enter."""
+        """Move the cursor, or return the chosen action on Enter.
+
+        Args:
+            key: The normalized key name pressed during the current frame.
+
+        Returns:
+            The selected option identifier when Enter is pressed, or None
+            otherwise.
+        """
         if key == "down":
-            self.selected_option = (
-                self.selected_option + 1
-            ) % len(self.OPTIONS)
+            self.selected_option = (self.selected_option + 1) % 4
         elif key == "up":
-            self.selected_option = (
-                self.selected_option - 1
-            ) % len(self.OPTIONS)
+            self.selected_option = (self.selected_option - 1) % 4
         elif key == "enter":
             return self.OPTIONS[self.selected_option]
         return None
@@ -33,21 +42,10 @@ class Menu:
     def draw_main_menu(self) -> None:
         """Draw the main menu with its four options, one highlighted."""
         renderer = self.renderer
-        selected_option = self.selected_option
-        # The menu art was drawn for an 800x600 screen. s() turns those design
-        # pixels into screen pixels so the menu scales with the window.
+
         scale = renderer.width / 800
 
-        def s(value: int) -> int:
-            """Scale a design pixel value to the current window size.
-
-            Args:
-                value: A length in the original 800x600 design.
-
-            Returns:
-                The length in screen pixels for the current window.
-            """
-            return int(value * scale)
+        s = lambda v: int(v * scale)
 
         renderer.draw_image(
             "ui/title-panel.png", s(100), s(40), s(606), s(140))
@@ -58,7 +56,7 @@ class Menu:
         menu_y = s(240)
 
         renderer.draw_rectangle(
-            menu_x, menu_y, menu_width, menu_height, WALL_COLOR
+            menu_x, menu_y, menu_width, menu_height
         )
 
         renderer.draw_rectangle(
@@ -67,56 +65,17 @@ class Menu:
             BACKGROUND_COLOR
         )
 
-        option_width = s(304)
-        option_height = s(48)
-        option_x = (renderer.width - option_width) // 2
+        opt_w, opt_h = s(304), s(48)
+        opt_x = (renderer.width - opt_w) // 2
 
-        first_y = menu_y + s(20)
-        row_spacing = s(54)
+        buttons = ("start-game", "highscores", "instructions", "exit")
 
-        start_y = first_y
-        highscores_y = first_y + row_spacing
-        instructions_y = first_y + row_spacing * 2
-        exit_y = first_y + row_spacing * 3
-
-        if selected_option == 0:
-            renderer.draw_image(
-                "ui/menu/start-game-selected.png",
-                option_x, start_y, option_width, option_height)
-        else:
-            renderer.draw_image(
-                "ui/menu/start-game-normal.png",
-                option_x, start_y, option_width, option_height)
-        if selected_option == 1:
-            renderer.draw_image(
-                "ui/menu/highscores-selected.png",
-                option_x, highscores_y, option_width, option_height)
-        else:
-            renderer.draw_image(
-                "ui/menu/highscores-normal.png",
-                option_x, highscores_y, option_width, option_height)
-        if selected_option == 2:
-            renderer.draw_image(
-                "ui/menu/instructions-selected.png",
-                option_x, instructions_y, option_width, option_height)
-        else:
-            renderer.draw_image(
-                "ui/menu/instructions-normal.png",
-                option_x, instructions_y, option_width, option_height)
-        if selected_option == 3:
-            renderer.draw_image(
-                "ui/menu/exit-selected.png",
-                option_x, exit_y, option_width, option_height)
-        else:
-            renderer.draw_image(
-                "ui/menu/exit-normal.png",
-                option_x, exit_y, option_width, option_height)
-
-        hint_x = s(12)
-        hint_y = renderer.height - s(26)
-
-        renderer.draw_image(
-            "ui/menu-hint.png", hint_x, hint_y, s(206), s(20))
+        for i, name in enumerate(buttons):
+            state = "selected" if self.selected_option == i else "normal"
+            self.renderer.draw_image(
+                f"ui/menu/{name}-{state}.png",
+                opt_x, menu_y + s(20) + s(54) * i, opt_w, opt_h,
+            )
 
     def draw_instructions(self) -> None:
         """Draw the instructions artwork with the configured point values."""
@@ -125,7 +84,6 @@ class Menu:
         renderer.draw_image(
             "ui/instructions.png", 0, 0, renderer.width, renderer.height,
         )
-        # Coordinates refer to the original 800x600 instructions artwork.
         scale_x = renderer.width / 800
         scale_y = renderer.height / 600
         text_scale = max(1, int(2 * min(scale_x, scale_y)))
@@ -148,7 +106,7 @@ class Menu:
         self,
         entries: list[tuple[str, int]],
     ) -> None:
-        """Draw ranks 1–5 and 6–10 in two spacious leaderboard panels."""
+        """Draw ranks 1-5 and 6-10 in two spacious leaderboard panels."""
         renderer = self.renderer
         scale = min(renderer.width / 1000, renderer.height / 750)
         margin = int(40 * scale)
