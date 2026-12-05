@@ -1,0 +1,11 @@
+PAC-MAN (42 project)
+
+Run:      chmod +x pacman && ./pacman config.json
+          (running ./pacman with no argument uses the bundled defaults)
+
+Controls: Arrow keys / WASD to move, P or Esc to pause, Enter to select
+Cheats:   <list your cheat keys here>
+Config:   config.json (lines starting with # are comments)
+          keys: lives, pacgum, points_per_pacgum, points_per_super_pacgum,
+          points_per_ghost, seed, level_max_time, highscore_filename, levels
+Highscores: top 10, saved automatically after each game

@@ -32,7 +32,17 @@ def note(msg: str) -> None:
 
 
 def reject_duplicate_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
-    """Reject ambiguous JSON objects, including nested level objects."""
+    """Reject ambiguous JSON objects, including nested level objects.
+
+    Args:
+        pairs: Key-value pairs produced by json.loads object_pairs_hook.
+
+    Returns:
+        Dictionary built from the unique key-value pairs.
+
+    Raises:
+        ValueError: If any key appears more than once in the object.
+    """
     result: dict[str, Any] = {}
     for key, value in pairs:
         if key in result:

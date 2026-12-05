@@ -12,20 +12,19 @@ debug:
 
 clean:
 	find . -type d \( -name .git -o -name '.venv*' -o -name venv \) -prune -o -name __pycache__ -type d -exec rm -rf {} +
-	rm -rf .mypy_cache .pytest_cache build dist
+	rm -rf .mypy_cache .pytest_cache build dist release pacman-linux.zip
 
 lint:
 	flake8 .
 	mypy . --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs
 
-lint-strict:
-	flake8 .
-	mypy . --strict
-
-test:
-	$(PYTHON) -m unittest discover -s tests -v
-
 build:
-	$(PYTHON) -m PyInstaller --noconfirm build.spec
+	$(PYTHON) -m PyInstaller --clean --noconfirm pacman.spec
 
-.PHONY: install run debug clean lint lint-strict test build
+package: build
+	rm -rf release pacman-linux.zip
+	mkdir release
+	cp dist/pacman config.json INSTRUCTIONS.txt release/
+	cd release && zip -r ../pacman-linux.zip .
+
+.PHONY: install run debug clean lint build package

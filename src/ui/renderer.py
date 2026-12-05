@@ -51,7 +51,9 @@ class Renderer:
         self.last_time = time.perf_counter()
 
         self.rectangles: Dict[Tuple[int, int, Color], pygame.Surface] = {}
-        self.images: Dict[Tuple[str, int, int], pygame.Surface] = {}
+        self.images: Dict[
+            Tuple[str, Optional[int], Optional[int]], pygame.Surface
+        ] = {}
         self._glyph_sizes: Dict[str, Tuple[int, int]] = {}
 
     def get_keys(self) -> List[str]:
@@ -131,21 +133,26 @@ class Renderer:
         self.screen.blit(self.rectangles[key], (x, y))
 
     def load_image(
-        self, filename: str, width: int, height: int
+        self,
+        filename: str,
+        width: Optional[int] = None,
+        height: Optional[int] = None,
     ) -> pygame.Surface:
-        """Load a sprite and resize it to width x height, once per size.
+        """Load a sprite at its native size or resized to width x height.
 
         Args:
             filename: Sprite file name, with its extension, under
                 SPRITES_DIR (for example "pacman_2.png").
-            width: Width of the result, in pixels.
-            height: Height of the result, in pixels.
+            width: Target width in pixels, or None for native size.
+            height: Target height in pixels (defaults to width when width
+                is given).
 
         Returns:
-            The resized image. Exits with a message if the file cannot
-            be loaded.
+            The loaded (and optionally resized) image. Exits with a
+            message if the file cannot be loaded.
         """
-        key = (filename, width, height)
+        target_h = width if height is None else height
+        key = (filename, width, target_h)
         if key in self.images:
             return self.images[key]
 
@@ -157,11 +164,17 @@ class Renderer:
             sys.exit(1)
 
         src_w, src_h = source.get_size()
-        scaled = pygame.Surface((width, height), pygame.SRCALPHA)
-        for y in range(height):
+        if width is None or target_h is None or (src_w, src_h) == (
+            width, target_h
+        ):
+            self.images[key] = source
+            return source
+
+        scaled = pygame.Surface((width, target_h), pygame.SRCALPHA)
+        for y in range(target_h):
             for x in range(width):
                 color = source.get_at(
-                    (x * src_w // width, y * src_h // height))
+                    (x * src_w // width, y * src_h // target_h))
                 scaled.set_at((x, y), color)
         self.images[key] = scaled
         return scaled
@@ -171,25 +184,26 @@ class Renderer:
         name: str,
         x: int,
         y: int,
-        width: int,
+        width: Optional[int] = None,
         height: Optional[int] = None,
         centered: bool = False,
     ) -> None:
-        """Draw an image scaled to width x height, aligned by corner or centre.
+        """Draw an image at native or scaled size, aligned by corner or centre.
 
         Args:
             name: Image file name, with extension, under SPRITES_DIR.
             x: Left edge, or centre X if centered is True, in pixels.
             y: Top edge, or centre Y if centered is True, in pixels.
-            width: Width to draw, in pixels.
-            height: Height to draw, in pixels. Defaults to width (square).
+            width: Width to draw, in pixels. None uses the file's width.
+            height: Height to draw, in pixels. Defaults to width when
+                width is given, or the file's height when width is None.
             centered: If True, treat (x, y) as the centre instead of the
                 top left corner.
         """
-        h = width if height is None else height
-        image = self.load_image(name, width, h)
+        image = self.load_image(name, width, height)
         if centered:
-            x -= width // 2
+            w, h = image.get_size()
+            x -= w // 2
             y -= h // 2
         self.screen.blit(image, (x, y))
 

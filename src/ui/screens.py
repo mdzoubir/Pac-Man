@@ -8,13 +8,12 @@ class Screens:
     """Draw pause, game-over and victory panels on the shared renderer."""
 
     def __init__(self, renderer: Renderer) -> None:
-        """Keep the existing renderer without opening another window."""
-        self.renderer = renderer
+        """Keep the existing renderer without opening another window.
 
-    def _scale(self, value: int) -> int:
-        """Scale a length from the 1200x800 reference window."""
-        return int(value * min(self.renderer.width / 1200,
-                               self.renderer.height / 800))
+        Args:
+            renderer: The window to draw the pause and end screens on.
+        """
+        self.renderer = renderer
 
     def draw_pause_menu(self, selected_option: int) -> None:
         """Draw the pause panel with the Resume and Main Menu options.
@@ -23,42 +22,9 @@ class Screens:
             selected_option: 0 for Resume, 1 for Main Menu (highlighted).
         """
         renderer = self.renderer
-        s = self._scale
-
-        scale = s(6)
-        title_width = s(120)
-        title_height = 7 * scale
-
-        panel_width = s(390)
-        panel_height = s(230)
-
-        option_width = s(350)
-        option_height = s(55)
-
-        panel_x = (renderer.width - panel_width) // 2
-        panel_y = (renderer.height - panel_height) // 2
-
-        renderer.draw_rectangle(
-            panel_x, panel_y, panel_width, panel_height, WALL_COLOR)
-        renderer.draw_rectangle(
-            panel_x + s(6), panel_y + s(6),
-            panel_width - s(12), panel_height - s(12),
-            LIGHT,
-        )
-
-        title_x = panel_x + (panel_width - title_width) // 2
-        option_x = panel_x + (panel_width - option_width) // 2
-
-        top_padding = s(24)
-        title_to_options_gap = s(20)
-        option_gap = s(10)
-
-        title_y = panel_y + top_padding
-        resume_y = title_y + title_height + title_to_options_gap
-        main_menu_y = resume_y + option_height + option_gap
-
-        renderer.draw_sprite_text(
-            "PAUSED", title_x - s(30), title_y, scale, shade="dark")
+        renderer.draw_rectangle(607, 427, 585, 345, WALL_COLOR)
+        renderer.draw_rectangle(616, 436, 567, 327, LIGHT)
+        renderer.draw_sprite_text("PAUSED", 765, 463, 9, shade="dark")
 
         resume_sprite = (
             "ui/menu/resume-selected.png" if selected_option == 0
@@ -69,11 +35,8 @@ class Screens:
             else "ui/menu/main-menu-normal.png"
         )
 
-        renderer.draw_image(
-            resume_sprite, option_x, resume_y, option_width, option_height)
-        renderer.draw_image(
-            main_menu_sprite, option_x, main_menu_y,
-            option_width, option_height)
+        renderer.draw_image(resume_sprite, 637, 556)
+        renderer.draw_image(main_menu_sprite, 637, 653)
 
     def draw_end_screen(
         self,
@@ -95,116 +58,50 @@ class Screens:
             total_levels: Total number of configured levels.
         """
         renderer = self.renderer
-        s = self._scale
+        title_x = 493 if title == "YOU WIN!" else 405
+        renderer.draw_sprite_text(title, title_x, 90, scale=22, shade="dark")
 
-        panel_width = s(500)
-        panel_height = s(150)
-        panel_x = (renderer.width - panel_width) // 2
-        panel_y = renderer.height // 2 - s(170)
+        renderer.draw_rectangle(525, 345, 750, 225, WALL_COLOR)
+        renderer.draw_rectangle(531, 351, 738, 213, LIGHT)
 
-        label_x = panel_x + s(24)
-        value_x = panel_x + s(350)
-
-        score_y = panel_y + s(24)
-        level_y = panel_y + s(64)
-        rank_y = panel_y + s(104)
-
-        title_scale = s(15)
-        # Glyph widths include the text renderer's overlapping spacing.
-        title_width = (37 if title == "YOU WIN!" else 45) * title_scale
-        title_x = (renderer.width - title_width) // 2
-        title_y = panel_y - s(170)
+        renderer.draw_sprite_text("SCORE", 561, 381, scale=4, shade="dark")
         renderer.draw_sprite_text(
-            title, title_x, title_y,
-            scale=title_scale, shade="dark",
+            f"{score:05d}", 1050, 381, scale=4, shade="dark",
         )
-
-        renderer.draw_rectangle(
-            panel_x, panel_y, panel_width, panel_height, WALL_COLOR
-        )
-        renderer.draw_rectangle(
-            panel_x + s(4), panel_y + s(4),
-            panel_width - s(8), panel_height - s(8), LIGHT
-        )
-
-        renderer.draw_sprite_text(
-            "SCORE", label_x, score_y, scale=s(3), shade="dark"
-        )
-        renderer.draw_sprite_text(
-            f"{score:05d}", value_x, score_y, scale=s(3), shade="dark"
-        )
-        renderer.draw_sprite_text(
-            "LEVEL", label_x, level_y, scale=s(3), shade="dark"
-        )
+        renderer.draw_sprite_text("LEVEL", 561, 441, scale=4, shade="dark")
         renderer.draw_sprite_text(
             f"{level_number:02d}/{total_levels}",
-            value_x, level_y, scale=s(3), shade="dark"
+            1050, 441, scale=4, shade="dark",
         )
-        renderer.draw_sprite_text(
-            "RANK", label_x, rank_y, scale=s(3), shade="dark"
-        )
-
-        slot_width = s(38)
-        slot_height = s(46)
-        slot_gap = s(6)
-
-        row_width = 10 * slot_width + 9 * slot_gap
-        row_x = (renderer.width - row_width) // 2
-        row_y = panel_y + panel_height + s(35)
-        slots_y = row_y + s(30)
+        renderer.draw_sprite_text("RANK", 561, 501, scale=4, shade="dark")
 
         renderer.draw_sprite_text(
-            "YOUR NAME", row_x + s(150), row_y - s(10),
-            scale=s(3), shade="dark",
+            "YOUR NAME", 799, 607, scale=4, shade="dark",
         )
         for index in range(10):
-            slot_x = row_x + index * (slot_width + slot_gap)
+            slot_x = 574 + index * 66
             slot_color = WALL_COLOR if index == len(player_name) else LIGHT
-            renderer.draw_rectangle(
-                slot_x, slots_y, slot_width, slot_height, slot_color
-            )
+            renderer.draw_rectangle(slot_x, 667, 57, 69, slot_color)
             if index < len(player_name):
                 renderer.draw_sprite_text(
-                    player_name[index],
-                    slot_x + s(10), slots_y + s(12),
-                    scale=s(3), shade="dark",
+                    player_name[index], slot_x + 15, 685,
+                    scale=4, shade="dark",
                 )
         renderer.draw_sprite_text(
             "A-Z 0-9 SPACE MAX 10 BACKSPACE DELETES",
-            row_x + s(40), slots_y + slot_height + s(16),
-            scale=s(2), shade="dark",
+            634, 760, scale=3, shade="dark",
         )
 
-        button_width = s(200)
-        button_height = s(50)
-        button_gap = s(20)
-
-        buttons_x = (
-            renderer.width - (button_width * 2 + button_gap)
-        ) // 2
-        buttons_y = slots_y + slot_height + s(70)
-
-        save_x = buttons_x
-        skip_x = save_x + button_width + button_gap
-
         for index, (label, button_x) in enumerate(
-            (("SAVE", save_x), ("SKIP", skip_x))
+            (("SAVE", 585), ("SKIP", 915))
         ):
             selected = game_over_selected == index
-
-            renderer.draw_rectangle(
-                button_x, buttons_y, button_width, button_height, WALL_COLOR
-            )
-
+            renderer.draw_rectangle(button_x, 841, 300, 75, WALL_COLOR)
             if not selected:
                 renderer.draw_rectangle(
-                    button_x + s(4), buttons_y + s(4),
-                    button_width - s(8), button_height - s(8),
-                    BACKGROUND_COLOR,
+                    button_x + 6, 847, 288, 63, BACKGROUND_COLOR,
                 )
-
             renderer.draw_sprite_text(
-                label, button_x + s(70), buttons_y + s(14),
-                scale=s(3),
-                shade="light" if selected else "dark",
+                label, button_x + 105, 862,
+                scale=4, shade="light" if selected else "dark",
             )

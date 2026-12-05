@@ -116,8 +116,8 @@ non-whitespace characters are `#` or `//` is ignored.
 | `levels` | list of `{width, height}` | 10 × 15×15 | padded to 10 if fewer (supports ≥ 10 levels); width clamped to 14–50, height to 10–50 |
 | `lives` | int | 3 | 1–10 |
 | `level_max_time` | int (seconds) | 90 | 10–600 |
-| `seed` | int | 42 | ≥ 0 (used for level 1; later levels are random) |
-| `pacgum` | int | 42 | 1–10000 (max pacgums placed per level; release value should be reviewed) |
+| `seed` | int | 42 | ≥ 1 (used for level 1; later levels are random) |
+| `pacgum` | int | 42 | 1–10000 |
 | `points_per_pacgum` | int | 10 | 1–100000 |
 | `points_per_super_pacgum` | int | 50 | 1–100000 |
 | `points_per_ghost` | int | 200 | 1–100000 |
