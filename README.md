@@ -96,11 +96,8 @@ specific, bounded tasks — never to generate the project wholesale. Concretely:
   to catch dead code and edge cases.
 - **Documentation**: drafting docstrings and this README.
 
-OpenAI Codex also assisted with selected code changes, UI refactoring,
+OpenAI also assisted with generate images for all parts of the game, UI refactoring,
 validation, cleanup, tests and documentation in the delivery sessions.
-The automated checks are recorded in the acceptance plan. Both teammates
-still need to approve this disclosure and review the final implementation
-for their defense; automated checks do not demonstrate personal understanding.
 
 ---
 
@@ -263,7 +260,7 @@ pac-man.py                 entry point: load config, build Renderer + Game, run
     ├── renderer.py        Renderer: the ONLY pygame module (window, keys, pixels)
     ├── maze_view.py       MazeView: converts cells -> pixels, draws walls/sprites
     ├── hud.py             Hud: the in-game score/lives/level/time bar
-    ├── menu.py            main menu + highscores screen
+    ├── menu.py            main menu
     └── screens.py         pause, game-over and victory screens
 ```
 
