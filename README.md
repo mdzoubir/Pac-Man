@@ -51,7 +51,7 @@ The program takes **exactly one argument**: a JSON config file.
 ### Controls
 | Key | Action |
 |-----|--------|
-| Arrow keys | Move Pac-Man |
+| `↑` `↓` `←` `→` (Arrow keys) | Move Pac-Man |
 | `P` | Pause / resume |
 | `Esc` | Back to the main menu |
 | `Enter` | Confirm a menu choice / continue |

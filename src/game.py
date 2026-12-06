@@ -133,9 +133,7 @@ class Game:
         Args:
             key: The name of the key pressed.
         """
-        if key == "escape":
-            self.state = "MENU"
-        elif key == "p":
+        if key == "p":
             self.pause_selected_option = 0
             self.state = "PAUSED"
         elif key in KEY_TO_DIRECTION:
@@ -160,8 +158,6 @@ class Game:
                 self.state = "MENU"
         elif key == "p":
             self.state = "PLAYING"
-        elif key == "escape":
-            self.state = "MENU"
 
     def _level_done_keys(self, key: str) -> None:
         """On Enter, go to the next level or win the game.
