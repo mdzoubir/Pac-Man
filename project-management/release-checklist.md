@@ -4,7 +4,7 @@ Current as of 2026-12-04; supersedes older delivery-session checklists.
 
 ## Source preparation
 
-- [x] Authors confirmed: Aiman `arochd`, Zoubir `mzoubir`.
+- [x] Authors confirmed: arochd `arochd`, mzoubir `mzoubir`.
 - [x] Root pacman.spec and make build command exist.
 - [x] Menu/Screens classes integrated with shared Renderer.
 - [x] Width14..50 and height10..50; at least ten levels.

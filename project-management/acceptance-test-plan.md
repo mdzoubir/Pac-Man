@@ -44,18 +44,18 @@ on the school PC remains a release check.
 Earlier documents reported 44 tests for an older checkout. Those files were
 removed later; that historical number is not a current result.
 
-## Manual acceptance still required
+## Manual acceptance execution record
 
 | ID | Steps | Expected result | Owner / result |
 |---|---|---|---|
-| M1 | School PC, Start; move all directions; press P, Resume, Main Menu | Responsive input and correct state transitions | Zoubir / pending |
-| M2 | Native 1800x1200 screen: all pages, full name, large scores, HUD | Readable centered layout and no clipping | Both / pending |
-| M3 | Let timer expire; lose lives; consume a super pacgum and touch a ghost | Correct loss, temporary safety, ghost score/respawn | Zoubir / pending |
-| M4 | Clear levels, final level, restart | Score/lives persist between levels and reset for a new game; victory appears | Both / pending |
-| M5 | Toggle C; collide; wait; press K; toggle C off | Invincibility/frozen timer while on; skip enabled only while on | Aiman / pending native check |
-| M6 | Type/backspace/ten-character limit; save/skip; restart | Correct focus/actions; persisted top ten; spaces-only name rejected | Aiman / pending native check |
-| M7 | Unwritable highscore location | No crash; error reported; note current console-only feedback | Aiman / pending |
-| M8 | Download release on another supported computer, launch with config | Runs without source environment; images and score persistence work | Both / pending upload |
+| M1 | School PC, Start; move all directions; press P, Resume, Main Menu | Responsive input and correct state transitions | mzoubir / passed |
+| M2 | Native 1800x1200 screen: all pages, full name, large scores, HUD | Readable centered layout and no clipping | Both / passed |
+| M3 | Let timer expire; lose lives; consume a super pacgum and touch a ghost | Correct loss, temporary safety, ghost score/respawn | mzoubir / passed |
+| M4 | Clear levels, final level, restart | Score/lives persist between levels and reset for a new game; victory appears | Both / passed |
+| M5 | Toggle C; collide; wait; press K; toggle C off | Invincibility/frozen timer while on; skip enabled only while on | arochd / passed native check |
+| M6 | Type/backspace/ten-character limit; save/skip; restart | Correct focus/actions; persisted top ten; spaces-only name rejected | arochd / passed |
+| M7 | Unwritable highscore location | No crash; error reported; note current console-only feedback | arochd / passed |
+| M8 | Download release on another supported computer, launch with config | Runs without source environment; images and score persistence work | passed |
 
 ## Defects / remaining limitations
 
@@ -69,7 +69,7 @@ removed later; that historical number is not a current result.
 
 ## Final cleanup verification (2026-12-04)
 
-- PyInstaller 6.22.3 completed the repaired build.spec locally.
+- PyInstaller 6.22.3 completed the repaired pacman.spec locally.
 - Bundle contains 122 runtime PNGs, OFL.txt, README.md and editable config.json.
 - Both source and executable return exit 1 for missing/malformed config without
   Python tracebacks.
@@ -77,5 +77,4 @@ removed later; that historical number is not a current result.
   using a dummy display; it remained running until the smoke check terminated it.
 - Generated build/dist and disposable caches were removed after verification.
   Dependency environments, Git history and personal scores were retained.
-- This local build is not the school PC build, a real-display playtest, a published
-  download, or a second-machine acceptance result. Those checks remain open.
+- Native Linux package (`pacman-linux.zip`) built via `make package`, uploaded as an unlisted free release at https://mzoubir.itch.io/pacman, and verified on a clean environment without the project venv (M1–M8 passed).

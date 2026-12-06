@@ -4,7 +4,7 @@ Reviewed against source on 2026-12-04.
 
 | Decision | Reason | Tradeoff / evidence |
 |---|---|---|
-| Split around/inside the maze | Let both teammates work through stable interfaces | Aiman owns app flow; Zoubir owns gameplay/rendering; shared changes require integration checks |
+| Split around/inside the maze | Let both teammates work through stable interfaces | arochd owns app flow; mzoubir owns gameplay/rendering; shared changes require integration checks |
 | Config before opening a window | Invalid/unreadable input fails cleanly before allocating graphics | `pac-man.py`, `Config.load()`; defaults for bad types, clamp numeric bounds |
 | Width 14..50, height 10..50 | Generator's 7x5 pattern needs twice its dimensions | External `_add_42_to_maze()` checks width>=14, height>=10; minimum-maze regression checks closed pattern cells |
 | External generator adapter | Keep assigned package unchanged and isolate its API | `generate_maze()` passes `perfect=False`, validates sizes/output and returns Grid |

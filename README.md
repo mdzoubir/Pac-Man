@@ -61,16 +61,22 @@ The program takes **exactly one argument**: a JSON config file.
 ### Developer tasks
 ```bash
 make lint        # flake8 + mypy (project flags)
-make lint-strict # flake8 + mypy --strict
 make clean       # remove caches and build artefacts
-make build       # package with PyInstaller (build.spec)
+make build       # package with PyInstaller (pacman.spec)
 make test        # regression checks using temporary files and a dummy display
+make package     # generate the release zip archive containing the standalone executable
 ```
 
-### Packaged build
-A free, unlisted itch.io release is still pending. No verified download URL
-is recorded yet. Build locally with `make build`; the folder contains the
-executable, sprites, font license, editable config and this README.
+### Packaged Release
+
+A standalone Linux build is available on Itch.io (free, unlisted):
+- **Download:** https://mzoubir.itch.io/pacman
+
+To regenerate the package locally from the repository root:
+```sh
+make install
+make package
+```
 
 ---
 
@@ -96,7 +102,7 @@ specific, bounded tasks — never to generate the project wholesale. Concretely:
   to catch dead code and edge cases.
 - **Documentation**: drafting docstrings and this README.
 
-OpenAI also assisted with generate images for all parts of the game, UI refactoring,
+OpenAI also assisted with with generating images for all parts of the game, UI refactoring,
 validation, cleanup, tests and documentation in the delivery sessions.
 
 ---
@@ -280,9 +286,3 @@ All planning and tracking material lives in the
 [`project-management/`](project-management/) directory: the project plan,
 analysis and choices, team organization, timeline, risk analysis, progress
 tracking and the acceptance test plan.
-
-## Project management evidence
-
-See [project-management/README.md](project-management/README.md) for the original
-plan, actual progress, responsibilities, decisions, risks, acceptance results
-and unresolved delivery blockers.

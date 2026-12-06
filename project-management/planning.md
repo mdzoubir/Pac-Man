@@ -1,7 +1,7 @@
 # Pac-Man — Project Plan
 
 > Historical baseline: written for the original October target. Ayman means
-> Aiman (`arochd`); Simo refers to teammate Zoubir (`mzoubir`). The original
+> arochd (`arochd`); Simo refers to teammate mzoubir (`mzoubir`). The original
 > proposed BFS/cheat scope is retained as planning evidence, not a statement of
 > current implementation. See README.md, gantt.md and analysis-and-choices.md in
 > this directory for actual decisions, progress and pending release work.
@@ -55,7 +55,7 @@ Why this split stops the waiting:
 | `src/ui/menu.py` | Menu navigation with the keys | Main menu, highscores, instructions |
 | `src/ui/screens.py` | Name typing (max 10, letters, digits, spaces) | Pause, game over, victory, name entry |
 | `src/cheat.py` | Cheat keys: invincible, skip level, freeze ghosts, +1 life, speed, eat all | "CHEAT ON" label |
-| `build.spec`, itch.io | PyInstaller build, upload | — |
+| `pacman.spec`, itch.io | PyInstaller build, upload | — |
 | `Makefile`, `requirements.txt`, `config.json` | — | — |
 
 ### Both
@@ -233,7 +233,7 @@ name → highscores → menu, without touching the terminal.
 | Simo | Ayman |
 |---|---|
 | `hud.py`: score, lives, level, time | `cheat.py`: all cheat keys + "CHEAT ON" label + keys listed on the instructions screen |
-| Pac-Man mouth animation, ghost looks | `build.spec`: first PyInstaller build, **test an itch.io upload now**, not in the last week |
+| Pac-Man mouth animation, ghost looks | `pacman.spec`: first PyInstaller build, **test an itch.io upload now**, not in the last week |
 | Edge cases: player and ghost swap cells in one frame, dying on the last pacgum, eating 2 ghosts at once | `tests/configs/`: ~15 broken configs (empty, `{}`, garbage, negative lives, huge sizes, wrong types, unknown keys, `#` inside strings…) |
 | Unit tests: grid, level, ghost | Speed / difficulty tuning together with Simo |
 
@@ -310,7 +310,7 @@ Tick before submitting.
 
 **Packaging**
 - [ ] Unlisted free build on itch.io, works, instructions inside
-- [ ] `build.spec` at the repo root, can be rebuilt during review
+- [ ] `pacman.spec` at the repo root, can be rebuilt during review
 
 **README** — first line in italics, Description, Instructions, Resources (+ AI
 use), Configuration, Highscore (+ why), Maze Generation, Implementation,

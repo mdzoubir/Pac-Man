@@ -176,11 +176,11 @@ changed.
 
 **Date:** 2026-11-24
 **Owner:** Ayman
-**File:** `build.spec`
+**File:** `pacman.spec`
 
 ### Problem
 
-`build.spec` put `config.json` and `PLAYING.txt` in two places: inside
+`pacman.spec` put `config.json` and `PLAYING.txt` in two places: inside
 `_internal/` (through `datas`) and next to the executable (through the
 `shutil.copy2` lines at the end). The game never reads the copies in
 `_internal/`, because the config path is the command-line argument. Two copies
@@ -210,7 +210,7 @@ executable did not change. No code changed.
 ## Fix 6: `game.py` split into small methods
 
 **Date:** 2026-11-26
-**Owner:** Aiman
+**Owner:** arochd
 **File:** `src/game.py`
 
 ### Problem
@@ -234,7 +234,7 @@ The code from commit `fd7090b` ("making the game file readable", reverted in
   level 1), `_enter_end_screen(state)` (reset the name entry),
   `_save_score()`, `_draw_level_done()`.
 
-The game behaves exactly the same. `level.py` (Zoubir's) was not touched.
+The game behaves exactly the same. `level.py` (mzoubir's) was not touched.
 
 ### Checked
 
@@ -247,13 +247,13 @@ The game behaves exactly the same. `level.py` (Zoubir's) was not touched.
 
 ## Delivery review: width, assets and management evidence
 
-Date: 2026-12-04. Requested by Aiman; current working-tree changes, commit pending.
+Date: 2026-12-04. Requested by arochd; current working-tree changes, commit pending.
 
 - Config clamps width to14..50 separately from height10..50; maze adapter rejects
   invalid direct dimensions. Minimum real-generator pattern regression added.
 - Removed359 unused art/metadata files, preserving dynamic paths, both supported
   font shades and all directional ghost/player states; restored required license.
-- Fixed root build.spec references after earlier removal of PLAYING.txt/fonts.
+- Fixed root pacman.spec references after earlier removal of PLAYING.txt/fonts.
 - Added an executable acceptance suite and consolidated dated management evidence.
 - Tests use temporary scores/configs; the user's local test config is preserved.
 

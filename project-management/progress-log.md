@@ -5,14 +5,16 @@ October target; the following board describes current implementation status.
 
 | Done in source / local checks | Needs team verification | Still open |
 |---|---|---|
-| Config defaults, clamping and duplicate-key errors | Real keyboard and visual playtest | Free unlisted release and actual download URL |
-| Generator integration, fixed first seed/random later seeds | Long frame/collision behavior on school PC | Downloaded executable on a second machine |
-| At least ten levels with dynamic HUD/end-screen count | Both authors review AI-use statement | Atomic highscore save and failed-save retry rollback |
-| Cheats C toggle, invincibility/frozen timer, K skip | Understand/recode own modules for defense | Screen feedback for save/name errors; rank value |
-| Menu and Screens classes using one renderer | Final example config gameplay settings | Record peer sign-off after actual playtest |
-| Two-column leaderboard and dynamic instructions points | Package on intended distribution OS | |
+| Config defaults, clamping and duplicate-key errors | Both authors review AI-use statement | Atomic highscore save and failed-save retry rollback |
+| Generator integration, fixed first seed/random later seeds | Understand/recode own modules for defense | Screen feedback for save/name errors; rank value |
+| At least ten levels with dynamic HUD/end-screen count | | |
+| Cheats C toggle, invincibility/frozen timer, K skip | | |
+| Menu and Screens classes using one renderer | | |
+| Two-column leaderboard and dynamic instructions points | | |
 | Width 14..50, height 10..50 and regression checks | | |
 | Asset cleanup and repaired package input references | | |
+| Native playtest (M1–M8) and Linux package build (`pacman-linux.zip`) | | |
+| Free unlisted release uploaded (`https://mzoubir.itch.io/pacman`) and downloaded build verified | | |
 
 ## Evidence history
 

@@ -1,7 +1,7 @@
 # Timeline: original plan versus actual progress
 
 Reviewed 2026-12-04. The original plan remains in `planning.md`: target end
-2026-10-25. Aiman also discussed a personal October 28 target. Those dates passed;
+2026-10-25. arochd also discussed a personal October 28 target. Those dates passed;
 work continued into December. There is no agreed replacement deadline recorded.
 Actual dates below are Git evidence, not measured effort or retrospective estimates.
 
@@ -16,7 +16,7 @@ Actual dates below are Git evidence, not measured effort or retrospective estima
 | UI scale/config instructions | Beyond original target | Dec 2: `d9a03d7` | Verified at 1800x1200 |
 | Menu/screens OOP | Beyond original target | Dec 3–4: `d461907`, `28303cd`, `f6d9119` | Integrated |
 | Minimum maze width/asset cleanup/evidence | Beyond original target | Dec 4 working-tree review; commit pending | Regression checks recorded in acceptance plan |
-| Downloadable free release | Before original submission | No verified URL or downloaded-build check | Open |
+| Downloadable free release | Before original submission | Dec 6: uploaded `pacman-linux.zip` to https://mzoubir.itch.io/pacman and verified downloaded build | Completed |
 
 ```mermaid
 gantt
@@ -36,6 +36,4 @@ gantt
     Width and cleanup review :milestone, 2026-12-04, 0d
 ```
 
-Remaining order: finish regression checks → native two-person playtest → build
-on the intended distribution platform → upload free unlisted build → verify
-actual URL and launch a downloaded copy → final documentation review.
+Status: Automated regression checks, native playtesting (M1–M8), Linux packaging (make package), unlisted Itch.io upload ([https://mzoubir.itch.io/pacman](https://mzoubir.itch.io/pacman)), and downloaded-build verification are complete.

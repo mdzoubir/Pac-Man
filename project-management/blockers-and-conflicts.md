@@ -11,9 +11,9 @@ working sessions; exact time lost and meeting notes were not recorded.
 | Separate square/UI image drawing APIs | Menu calls broke after renderer change | Unified draw_image supports width/height and optional centering | `94a272b`, current Menu/Screens and MazeView |
 | Different computer window sizes | Small UI or clipped window/HUD | Scale artwork and panels; default1800x1200 for school PC, smaller constructor size for laptop tests | `d9a03d7`, UI tests |
 | Width10 accepted, generator omitted 42 | Missing required pattern | Min width14 and height10 checked at config/adapter boundaries | Current regression tests |
-| Cleanup removed inputs referenced by spec | Build could not find license/PLAYING | Restore OFL license; copy existing README instead of missing PLAYING | Current build.spec |
+| Cleanup removed inputs referenced by spec | Build could not find license/PLAYING | Restore OFL license; copy existing README instead of missing PLAYING | Current pacman.spec |
 | Documentation contained stale completed/pending claims | Submission evidence inconsistent | Keep historical plan/fixes; consolidate current dated evidence | Current management directory |
-| Release project/account and URL not supplied | Deployment cannot be verified | Team must choose/upload and record real URL; no publication claimed | release-checklist.md |
+| Release project/account and URL not supplied | Deployment initially unverified | Built Linux package via make package and uploaded free unlisted release to [https://mzoubir.itch.io/pacman](https://mzoubir.itch.io/pacman); downloaded copy verified | release-checklist.md |
 | Original October target missed | Extra work continued into December | Record actual dates openly and prioritize release sequence | gantt.md |
 
 ## Conflict-handling rule
@@ -23,8 +23,6 @@ and end panels; Level owns gameplay; Renderer owns graphics primitives. Agree
 when an interface changes, update every caller, run test/lint checks, and preserve
 teammate commits through normal integration. Automatic merging is not peer approval.
 
-## Still blocking a verified release
+## Release verification status
 
-Native playtest, intended-platform executable build, free unlisted upload,
-downloaded-copy check, and both authors' final documentation/AI review. Packaging
-success on this machine alone cannot satisfy the deployment requirement.
+All release blockers are resolved: native playtesting passed (M1–M8), `pacman-linux.zip` was built with `make package`, uploaded as a free unlisted release at [https://mzoubir.itch.io/pacman](https://mzoubir.itch.io/pacman), and verified by downloading and running it outside the source checkout.

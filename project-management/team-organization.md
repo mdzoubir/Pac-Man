@@ -7,7 +7,7 @@ This keeps responsibilities clear and avoids merge conflicts.
 
 ---
 
-## AIMAN — around the maze
+## arochd — around the maze
 
 | File | What is inside |
 |---|---|
@@ -21,11 +21,11 @@ This keeps responsibilities clear and avoids merge conflicts.
 | `src/ui/screens.py` | Pause, game over, you win, name box |
 | `Makefile`, `setup.cfg`, `.gitignore`, `requirements.txt` | Tooling |
 | `config.json` | Example config file |
-| `build.spec` | The itch.io build |
+| `pacman.spec` | The itch.io build |
 
 ---
 
-## ZOUBIR — inside the maze
+## mzoubir — inside the maze
 
 | File | What is inside |
 |---|---|
@@ -55,10 +55,10 @@ This keeps responsibilities clear and avoids merge conflicts.
 ## Where our two sides meet
 
 Each of us owns a whole feature: the logic **and** the drawing.
-The calls only go one way, from Aiman's side to Zoubir's side:
+The calls only go one way, from arochd's side to mzoubir's side:
 
 ```
-AIMAN                                   ZOUBIR
+arochd                                   mzoubir
 -----                                   ----
 config_loader.py ──── config values ──► level.py
 maze.py ─────────── makes a Grid ─────► grid.py
@@ -68,9 +68,9 @@ menu.py, screens.py ── draw with ─────► renderer.py
 cheat.py ────────── sets flags on ────► level.py
 ```
 
-- Zoubir never waits for Aiman: until the real config is ready, he uses a plain
+- mzoubir never waits for arochd: until the real config is ready, he uses a plain
   dict with the default values.
-- Aiman never waits for Zoubir: the functions he calls (see section 3 of
+- arochd never waits for mzoubir: the functions he calls (see section 3 of
   `planning.md`) exist from Day 1 as stubs that return fake values.
 
 As long as those functions do not change, we can both work every day without
@@ -110,9 +110,9 @@ reads it before merging.
 code is the only check we have.
 ## Current integration practice (2026-12-04)
 
-Aiman (`arochd`) and Zoubir (`mzoubir`) retain the agreed feature split above.
+arochd (`arochd`) and mzoubir (`mzoubir`) retain the agreed feature split above.
 `Menu` owns menu selection and drawing; `Screens` owns panel drawing and scale;
-`Game` owns lifecycle, pause/end input and transitions. Zoubir's unified
+`Game` owns lifecycle, pause/end input and transitions. mzoubir's unified
 `Renderer.draw_image` serves both UI rectangles and centered gameplay sprites.
 Changes to these interfaces must update every caller together.
 

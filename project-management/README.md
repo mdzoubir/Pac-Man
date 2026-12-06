@@ -1,6 +1,6 @@
 # Project management evidence
 
-Status reviewed on 2026-12-04. Team: Aiman (`arochd`) and Zoubir (`mzoubir`).
+Status reviewed on 2026-12-04. Team: arochd (`arochd`) and mzoubir (`mzoubir`).
 
 This directory records the original plan, subsequent changes and verifiable
 results. Commit dates show when code was recorded, not hours worked. Historical
