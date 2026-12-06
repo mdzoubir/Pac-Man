@@ -12,7 +12,7 @@ debug:
 
 clean:
 	find . -type d \( -name .git -o -name '.venv*' -o -name venv \) -prune -o -name __pycache__ -type d -exec rm -rf {} +
-	rm -rf .mypy_cache .pytest_cache
+	rm -rf .mypy_cache .pytest_cache dist release build pacman-linux.zip
 
 lint:
 	flake8 .

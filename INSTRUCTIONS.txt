@@ -1,10 +1,10 @@
 PAC-MAN (42 project)
 
 Run:      chmod +x pacman && ./pacman config.json
-          (running ./pacman with no argument uses the bundled defaults)
 
-Controls: Arrow keys / WASD to move, P or Esc to pause, Enter to select
-Cheats:   <list your cheat keys here>
+Controls: Arrow keys, P to pause, Enter to select, Esc to go back
+Cheats:   `C`: invincible (no life lost) and the timer stops
+          `K`: Skip the current level (only while cheat mode is on)
 Config:   config.json (lines starting with # are comments)
           keys: lives, pacgum, points_per_pacgum, points_per_super_pacgum,
           points_per_ghost, seed, level_max_time, highscore_filename, levels
