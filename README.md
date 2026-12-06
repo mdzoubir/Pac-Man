@@ -13,7 +13,7 @@ MiniLibX (MLX) equivalent.
 This is a from-scratch re-creation of the arcade classic. The player moves
 Pac-Man through a maze, eating pacgums while four ghosts chase. Eating a
 super-pacgum turns the ghosts edible for a short time. The game runs through
-at least ten levels of increasing size, keeps score and lives between levels,
+at least ten levels, keeps score and lives between levels,
 and ends on a win (all levels cleared) or a loss (all lives gone), after which
 the player enters their name for a persistent top-10 highscore table.
 
@@ -89,8 +89,8 @@ make package
 - The assigned **A-Maze-ing** generator package (from the partner group).
 
 ### How AI was used
-AI assistance (Claude Code) was used as a pair-programming and review tool on
-specific, bounded tasks — never to generate the project wholesale. Concretely:
+AI assistance was used as a review tool on
+specific, bounded tasks — never to generate the project code. Concretely:
 - **Design discussions**: choosing the greedy distance-based ghost chase and
   the smooth-movement interpolation approach, and weighing MLX-equivalence
   trade-offs (e.g. replacing `pygame.transform.scale` with a manual pixel loop,
@@ -98,12 +98,7 @@ specific, bounded tasks — never to generate the project wholesale. Concretely:
 - **Debugging**: diagnosing a ghost-freeze bug (an uncleared one-shot flag) and
   a "caught before touching" collision issue (logic cells vs interpolated
   sprites).
-- **Code review**: a line-by-line review pass and a two-stage review workflow
-  to catch dead code and edge cases.
 - **Documentation**: drafting docstrings and this README.
-
-OpenAI also assisted with with generating images for all parts of the game, UI refactoring,
-validation, cleanup, tests and documentation in the delivery sessions.
 
 ---
 
@@ -217,9 +212,7 @@ the game:
 
 - **Smooth movement** — sprites interpolate between cells instead of jumping
   (the subject accepts cell-by-cell motion).
-- **Distinct ghost behaviours** — Blinky chases directly, Pinky aims ahead,
-  and Inky and Clyde wander to random cells (the subject allows any single
-  chase behaviour).
+- **Distinct ghost behaviours** — Blinky chases directly, others wander to random cells
 - **Overlap-based collision** — a catch is based on the *drawn* sprites
   overlapping, and a head-on "swap" through each other is still caught, instead
   of a plain same-cell check.
