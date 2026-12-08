@@ -58,8 +58,6 @@ class Entity:
         if self.timer < step_duration:
             return []
         self.timer -= step_duration
-        # Remember where we are; if a step happens the sprite slides from
-        # here. If the step is blocked, prev stays equal to the cell.
         self.prev_x, self.prev_y = self.x, self.y
 
         self.choose_direction(grid)
