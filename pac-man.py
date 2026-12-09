@@ -12,8 +12,18 @@ def main() -> None:
         print(f"Usage: python3 {sys.argv[0]} <config.json>", file=sys.stderr)
         sys.exit(1)
 
+    config_path = sys.argv[1].strip()
+
+    if not config_path.lower().endswith(".json"):
+        print(
+            f"Error: Configuration file must be a .json file, "
+            f"got '{config_path}'",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+
     config = Config()
-    config.load(sys.argv[1])
+    config.load(config_path)
 
     renderer = Renderer()
 

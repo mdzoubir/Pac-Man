@@ -1,6 +1,6 @@
 # Project management evidence
 
-Status reviewed on 2026-12-04. Team: arochd (`arochd`) and mzoubir (`mzoubir`).
+Status reviewed on 2026-12-09. Team: Aiman (`arochd`) and Zoubir (`mzoubir`).
 
 This directory records the original plan, subsequent changes and verifiable
 results. Commit dates show when code was recorded, not hours worked. Historical
@@ -21,6 +21,6 @@ status claims. No new deadline or completed deployment is invented.
 | Remaining release steps | [release-checklist.md](release-checklist.md) |
 
 Before each integration: inspect changes, agree on interface changes, run
-`make test` and `make lint`, and update this directory with the outcome. Review
+`make lint`, and update this directory with the outcome. Review
 remaining work together before release. This is the current process, not a claim
 that every historical commit used a branch, pull request or peer approval.

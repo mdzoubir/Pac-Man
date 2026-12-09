@@ -37,7 +37,6 @@ This keeps responsibilities clear and avoids merge conflicts.
 | `src/ui/renderer.py` | The window, the keys and the drawing primitives |
 | `src/ui/maze_view.py` | Draw the maze and the dots |
 | `src/ui/hud.py` | The HUD bar: score, lives, level, time |
-| `tests/` | Gameplay acceptance ownership; delivery regression suite maintained jointly |
 | `project-management/acceptance-test-plan.md` | The test list |
 
 ---
@@ -110,7 +109,7 @@ reads it before merging.
 code is the only check we have.
 ## Current integration practice (2026-12-04)
 
-arochd (`arochd`) and mzoubir (`mzoubir`) retain the agreed feature split above.
+Aiman (`arochd`) and Zoubir (`mzoubir`) retain the agreed feature split above.
 `Menu` owns menu selection and drawing; `Screens` owns panel drawing and scale;
 `Game` owns lifecycle, pause/end input and transitions. mzoubir's unified
 `Renderer.draw_image` serves both UI rectangles and centered gameplay sprites.

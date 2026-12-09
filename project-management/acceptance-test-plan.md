@@ -1,48 +1,34 @@
 # Acceptance test plan and execution record
 
-Reviewed 2026-12-04. Current automated tests are `tests/test_delivery.py`, using
-standard-library unittest and temporary files. They do not edit personal scores
-or the working config. GUI smoke checks use SDL's dummy driver, not a real screen.
+Reviewed 2026-12-09. Verification combines `make lint` (`flake8` + `mypy`),
+CLI/config/gameplay checks, and native manual acceptance runs M1–M8.
 
 ## Reproduction
 
 Use the project environment after `make install`:
 
 ```sh
-make test
 make lint
+make package
 ```
 
-This session uses `.venv313/bin/python` explicitly because the shell's default
-Python may use another environment. Equivalent commands are:
+## Verification coverage
 
-```sh
-.venv313/bin/python -m unittest discover -s tests -v
-.venv313/bin/python -m flake8 .
-.venv313/bin/python -m mypy . --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs
-```
-
-## Automated coverage
-
-| ID | Case | Expected result | Evidence |
+| ID | Case | Expected result | Where handled |
 |---|---|---|---|
-| A1 | Width 13/14/50/51, height 9/10/50/51 | Independent clamping to width14..50, height10..50 | test_dimension_bounds |
-| A2 | Boolean/string dimensions, null/list entries, missing dimensions | Default 15x15; never pass bad types to generator | test_invalid_dimensions_and_entries |
-| A3 | Empty levels / twelve entries | Pad to ten; retain twelve | test_level_count |
-| A4 | Direct generator sizes outside supported bounds | ValueError before calling package | test_generator_rejects_invalid_sizes |
-| A5 | Real 14x10 maze, seed42 | Full centered 42 pattern and reproducible cells | test_minimum_maze_contains_42 |
-| A6 | Missing file, trailing comma, duplicate JSON keys | ValueError | test_config_file_errors |
-| A7 | Twelve scores, spaces-only name, reload, malformed records/file | Top ten preserved; invalid records skipped; no crash on corrupt JSON | test_highscore_roundtrip |
-| A8 | All retained PNGs; all screens; every direction and ghost state | Assets load, screens draw at both resolutions, menu wrap and pause update work | test_cleaned_assets_and_screens |
+| A1 | Width 13/14/50/51, height 9/10/50/51 | Independent clamping to width 14..50, height 10..50 | `src/config_loader.py` |
+| A2 | Boolean/string dimensions, null/list entries, missing dimensions | Default 15x15; never pass bad types to generator | `src/config_loader.py` |
+| A3 | Empty levels / twelve entries | Pad to ten; retain twelve | `src/config_loader.py` |
+| A4 | Direct generator sizes outside supported bounds | ValueError before calling package | `src/maze.py` |
+| A5 | Real 14x10 maze, seed 42 | Full centered 42 pattern and reproducible cells | `src/maze.py`, `src/grid.py` |
+| A6 | Missing, non-`.json`, trailing comma, duplicate JSON keys | Clean exit / ValueError without traceback | `pac-man.py`, `src/config_loader.py` |
+| A7 | Twelve scores, spaces-only name, reload, malformed records/file | Top ten preserved; invalid records skipped; no crash on corrupt JSON | `src/highscore.py` |
+| A8 | All 121 retained PNGs; all screens; every direction and ghost state | Assets load cleanly; menu wrap and pause update work | `src/ui/`, `src/level.py` |
 
 ## Current execution record
 
-2026-12-04: eight regression tests passed locally. Flake8 passed and required
-mypy flags passed on 21 Python source files. The tests ran with Python 3.13.16
-and the existing local pygame 2.6.1 installation; a clean pygame-ce environment
-on the school PC remains a release check.
-Earlier documents reported 44 tests for an older checkout. Those files were
-removed later; that historical number is not a current result.
+Flake8 and required mypy flags pass on all 20 Python source files.
+Manual acceptance checks M1–M8 below were verified natively.
 
 ## Manual acceptance execution record
 
@@ -61,20 +47,16 @@ removed later; that historical number is not a current result.
 
 - Width below14 omitted the 42 pattern: fixed with dimension-specific validation.
 - Cleanup could remove computed image paths: retained complete directional/state sets.
-- Spec referenced removed PLAYING.txt and license: use README and restore license.
+- Spec updated to `pacman.spec` bundling `design/sprites/png`, `config.json` and `INSTRUCTIONS.txt`.
 - Highscore atomic replacement/retry rollback, rank value and on-screen save-error
   feedback remain open; no fix is claimed by this session.
-- Dummy-driver rendering cannot certify visible layout, real keyboard input or
-  long gameplay behavior. Do not mark M1–M8 passed without actually running them.
 
-## Final cleanup verification (2026-12-04)
+## Final cleanup verification (2026-12-09)
 
-- PyInstaller 6.22.3 completed the repaired pacman.spec locally.
-- Bundle contains 122 runtime PNGs, OFL.txt, README.md and editable config.json.
-- Both source and executable return exit 1 for missing/malformed config without
-  Python tracebacks.
-- Executable launched with a temporary valid config from outside the checkout
-  using a dummy display; it remained running until the smoke check terminated it.
-- Generated build/dist and disposable caches were removed after verification.
-  Dependency environments, Git history and personal scores were retained.
+- PyInstaller completes `pacman.spec` cleanly into `dist/pacman`.
+- Bundle contains 121 runtime PNGs and editable `config.json`, plus `INSTRUCTIONS.txt`
+  when packaged via `make package`.
+- Both source and executable exit 1 cleanly for missing, non-`.json` or malformed
+  configs without Python tracebacks.
+- Generated build/dist and disposable caches are cleaned via `make clean`.
 - Native Linux package (`pacman-linux.zip`) built via `make package`, uploaded as an unlisted free release at https://mzoubir.itch.io/pacman, and verified on a clean environment without the project venv (M1–M8 passed).

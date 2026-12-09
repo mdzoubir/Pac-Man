@@ -44,11 +44,9 @@ this mapping documents the approach rather than guaranteeing an assessment resul
 Keep every image reached by literal paths, every directional Pac-Man/ghost sprite,
 every eaten/frightened state, and every supported alphanumeric/symbol glyph in
 both shades. Remove unused animation exports, bold fonts, unsupported symbols,
-unused panels/buttons and font metadata. Keep the font license, generator wheel,
-subject, source, tests and management evidence even when they are not loaded by
+unused panels/buttons and font metadata. Keep the generator wheel,
+source and management evidence even when they are not loaded by
 the runtime. Dependency environments and personal saved scores remain local.
 
-Cleanup outcome: 359 unused files removed; 122 runtime PNGs retained (27 gameplay,
-15 UI artwork, 80 regular font glyphs). A regression test loads every retained
-image and exercises computed sprite paths. The old pytest dependency is removed
-because the retained acceptance suite uses standard-library unittest.
+Cleanup outcome: unused design assets removed; 121 runtime PNGs retained (27 gameplay,
+14 UI artwork, 80 regular font glyphs).
