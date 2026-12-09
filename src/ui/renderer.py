@@ -99,7 +99,7 @@ class Renderer:
         now = time.perf_counter()
         dt = now - self.last_time
         self.last_time = now
-        return dt
+        return min(dt, 0.05)
 
     def clear_screen(self, color: Color = BACKGROUND_COLOR) -> None:
         """Fill the whole screen with a single colour.
