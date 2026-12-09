@@ -11,7 +11,7 @@ debug:
 	$(PYTHON) -m pdb pac-man.py $(CONFIG)
 
 clean:
-	find . -type d \( -name .git -o -name '.venv*' -o -name venv \) -prune -o -name __pycache__ -type d -exec rm -rf {} +
+	rm -rf __pycache__ src/__pycache__ src/*/__pycache__
 	rm -rf .mypy_cache .pytest_cache dist release build pacman-linux.zip
 
 lint:
