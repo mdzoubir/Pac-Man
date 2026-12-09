@@ -19,7 +19,7 @@ lint:
 	mypy . --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs
 
 build:
-	$(PYTHON) -m PyInstaller --clean --noconfirm pacman.spec
+	$(PYTHON) -m PyInstaller --noconfirm pacman.spec
 
 package: build
 	rm -rf release pacman-linux.zip
