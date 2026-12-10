@@ -183,8 +183,6 @@ class Game:
         """
         if key in ("left", "right"):
             self.game_over_selected = 1 - self.game_over_selected
-        elif key == "escape":
-            self.state = "HIGHSCORES"
         elif key == "enter":
             if self.game_over_selected == 1:
                 self.state = "HIGHSCORES"
@@ -193,11 +191,10 @@ class Game:
         elif key == "backspace":
             self.player_name = self.player_name[:-1]
         elif key == "space":
-            if len(self.player_name) < 10:
+            if len(self.player_name) < 10 and self.player_name.split():
                 self.player_name += " "
         elif (
-            len(key) == 1
-            and key in "abcdefghijklmnopqrstuvwxyz0123456789"
+            key in "abcdefghijklmnopqrstuvwxyz0123456789"
         ):
             if len(self.player_name) < 10:
                 self.player_name += key.upper()
