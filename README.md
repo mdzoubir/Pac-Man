@@ -52,8 +52,8 @@ The program takes **exactly one argument**: a JSON config file.
 | Key | Action |
 |-----|--------|
 | `↑` `↓` `←` `→` (Arrow keys) | Move Pac-Man |
-| `P` | Pause / resume |
-| `Esc` | Back to the main menu |
+| `P` | Pause / resume (use Pause menu to return to the main menu) |
+| `Esc` | Back from Instructions / Highscores, or skip saving on the end screen |
 | `Enter` | Confirm a menu choice / continue |
 | `C` | Toggle cheat mode: invincible (no life lost) and the timer stops |
 | `K` | Skip the current level (only while cheat mode is on) |
@@ -63,7 +63,6 @@ The program takes **exactly one argument**: a JSON config file.
 make lint        # flake8 + mypy (project flags)
 make clean       # remove caches and build artefacts
 make build       # package with PyInstaller (pacman.spec)
-make test        # regression checks using temporary files and a dummy display
 make package     # generate the release zip archive containing the standalone executable
 ```
 
@@ -212,7 +211,7 @@ the game:
 
 - **Smooth movement** — sprites interpolate between cells instead of jumping
   (the subject accepts cell-by-cell motion).
-- **Distinct ghost behaviours** — Blinky chases directly, others wander to random cells
+- **Distinct ghost behaviours** — Blinky chases directly, Pinky aims ahead of the player, and Inky and Clyde wander to random cells
 - **Overlap-based collision** — a catch is based on the *drawn* sprites
   overlapping, and a head-on "swap" through each other is still caught, instead
   of a plain same-cell check.
@@ -259,7 +258,7 @@ pac-man.py                 entry point: load config, build Renderer + Game, run
     ├── renderer.py        Renderer: the ONLY pygame module (window, keys, pixels)
     ├── maze_view.py       MazeView: converts cells -> pixels, draws walls/sprites
     ├── hud.py             Hud: the in-game score/lives/level/time bar
-    ├── menu.py            main menu
+    ├── menu.py            Menu: main menu, instructions and highscores screens
     └── screens.py         pause, game-over and victory screens
 ```
 
