@@ -92,7 +92,7 @@ class HighscoreTable:
         if type(score) is not int or score < 0:
             raise ValueError("Score must be non-negative integer")
         if not os.access(self.file_path, os.W_OK):
-            raise ValueError(f"Cannot save highscores: Access error")
+            raise ValueError("Cannot save highscores: Access error")
         self._entries.append((name, score))
         self._entries.sort(key=lambda entry: entry[1], reverse=True)
         self._entries = self._entries[:10]

@@ -139,7 +139,7 @@ class Config:
             raise ValueError(f"Invalid JSON in {path}")
 
         if not isinstance(config, dict):
-            note(f"config must be a JSON object")
+            note("config must be a JSON object")
             return {}
         return config
 
@@ -184,7 +184,7 @@ class Config:
         if len(levels) < 10:
             note("fewer than ten levels, adding default 15x15 levels")
             levels += ({"width": 15, "height": 15}
-                          for _ in range(10 - len(levels)))
+                       for _ in range(10 - len(levels)))
         result["levels"] = levels
         return result
 
