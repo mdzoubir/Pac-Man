@@ -1,62 +1,62 @@
-# Acceptance test plan and execution record
+# Acceptance test plan
 
-Reviewed 2026-12-09. Verification combines `make lint` (`flake8` + `mypy`),
-CLI/config/gameplay checks, and native manual acceptance runs M1–M8.
+Reviewed 2026-12-12. Checks: `make lint` (flake8 and mypy), config and
+gameplay checks A1-A8, manual runs M1-M8.
 
-## Reproduction
-
-Use the project environment after `make install`:
+## Reproduce
 
 ```sh
+make install
 make lint
 make package
 ```
 
-## Verification coverage
+Last recorded lint result: clean on 20 source files (2026-12-09). Run it again
+before submitting.
 
-| ID | Case | Expected result | Where handled |
+## Automated and scripted checks
+
+| ID | Case | Expected | Where handled |
 |---|---|---|---|
-| A1 | Width 13/14/50/51, height 9/10/50/51 | Independent clamping to width 14..50, height 10..50 | `src/config_loader.py` |
-| A2 | Boolean/string dimensions, null/list entries, missing dimensions | Default 15x15; never pass bad types to generator | `src/config_loader.py` |
-| A3 | Empty levels / twelve entries | Pad to ten; retain twelve | `src/config_loader.py` |
-| A4 | Direct generator sizes outside supported bounds | ValueError before calling package | `src/maze.py` |
-| A5 | Real 14x10 maze, seed 42 | Full centered 42 pattern and reproducible cells | `src/maze.py`, `src/grid.py` |
-| A6 | Missing, non-`.json`, trailing comma, duplicate JSON keys | Clean exit / ValueError without traceback | `pac-man.py`, `src/config_loader.py` |
-| A7 | Twelve scores, spaces-only name, reload, malformed records/file | Top ten preserved; invalid records skipped; no crash on corrupt JSON | `src/highscore.py` |
-| A8 | All 121 retained PNGs; all screens; every direction and ghost state | Assets load cleanly; menu wrap and pause update work | `src/ui/`, `src/level.py` |
+| A1 | Width 13/14/50/51, height 9/10/50/51 | Clamped independently to width 14-50, height 10-50 | `src/config_loader.py` |
+| A2 | Bool, string, null, list or missing dimensions | Default 15x15, bad types never reach the generator | `src/config_loader.py` |
+| A3 | Empty levels, twelve entries | Padded to ten, twelve kept | `src/config_loader.py` |
+| A4 | Direct generator sizes out of range | ValueError before the package is called | `src/maze.py` |
+| A5 | Real 14x10 maze, seed 42 | Centered 42 pattern, reproducible | `src/maze.py`, `src/grid.py` |
+| A6 | Missing file, non-json, trailing comma, duplicate keys | Clean exit, no traceback | `pac-man.py`, `src/config_loader.py` |
+| A7 | Twelve scores, spaces-only name, corrupt file | Top ten kept, invalid skipped, no crash | `src/highscore.py` |
+| A8 | All retained PNGs, all screens, every direction and ghost state | Assets load, menu wrap and pause work | `src/ui/`, `src/level.py` |
 
-## Current execution record
+## Manual checks
 
-Flake8 and required mypy flags pass on all 20 Python source files.
-Manual acceptance checks M1–M8 below were verified natively.
-
-## Manual acceptance execution record
-
-| ID | Steps | Expected result | Owner / result |
+| ID | Steps | Expected | Owner / result |
 |---|---|---|---|
-| M1 | School PC, Start; move all directions; press P, Resume, Main Menu | Responsive input and correct state transitions | mzoubir / passed |
-| M2 | Native 1800x1200 screen: all pages, full name, large scores, HUD | Readable centered layout and no clipping | Both / passed |
-| M3 | Let timer expire; lose lives; consume a super pacgum and touch a ghost | Correct loss, temporary safety, ghost score/respawn | mzoubir / passed |
-| M4 | Clear levels, final level, restart | Score/lives persist between levels and reset for a new game; victory appears | Both / passed |
-| M5 | Toggle C; collide; wait; press K; toggle C off | Invincibility/frozen timer while on; skip enabled only while on | arochd / passed native check |
-| M6 | Type/backspace/ten-character limit; save/skip; restart | Correct focus/actions; persisted top ten; spaces-only name rejected | arochd / passed |
-| M7 | Unwritable highscore location | No crash; error reported; note current console-only feedback | arochd / passed |
-| M8 | Download release on another supported computer, launch with config | Runs without source environment; images and score persistence work | passed |
+| M1 | School PC: start, move all directions, pause, resume, main menu | Responsive input, correct states | mzoubir / passed |
+| M2 | 1800x1200 screen: all pages, full name, large scores, HUD | Readable, no clipping | Both / passed |
+| M3 | Timer expiry, lose lives, super pacgum, touch a ghost | Correct loss, safety, ghost score and respawn | mzoubir / passed |
+| M4 | Clear levels, last level, restart | Score and lives persist, reset on new game, victory screen | Both / passed |
+| M5 | Cheat on, collide, wait, K, cheat off | Invincible and timer frozen while on, skip only while on | arochd / passed |
+| M6 | Name typing, backspace, 10-character limit, save, skip | Correct focus, top ten kept, spaces-only name rejected | arochd / passed |
+| M7 | Unwritable highscore location | No crash, error printed to console | arochd / passed |
+| M8 | Download the release on another computer, run with config | Runs without the source environment, images and scores work | passed |
 
-## Defects / remaining limitations
+## Defects fixed and known limits
 
-- Width below14 omitted the 42 pattern: fixed with dimension-specific validation.
-- Cleanup could remove computed image paths: retained complete directional/state sets.
-- Spec updated to `pacman.spec` bundling `design/sprites/png`, `config.json` and `INSTRUCTIONS.txt`.
-- Highscore atomic replacement/retry rollback, rank value and on-screen save-error
-  feedback remain open; no fix is claimed by this session.
+Fixed:
+- Width below 14 omitted the 42 pattern: dimension-specific validation.
+- Cleanup removed computed sprite paths: full direction and state sets kept.
+- Spec bundles `design/sprites/png`, `config.json` and `INSTRUCTIONS.txt`.
+- `fill` has no MLX equivalent: solid images are built pixel by pixel.
+- End screen showed a RANK label with no value: row removed.
 
-## Final cleanup verification (2026-12-09)
+Known limits:
+- Highscore file is written directly (no atomic replace or retry rollback).
+- A failed save is reported on the console only, not on screen.
 
-- PyInstaller completes `pacman.spec` cleanly into `dist/pacman`.
-- Bundle contains 121 runtime PNGs and editable `config.json`, plus `INSTRUCTIONS.txt`
-  when packaged via `make package`.
-- Both source and executable exit 1 cleanly for missing, non-`.json` or malformed
-  configs without Python tracebacks.
-- Generated build/dist and disposable caches are cleaned via `make clean`.
-- Native Linux package (`pacman-linux.zip`) built via `make package`, uploaded as an unlisted free release at https://mzoubir.itch.io/pacman, and verified on a clean environment without the project venv (M1–M8 passed).
+## Release verification
+
+- Linux package built with `make package` (`pacman-linux.zip`).
+- Uploaded as a free unlisted release on 2026-12-06: https://mzoubir.itch.io/pacman
+- Downloaded copy ran outside the source checkout (M8).
+- Access for reviewers: <add password or private link here>.
+- [ ] Re-uploaded after the 2026-12-12 changes and downloaded copy re-checked.

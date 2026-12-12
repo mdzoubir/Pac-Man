@@ -101,13 +101,34 @@ class Renderer:
         self.last_time = now
         return min(dt, 0.05)
 
+    def _make_solid(self, width: int, height: int, color: Color
+                    ) -> pygame.Surface:
+        """Build a one-colour image by writing pixels.
+
+        Same as mlx_new_image + writing each pixel through the buffer
+        from mlx_get_data_addr, since MiniLibX has no fill function.
+
+        Args:
+            width: Image width in pixels.
+            height: Image height in pixels.
+            color: Fill colour as (red, green, blue).
+
+        Returns:
+            The finished image.
+        """
+        surface = pygame.Surface((width, height))
+        for y in range(height):
+            for x in range(width):
+                surface.set_at((x, y), color)
+        return surface
+
     def clear_screen(self, color: Color = BACKGROUND_COLOR) -> None:
         """Fill the whole screen with a single colour.
 
         Args:
             color: Fill colour as (red, green, blue).
         """
-        self.screen.fill(color)
+        self.draw_rectangle(0, 0, self.width, self.height, color)
 
     def draw_rectangle(
         self, x: int, y: int, width: int,
@@ -127,9 +148,7 @@ class Renderer:
         """
         key = (width, height, color)
         if key not in self.rectangles:
-            surface = pygame.Surface((width, height))
-            surface.fill(color)
-            self.rectangles[key] = surface
+            self.rectangles[key] = self._make_solid(width, height, color)
         self.screen.blit(self.rectangles[key], (x, y))
 
     def load_image(

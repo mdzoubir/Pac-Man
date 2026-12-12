@@ -1,26 +1,12 @@
-# Project management evidence
+# Project management
 
-Status reviewed on 2026-12-09. Team: Aiman (`arochd`) and Zoubir (`mzoubir`).
+Reviewed 2026-12-12. Team: arochd, mzoubir.
 
-This directory records the original plan, subsequent changes and verifiable
-results. Commit dates show when code was recorded, not hours worked. Historical
-plans and fixes are retained; the current records below supersede their old
-status claims. No new deadline or completed deployment is invented.
-
-| Evidence | Document |
+| Document | What it holds |
 |---|---|
-| Original scope, task split and October targets | [planning.md](planning.md) |
-| Timeline and planned versus actual milestones | [gantt.md](gantt.md) |
-| Current work board and progress history | [progress-log.md](progress-log.md) |
-| Architecture and implementation tradeoffs | [analysis-and-choices.md](analysis-and-choices.md) |
-| Risks, mitigations and owners | [risks.md](risks.md) |
-| Ownership, interfaces and collaboration | [team-organization.md](team-organization.md) |
-| Reproducible acceptance checks and manual checklist | [acceptance-test-plan.md](acceptance-test-plan.md) |
-| Blocking points and merge resolutions | [blockers-and-conflicts.md](blockers-and-conflicts.md) |
-| Historical defects and fixes | [fixes-log.md](fixes-log.md) |
-| Remaining release steps | [release-checklist.md](release-checklist.md) |
-
-Before each integration: inspect changes, agree on interface changes, run
-`make lint`, and update this directory with the outcome. Review
-remaining work together before release. This is the current process, not a claim
-that every historical commit used a branch, pull request or peer approval.
+| [timeline-and-progress.md](timeline-and-progress.md) | Original plan, planned versus actual dates, current status |
+| [analysis-and-choices.md](analysis-and-choices.md) | Design decisions, MLX equivalence, asset rules |
+| [risks.md](risks.md) | Risk register with owners and status |
+| [team-organization.md](team-organization.md) | Who owns which files, how the two sides meet |
+| [acceptance-test-plan.md](acceptance-test-plan.md) | Automated and manual checks, defects, release verification |
+| [blockers-and-conflicts.md](blockers-and-conflicts.md) | Blocking points, fixes and how conflicts are handled |

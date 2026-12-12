@@ -1,22 +1,17 @@
 # Risk register
 
-Reviewed 2026-12-04. Owners are responsible for the next check, not a claim that
-all risks have been eliminated. Impact and likelihood are qualitative.
+Reviewed 2026-12-12.
 
-| ID | Risk | Likelihood / impact | Mitigation / next action | Owner | Status |
-|---|---|---|---|---|---|---|
-| R1 | Maze too narrow omits 42 | High / high | Clamp width to 14; validate direct adapter calls; test minimum pattern | arochd | Covered by regression checks |
-| R2 | Generator API or dependency changes | Medium / high | Keep assigned wheel unchanged and validate generated dimensions/cells | Both | Local integration tested; clean target install pending |
-| R3 | Malformed config/file permissions | High / high | Catch read/JSON failures; validate every level entry and numeric type/bounds | arochd | Automated checks; CLI error check recorded in acceptance plan |
-| R4 | Asset cleanup breaks dynamic paths | Medium / high | Enumerate directions/states and both glyph shades; load retained images and draw all screens | Both | Automated smoke checks |
-| R5 | Shared-file merge loses work | Medium / high | Fetch, inspect diff, integrate without force push, rerun checks | Both | Ongoing process |
-| R6 | Unpublished/unusable build | High / high | Repair spec paths; native build, upload free unlisted project, test downloaded copy | mzoubir | Closed: built pacman-linux.zip, uploaded unlisted release to https://mzoubir.itch.io/pacman, and verified downloaded copy |
-| R7 | Interrupted highscore write / duplicate retry | Medium / medium | Temporary-file replacement plus in-memory rollback on failed save | arochd | Deferred; current save writes directly |
-| R8 | Huge scores or differing display sizes | Medium / medium | Test UI at 1200x800/1800x1200; inspect extreme score widths | Both | Verified: native 1800x1200 layout and large score widths passed manual check (M2) |
-| R9 | Long frame or collision edge cases | Medium / high | Playtest frame pauses, respawns, frightened/respawn timing on school PC | mzoubir | Verified: native playtest passed on school PC (M1, M3) |
-| R10 | Schedule already exceeded | High / high | Prioritize acceptance/build/release before optional art; agree remaining schedule | Both | Original October target missed |
-| R11 | Insufficient code understanding / AI disclosure | Medium / high | Review own modules and teammate interfaces; recode exercises; approve README disclosure | Both | In progress; no personal readiness asserted |
-| R12 | Stale evidence misrepresents submission | Medium / high | Date current documents, retain original plan, mark pending release/manual checks | Both | Current evidence consolidated |
-
-Open risks are not hidden by passing lint or rendering checks. See the release
-checklist for the remaining submission steps.
+| ID | Risk | Likelihood / impact | Mitigation | Owner | Status |
+|---|---|---|---|---|---|
+| R1 | Maze too narrow omits the 42 pattern | High / high | Clamp width to 14, validate adapter calls, regression check | arochd | Closed |
+| R2 | Generator package changes or breaks on reinstall | Medium / high | Keep the wheel unmodified, validate generated cells, reinstall before the defense | Both | Open until the reinstall check is done |
+| R3 | Malformed config or file permissions | High / high | Catch read and JSON errors, validate every level entry | arochd | Closed (A1-A6) |
+| R4 | Asset cleanup breaks dynamic sprite paths | Medium / high | Keep every direction and state, load all sprites in checks | Both | Closed (A8) |
+| R5 | Merge of shared files loses work | Medium / high | Fetch, inspect diff, integrate without force push, run lint | Both | Ongoing practice |
+| R6 | Build missing or unusable | High / high | Native build, free unlisted upload, test the downloaded copy | mzoubir | Closed; re-upload after Dec 12 changes pending |
+| R7 | Interrupted highscore write | Medium / medium | Temporary file and replace, in-memory rollback | arochd | Open, save writes directly |
+| R8 | Large scores or different screen sizes | Medium / medium | Test at 1800x1200 and large scores | Both | Closed (M2) |
+| R9 | Frame pauses and collision edge cases | Medium / high | Playtest respawn and frightened timing on the school PC | mzoubir | Closed (M1, M3) |
+| R10 | Schedule exceeded | High / high | Prioritize tests, build and release before extras | Both | Occurred, target missed |
+| R11 | Insufficient code understanding, AI disclosure | Medium / high | Review each other's modules, recode exercises, agree the README statement | Both | Open |
