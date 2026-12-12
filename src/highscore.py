@@ -1,5 +1,5 @@
 """Persistent top-10 highscore table, loaded and saved as JSON."""
-
+import os
 import json
 
 
@@ -91,6 +91,8 @@ class HighscoreTable:
             raise ValueError("Invalid player name")
         if type(score) is not int or score < 0:
             raise ValueError("Score must be non-negative integer")
+        if not os.access(self.file_path, os.W_OK):
+            raise ValueError("Cannot save highscores: Access error")
         self._entries.append((name, score))
         self._entries.sort(key=lambda entry: entry[1], reverse=True)
         self._entries = self._entries[:10]

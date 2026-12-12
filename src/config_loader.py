@@ -128,21 +128,18 @@ class Config:
                     continue
                 kept_lines.append(line)
             cleaned = "".join(kept_lines)
-        except (OSError, UnicodeDecodeError) as e:
+        except Exception as e:
             raise ValueError(f"Cannot read config file: {e}") from e
 
         try:
             config = json.loads(
                 cleaned, object_pairs_hook=reject_duplicate_keys,
             )
-        except json.JSONDecodeError as e:
-            raise ValueError(
-                f"Invalid JSON in {path}: {e.msg} "
-                f"(line {e.lineno}, column {e.colno})"
-            ) from e
+        except json.JSONDecodeError:
+            raise ValueError(f"Invalid JSON in {path}")
 
         if not isinstance(config, dict):
-            note(f"config must be a JSON object, got {type(config).__name__}")
+            note("config must be a JSON object")
             return {}
         return config
 
@@ -186,8 +183,8 @@ class Config:
             levels.append(dimensions)
         if len(levels) < 10:
             note("fewer than ten levels, adding default 15x15 levels")
-            levels.extend({"width": 15, "height": 15}
-                          for _ in range(10 - len(levels)))
+            levels += ({"width": 15, "height": 15}
+                       for _ in range(10 - len(levels)))
         result["levels"] = levels
         return result
 
