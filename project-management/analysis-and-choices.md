@@ -16,7 +16,7 @@ Reviewed against source on 2026-12-12.
 | Static instructions with dynamic point overlay | Preserve artwork while reflecting validated config values | Menu draws artwork, covers old values and draws current config points |
 | Greedy ghost targeting | Simple varied chase targets and low per-frame work | Uses distance-based neighbour choices, not the BFS proposed in the original plan |
 | One cheat toggle plus skip key | Small understandable feature set | C enables invincibility and frozen time; K only skips while enabled |
-| Top-ten JSON highscores | Simple portable persistence with validation | Missing/corrupt input handled; atomic replacement and retry rollback still deferred |
+| Top-ten JSON highscores | Simple portable persistence with validation | Missing/corrupt input handled; in-memory rollback implemented on save failure; atomic replacement deferred |
 | One-file PyInstaller build, zipped | Reviewers can download and run one file without installing Python | pacman.spec bundles sprites and the default config; make package builds pacman-linux.zip (binary, config.json, INSTRUCTIONS.txt); Linux only, built and tested on Linux; uploaded to itch.io as a restricted build |
 
 ## Graphics boundary and MLX equivalence

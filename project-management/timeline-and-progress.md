@@ -53,7 +53,7 @@ Done: all mandatory features, native playtest (M1-M8), Linux package, itch.io
 release. Results are in acceptance-test-plan.md.
 
 Open:
-- Atomic highscore save with rollback when a save fails.
+- Atomic highscore file replacement (in-memory rollback already implemented).
 - On-screen message when saving a score fails (currently console only).
 - [ ] Rebuild with `make package` and re-upload after the 2026-12-12 changes.
 
