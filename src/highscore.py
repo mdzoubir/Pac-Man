@@ -94,9 +94,18 @@ class HighscoreTable:
         if os.path.exists(self.file_path) and not os.access(
             self.file_path, os.W_OK):
             raise ValueError("Cannot save highscores: Access error")
+
+        previous = self._entries.copy()
+
         self._entries.append((name, score))
         self._entries.sort(key=lambda entry: entry[1], reverse=True)
         self._entries = self._entries[:10]
+        try:
+            self.save()
+        except ValueError:
+            self._entries = previous
+            print(self._entries)
+            raise
 
     def save(self) -> None:
         """Write the highscores to the file as JSON.
