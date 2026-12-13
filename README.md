@@ -92,8 +92,7 @@ AI assistance was used as a review tool on
 specific, bounded tasks — never to generate the project code. Concretely:
 - **Design discussions**: choosing the greedy distance-based ghost chase and
   the smooth-movement interpolation approach, and weighing MLX-equivalence
-  trade-offs (e.g. replacing `pygame.transform.scale` with a manual pixel loop,
-  and `clock.tick` with `time.perf_counter` + `time.sleep`).
+  trade-offs.
 - **Debugging**: diagnosing a ghost-freeze bug (an uncleared one-shot flag) and
   a "caught before touching" collision issue (logic cells vs interpolated
   sprites).
