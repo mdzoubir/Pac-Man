@@ -35,8 +35,6 @@ class MazeView:
         Raises:
             ValueError: If the maze has no cell at all.
         """
-        if grid.width == 0 or grid.height == 0:
-            raise ValueError("the maze is empty")
         self.grid = grid
         self.renderer = renderer
         self.cell_size = max(1, min(

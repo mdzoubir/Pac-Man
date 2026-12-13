@@ -58,11 +58,12 @@ class Screens:
             total_levels: Total number of configured levels.
         """
         renderer = self.renderer
+        shift = 60
         title_x = 493 if title == "YOU WIN!" else 405
         renderer.draw_sprite_text(title, title_x, 90, scale=22, shade="dark")
 
-        renderer.draw_rectangle(525, 345, 750, 225, WALL_COLOR)
-        renderer.draw_rectangle(531, 351, 738, 213, LIGHT)
+        renderer.draw_rectangle(525, 345, 750, 225 - shift, WALL_COLOR)
+        renderer.draw_rectangle(531, 351, 738, 213 - shift, LIGHT)
 
         renderer.draw_sprite_text("SCORE", 561, 381, scale=4, shade="dark")
         renderer.draw_sprite_text(
@@ -73,35 +74,35 @@ class Screens:
             f"{level_number:02d}/{total_levels}",
             1050, 441, scale=4, shade="dark",
         )
-        renderer.draw_sprite_text("RANK", 561, 501, scale=4, shade="dark")
 
         renderer.draw_sprite_text(
-            "YOUR NAME", 799, 607, scale=4, shade="dark",
+            "YOUR NAME", 799, 607 - shift, scale=4, shade="dark",
         )
         for index in range(10):
             slot_x = 574 + index * 66
             slot_color = WALL_COLOR if index == len(player_name) else LIGHT
-            renderer.draw_rectangle(slot_x, 667, 57, 69, slot_color)
+            renderer.draw_rectangle(slot_x, 667 - shift, 57, 69, slot_color)
             if index < len(player_name):
                 renderer.draw_sprite_text(
-                    player_name[index], slot_x + 15, 685,
+                    player_name[index], slot_x + 15, 685 - shift,
                     scale=4, shade="dark",
                 )
         renderer.draw_sprite_text(
             "A-Z 0-9 SPACE MAX 10 BACKSPACE DELETES",
-            634, 760, scale=3, shade="dark",
+            634, 760 - shift, scale=3, shade="dark",
         )
 
         for index, (label, button_x) in enumerate(
             (("SAVE", 585), ("SKIP", 915))
         ):
             selected = game_over_selected == index
-            renderer.draw_rectangle(button_x, 841, 300, 75, WALL_COLOR)
+            renderer.draw_rectangle(
+                button_x, 841 - shift, 300, 75, WALL_COLOR)
             if not selected:
                 renderer.draw_rectangle(
-                    button_x + 6, 847, 288, 63, BACKGROUND_COLOR,
+                    button_x + 6, 847 - shift, 288, 63, BACKGROUND_COLOR,
                 )
             renderer.draw_sprite_text(
-                label, button_x + 105, 862,
+                label, button_x + 105, 862 - shift,
                 scale=4, shade="light" if selected else "dark",
             )

@@ -1,6 +1,6 @@
 # Project analysis and implementation choices
 
-Reviewed against source on 2026-12-04.
+Reviewed against source on 2026-12-12.
 
 | Decision | Reason | Tradeoff / evidence |
 |---|---|---|
@@ -17,7 +17,7 @@ Reviewed against source on 2026-12-04.
 | Greedy ghost targeting | Simple varied chase targets and low per-frame work | Uses distance-based neighbour choices, not the BFS proposed in the original plan |
 | One cheat toggle plus skip key | Small understandable feature set | C enables invincibility and frozen time; K only skips while enabled |
 | Top-ten JSON highscores | Simple portable persistence with validation | Missing/corrupt input handled; atomic replacement and retry rollback still deferred |
-| PyInstaller folder build | Bundle assets with editable config next to executable | Platform-specific binary must be built/tested on intended platform; no deployment inferred from spec |
+| One-file PyInstaller build, zipped | Reviewers can download and run one file without installing Python | pacman.spec bundles sprites and the default config; make package builds pacman-linux.zip (binary, config.json, INSTRUCTIONS.txt); Linux only, built and tested on Linux; uploaded to itch.io as a restricted build |
 
 ## Graphics boundary and MLX equivalence
 
@@ -27,12 +27,12 @@ provides the same import name. The current primitives map to MLX-style operation
 | Renderer operation | pygame operation | MLX-style counterpart |
 |---|---|---|
 | Initialize/open | init, display.set_mode/set_caption | mlx_init, mlx_new_window |
-| Create/fill image | Surface, fill, set_at | mlx_new_image and pixel buffer writes |
-| Load PNG pixels | image.load, convert_alpha | image decoding into a drawable buffer |
+| Create/fill image | Surface, set_at | mlx_new_image and pixel buffer writes (solid colours are built pixel by pixel, since MLX has no fill) |
+| Load PNG pixels | image.load | mlx_png_file_to_image, or mlx_xpm_file_to_image after converting sprites to XPM, depending on the MLX build |
 | Read/copy image pixels | get_size, get_at, set_at | image dimensions and buffer reads/writes |
-| Put image | blit | mlx_put_image_to_window |
-| Present | display.flip | present completed image / double buffering |
-| Read events/close | event.get, KEYDOWN/QUIT, quit | key/destroy hooks and window cleanup |
+| Put image | blit onto the screen | mlx_put_image_to_window |
+| Present | display.flip | no flip in MLX: frames are drawn with mlx_put_image_to_window from a loop hook |
+| Read events/close | event.get, KEYDOWN/QUIT, quit | mlx_hook / mlx_key_hook, mlx_loop, mlx_destroy_window |
 
 Scaling copies pixels manually in the renderer. Text uses image glyphs rather
 than pygame.font. Timing uses standard-library perf_counter/sleep. No pygame.draw,
