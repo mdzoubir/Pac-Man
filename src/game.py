@@ -203,7 +203,6 @@ class Game:
         """Add the player's score to the highscores and save it."""
         try:
             self.highscores.add(self.player_name, self.score)
-            self.highscores.save()
         except ValueError as error:
             print(f"Highscore error: {error}")
         else:

@@ -1,6 +1,8 @@
 """Entry point: load the config and run the game."""
 
 import sys
+from pathlib import Path
+
 from src.config_loader import Config
 from src.ui.renderer import Renderer
 from src.game import Game
@@ -24,6 +26,11 @@ def main() -> None:
 
     config = Config()
     config.load(config_path)
+
+    if Path(config_path).resolve() == Path(
+        config.get("highscore_filename")
+    ).resolve():
+        raise ValueError("Config and highscore files must be different")
 
     renderer = Renderer()
 

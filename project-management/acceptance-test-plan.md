@@ -45,13 +45,16 @@ before submitting.
 Fixed:
 - Width below 14 omitted the 42 pattern: dimension-specific validation.
 - Cleanup removed computed sprite paths: full direction and state sets kept.
-- Spec bundles `design/sprites/png`, `config.json` and `INSTRUCTIONS.txt`.
+- The PyInstaller spec bundles design/sprites/png and config.json.
+- The package target includes the executable, config.json and
+  INSTRUCTIONS.txt in the release archive.
 - `fill` has no MLX equivalent: solid images are built pixel by pixel.
 - End screen showed a RANK label with no value: row removed.
 
 Known limits:
-- Highscore file is written directly (no atomic replace or retry rollback).
-- A failed save is reported on the console only, not on screen.
+- Highscore writes are not atomic.
+- Failed highscore saves restore the previous in-memory table,
+  preventing duplicate entries when retrying.
 
 ## Release verification
 
