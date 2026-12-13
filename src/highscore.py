@@ -53,7 +53,7 @@ class HighscoreTable:
                 data = json.load(file)
         except FileNotFoundError:
             return
-        except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
+        except (OSError, ValueError) as error:
             print(f"Cannot load highscores: {error}")
             return
 
@@ -91,11 +91,20 @@ class HighscoreTable:
             raise ValueError("Invalid player name")
         if type(score) is not int or score < 0:
             raise ValueError("Score must be non-negative integer")
-        if not os.access(self.file_path, os.W_OK):
+        if os.path.exists(self.file_path) and not os.access(
+            self.file_path, os.W_OK):
             raise ValueError("Cannot save highscores: Access error")
+
+        previous = self._entries.copy()
+
         self._entries.append((name, score))
         self._entries.sort(key=lambda entry: entry[1], reverse=True)
         self._entries = self._entries[:10]
+        try:
+            self.save()
+        except ValueError:
+            self._entries = previous
+            raise
 
     def save(self) -> None:
         """Write the highscores to the file as JSON.
@@ -106,7 +115,7 @@ class HighscoreTable:
         try:
             with open(self.file_path, 'w', encoding="utf-8") as f:
                 json.dump(self._entries, f, indent=4)
-        except OSError as err:
+        except (OSError, ValueError) as err:
             raise ValueError(f"Cannot save highscores: {err}") from err
 
     def entries(self) -> list[tuple[str, int]]:

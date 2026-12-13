@@ -133,8 +133,7 @@ class Config:
 
         try:
             config = json.loads(
-                cleaned, object_pairs_hook=reject_duplicate_keys,
-            )
+                cleaned, object_pairs_hook=reject_duplicate_keys)
         except json.JSONDecodeError:
             raise ValueError(f"Invalid JSON in {path}")
 
