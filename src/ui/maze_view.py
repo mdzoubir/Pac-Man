@@ -31,9 +31,6 @@ class MazeView:
         Args:
             grid: The maze to draw.
             renderer: The window to draw on.
-
-        Raises:
-            ValueError: If the maze has no cell at all.
         """
         self.grid = grid
         self.renderer = renderer
