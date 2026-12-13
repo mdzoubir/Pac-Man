@@ -53,7 +53,7 @@ class HighscoreTable:
                 data = json.load(file)
         except FileNotFoundError:
             return
-        except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
+        except (OSError, ValueError) as error:
             print(f"Cannot load highscores: {error}")
             return
 
@@ -104,7 +104,6 @@ class HighscoreTable:
             self.save()
         except ValueError:
             self._entries = previous
-            print(self._entries)
             raise
 
     def save(self) -> None:
@@ -116,7 +115,7 @@ class HighscoreTable:
         try:
             with open(self.file_path, 'w', encoding="utf-8") as f:
                 json.dump(self._entries, f, indent=4)
-        except OSError as err:
+        except (OSError, ValueError) as err:
             raise ValueError(f"Cannot save highscores: {err}") from err
 
     def entries(self) -> list[tuple[str, int]]:
