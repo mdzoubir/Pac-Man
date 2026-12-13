@@ -101,7 +101,7 @@ class Menu:
                 )
                 if index < len(entries):
                     name, score = entries[index]
-                    score_text = f"{score:05d}"
+                    score_text = f"{min(score, 99999):05d}"
                 else:
                     name, score_text = "----------", "-----"
 
