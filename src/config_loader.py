@@ -10,10 +10,10 @@ CONFIG_SPEC: dict[str, dict[str, Any]] = {
     "level_max_time": {"type": int, "min": 10, "max": 600, "default": 90},
     "seed": {"type": int, "min": 1,  "max": 2**31, "default": 42},
     "pacgum": {"type": int, "min": 1,  "max": 10000, "default": 42},
-    "points_per_pacgum": {"type": int, "min": 1, "max": 100000, "default": 10},
+    "points_per_pacgum": {"type": int, "min": 1, "max": 100, "default": 10},
     "points_per_super_pacgum":
-        {"type": int, "min": 1, "max": 100000, "default": 50},
-    "points_per_ghost": {"type": int, "min": 1, "max": 100000, "default": 200},
+        {"type": int, "min": 1, "max": 100, "default": 50},
+    "points_per_ghost": {"type": int, "min": 1, "max": 200, "default": 200},
     "super_pacgum_duration": {"type": int, "min": 1, "max": 30, "default": 7},
     "ghost_respawn_delay": {"type": int, "min": 1, "max": 30, "default": 5},
     "highscore_filename":
