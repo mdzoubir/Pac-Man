@@ -14,7 +14,8 @@ This is a from-scratch re-creation of the arcade classic. The player moves
 Pac-Man through a maze, eating pacgums while four ghosts chase. Eating a
 super-pacgum turns the ghosts edible for a short time. The game runs through
 at least ten levels, keeps score and lives between levels,
-and ends on a win (all levels cleared) or a loss (all lives gone), after which
+and ends on a win (all levels cleared) or a loss
+(all lives gone or the level timer expires), after which
 the player enters their name for a persistent top-10 highscore table.
 
 The whole game is driven by a single JSON configuration file and a set of
@@ -57,6 +58,9 @@ The program takes **exactly one argument**: a JSON config file.
 | `Enter` | Confirm a menu choice / save or skip on the end screen / continue |
 | `C` | Toggle cheat mode: invincible (no life lost) and the timer stops |
 | `K` | Skip the current level (only while cheat mode is on) |
+| `Left` / `Right` | Select Save or Skip on the end screen |
+| `A`-`Z` / `0`-`9` / `Space` | Enter player name |
+| `Backspace` | Delete the last character |
 
 ### Developer tasks
 ```bash
@@ -115,9 +119,9 @@ non-whitespace characters are `#` or `//` is ignored.
 | `level_max_time` | int (seconds) | 90 | 10–600 |
 | `seed` | int | 42 | ≥ 1 (used for level 1; later levels are random) |
 | `pacgum` | int | 42 | 1–10000 |
-| `points_per_pacgum` | int | 10 | 1–100000 |
-| `points_per_super_pacgum` | int | 50 | 1–100000 |
-| `points_per_ghost` | int | 200 | 1–100000 |
+| `points_per_pacgum` | int | 10 | 1-100 |
+| `points_per_super_pacgum` | int | 50 | 1–100 |
+| `points_per_ghost` | int | 200 | 1-200 |
 | `super_pacgum_duration` | int (seconds) | 7 | 1–30 |
 | `ghost_respawn_delay` | int (seconds) | 5 | 1–30 |
 | `highscore_filename` | str | `highscores.json` | non-empty string |
@@ -138,7 +142,10 @@ non-whitespace characters are `#` or `//` is ignored.
 A persistent top-10 table (`src/highscore.py`), stored as a JSON list of
 `[name, score]` pairs in the file named by `highscore_filename`.
 
-- **Loaded** at game start and **saved** at game end.
+- **Loaded** at game start and **saved** when the player
+  confirms the Save option on the end screen.
+- **Failed saves** restore the previous in-memory table,
+  preventing duplicate entries when retrying.
 - **Robust to file errors**: a missing or corrupt file simply starts an empty
   table instead of raising.
 - **Validation**: names are 1–10 characters of letters, digits and spaces;
@@ -241,6 +248,8 @@ pac-man.py                 entry point: load config, build Renderer + Game, run
 ├── src/config_loader.py   parse/validate the JSON config (comments, clamp, defaults)
 ├── src/maze.py            adapter around the external A-Maze-ing generator -> Grid
 ├── src/highscore.py       persistent top-10 table (load/save/validate)
+├── src/cheat.py           Cheat mode and level skipping
+├── src/constants.py       Shared game constants
 │
 ├── src/game.py            Game: state machine (menu / playing / paused /
 │                          level-done / game-over / victory / highscores) + main loop
