@@ -53,8 +53,8 @@ The program takes **exactly one argument**: a JSON config file.
 |-----|--------|
 | `↑` `↓` `←` `→` (Arrow keys) | Move Pac-Man |
 | `P` | Pause / resume (use Pause menu to return to the main menu) |
-| `Esc` | Back from Instructions / Highscores, or skip saving on the end screen |
-| `Enter` | Confirm a menu choice / continue |
+| `Esc` | Back from Instructions / Highscores to the main menu |
+| `Enter` | Confirm a menu choice / save or skip on the end screen / continue |
 | `C` | Toggle cheat mode: invincible (no life lost) and the timer stops |
 | `K` | Skip the current level (only while cheat mode is on) |
 
@@ -217,8 +217,8 @@ the game:
   of a plain same-cell check.
 - **Brief invincibility after respawning**, so the player is not instantly
   re-caught on the centre cell.
-- **A styled HUD** — a framed bar with a bright rule, column dividers, a
-  zero-padded score, `LV 03/10`, and an `mm:ss` timer (the subject only asks
+- **A styled HUD** — a dark bottom bar with vertical column dividers, a
+  zero-padded score, `LEVEL 03/10`, and an `mm:ss` timer (the subject only asks
   for the four values to be visible).
 - **Visual polish** — the maze is centred with a green margin, Pac-Man and the
   ghosts face their direction, Pac-Man has an open mouth, frightened ghosts turn
