@@ -92,7 +92,7 @@ class HighscoreTable:
         if type(score) is not int or score < 0:
             raise ValueError("Score must be non-negative integer")
         if os.path.exists(self.file_path) and not os.access(
-            self.file_path, os.W_OK):
+                          self.file_path, os.W_OK):
             raise ValueError("Cannot save highscores: Access error")
 
         previous = self._entries.copy()
@@ -116,7 +116,7 @@ class HighscoreTable:
             with open(self.file_path, 'w', encoding="utf-8") as f:
                 json.dump(self._entries, f, indent=4)
         except (OSError, ValueError) as err:
-            raise ValueError(f"Cannot save highscores: {err}") from err
+            raise ValueError(f"Cannot save highscores: {err}")
 
     def entries(self) -> list[tuple[str, int]]:
         """Return a copy of the top-10 (name, score) list.
