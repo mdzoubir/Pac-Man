@@ -58,12 +58,11 @@ class Screens:
             total_levels: Total number of configured levels.
         """
         renderer = self.renderer
-        shift = 60
         title_x = 493 if title == "YOU WIN!" else 405
         renderer.draw_sprite_text(title, title_x, 90, scale=22, shade="dark")
 
-        renderer.draw_rectangle(525, 345, 750, 225 - shift, WALL_COLOR)
-        renderer.draw_rectangle(531, 351, 738, 213 - shift, LIGHT)
+        renderer.draw_rectangle(525, 345, 750, 165, WALL_COLOR)
+        renderer.draw_rectangle(531, 351, 738, 153, LIGHT)
 
         renderer.draw_sprite_text("SCORE", 561, 381, scale=4, shade="dark")
         renderer.draw_sprite_text(
@@ -76,8 +75,9 @@ class Screens:
         )
 
         renderer.draw_sprite_text(
-            "YOUR NAME", 799, 607 - shift, scale=4, shade="dark",
+            "YOUR NAME", 799, 547, scale=4, shade="dark",
         )
+
         for index in range(10):
             slot_x = 574 + index * 66
             slot_color = WALL_COLOR if index == len(player_name) else LIGHT

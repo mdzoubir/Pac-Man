@@ -26,14 +26,13 @@ def generate_maze(width: int, height: int, seed: int | None) -> Grid:
     if type(height) is not int or not 10 <= height <= 50:
         raise ValueError("Maze height must be an integer between 10 and 50")
 
-    # The package treats zero as random; validated config seeds start at one.
     generator_seed = random.randint(1, 2**31) if seed is None else seed
     try:
         cells = MazeGenerator(
             size=(width, height), perfect=False, seed=generator_seed,
         ).maze
     except Exception as error:
-        raise Exception(f"Cannot generate maze: {error}") from error
+        raise Exception(f"Cannot generate maze: {error}")
 
     if not isinstance(cells, list) or len(cells) != height:
         raise Exception("Generator returned an invalid maze height")

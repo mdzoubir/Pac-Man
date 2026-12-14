@@ -129,7 +129,7 @@ class Config:
                 kept_lines.append(line)
             cleaned = "".join(kept_lines)
         except Exception as e:
-            raise ValueError(f"Cannot read config file: {e}") from e
+            raise ValueError(f"Cannot read config file: {e}")
 
         try:
             config = json.loads(
