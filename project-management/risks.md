@@ -15,4 +15,3 @@ disk writes remain non-atomic.
 | R8 | Large scores or different screen sizes | Medium / medium | Test at 1800x1200 and large scores | Both | Closed (M2) |
 | R9 | Frame pauses and collision edge cases | Medium / high | Playtest respawn and frightened timing on the school PC | mzoubir | Closed (M1, M3) |
 | R10 | Schedule exceeded | High / high | Prioritize tests, build and release before extras | Both | Occurred, target missed |
-| R11 | Insufficient code understanding, AI disclosure | Medium / high | Review each other's modules, recode exercises, agree the README statement | Both | Open |

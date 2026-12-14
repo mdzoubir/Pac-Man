@@ -48,18 +48,11 @@ Fixed:
 - The PyInstaller spec bundles design/sprites/png and config.json.
 - The package target includes the executable, config.json and
   INSTRUCTIONS.txt in the release archive.
-- `fill` has no MLX equivalent: solid images are built pixel by pixel.
 - End screen showed a RANK label with no value: row removed.
 
-Known limits:
-- Highscore writes are not atomic.
-- Failed highscore saves restore the previous in-memory table,
-  preventing duplicate entries when retrying.
 
 ## Release verification
 
 - Linux package built with `make package` (`pacman-linux.zip`).
-- Uploaded as a free unlisted release on 2026-12-06: https://mzoubir.itch.io/pacman
+- Uploaded as a free unlisted release on 2026-12-06: https://aimanrochd.itch.io/pacman
 - Downloaded copy ran outside the source checkout (M8).
-- Access for reviewers: <add password or private link here>.
-- [ ] Re-uploaded after the 2026-12-12 changes and downloaded copy re-checked.

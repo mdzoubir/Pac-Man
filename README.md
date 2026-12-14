@@ -73,7 +73,7 @@ make package     # generate the release zip archive containing the standalone ex
 ### Packaged Release
 
 A standalone Linux build is available on Itch.io (free, unlisted):
-- **Download:** https://mzoubir.itch.io/pacman
+- **Download:** https://aimanrochd.itch.io/pacman
 
 To regenerate the package locally from the repository root:
 ```sh
