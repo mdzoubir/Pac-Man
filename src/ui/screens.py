@@ -81,15 +81,16 @@ class Screens:
         for index in range(10):
             slot_x = 574 + index * 66
             slot_color = WALL_COLOR if index == len(player_name) else LIGHT
-            renderer.draw_rectangle(slot_x, 667 - shift, 57, 69, slot_color)
+            renderer.draw_rectangle(slot_x, 607, 57, 69, slot_color)
             if index < len(player_name):
                 renderer.draw_sprite_text(
-                    player_name[index], slot_x + 15, 685 - shift,
+                    player_name[index], slot_x + 15, 625,
                     scale=4, shade="dark",
                 )
+
         renderer.draw_sprite_text(
             "A-Z 0-9 SPACE MAX 10 BACKSPACE DELETES",
-            634, 760 - shift, scale=3, shade="dark",
+            634, 700, scale=3, shade="dark",
         )
 
         for index, (label, button_x) in enumerate(
@@ -97,12 +98,12 @@ class Screens:
         ):
             selected = game_over_selected == index
             renderer.draw_rectangle(
-                button_x, 841 - shift, 300, 75, WALL_COLOR)
+                button_x, 781, 300, 75, WALL_COLOR)
             if not selected:
                 renderer.draw_rectangle(
-                    button_x + 6, 847 - shift, 288, 63, BACKGROUND_COLOR,
+                    button_x + 6, 787, 288, 63, BACKGROUND_COLOR,
                 )
             renderer.draw_sprite_text(
-                label, button_x + 105, 862 - shift,
+                label, button_x + 105, 802,
                 scale=4, shade="light" if selected else "dark",
             )
