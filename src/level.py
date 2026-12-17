@@ -79,12 +79,11 @@ class Level:
         Returns:
             True once the maze is empty.
         """
-        return not (self.pacgums or self.super_pacgums)
+        return not self.pacgums
 
     def eat_all(self) -> None:
         """Remove every pacgum and super-pacgum (cheat: skip level)."""
         self.pacgums.clear()
-        self.super_pacgums.clear()
 
     def set_direction(self, direction: int) -> None:
         """Remember the direction the player wants to go.

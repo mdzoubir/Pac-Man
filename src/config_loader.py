@@ -45,6 +45,8 @@ def reject_duplicate_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     """
     result: dict[str, Any] = {}
     for key, value in pairs:
+        if key not in CONFIG_SPEC:
+            continue
         if key in result:
             raise ValueError(f"Duplicate config key: {key}")
         result[key] = value
