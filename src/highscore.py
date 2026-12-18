@@ -3,33 +3,33 @@ import os
 import json
 
 
-def is_valid_name(name: str) -> bool:
-    """Say whether a player name is allowed.
-
-    A name is valid when it is 1 to 10 characters of letters, digits or
-    spaces, and is not only spaces.
-
-    Args:
-        name: The name to check.
-
-    Returns:
-        True if the name is valid, False otherwise.
-    """
-    length = len(name)
-    if not (length >= 1 and length <= 10) or name.isspace():
-        return False
-    allowed = (
-        "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
-        "abcdefghijklmnopqrstuvwxyz0123456789 "
-    )
-    for char in name:
-        if char not in allowed:
-            return False
-    return True
-
-
 class HighscoreTable:
     """A top-10 list of (name, score), saved to and loaded from a file."""
+
+    def is_valid_name(self, name: str) -> bool:
+        """Say whether a player name is allowed.
+
+        A name is valid when it is 1 to 10 characters of letters, digits or
+        spaces after trimming leading and trailing whitespace.
+
+        Args:
+            name: The name to check.
+
+        Returns:
+            True if the name is valid, False otherwise.
+        """
+        name = name.strip()
+        length = len(name)
+        if not (length >= 1 and length <= 10) or name.isspace():
+            return False
+        allowed = (
+            "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+            "abcdefghijklmnopqrstuvwxyz0123456789 "
+        )
+        for char in name:
+            if char not in allowed:
+                return False
+        return True
 
     def __init__(self, file_path: str) -> None:
         """Remember where the highscores are stored.
@@ -67,7 +67,10 @@ class HighscoreTable:
 
             name, score = entry
 
-            if not isinstance(name, str) or not is_valid_name(name):
+            if not isinstance(name, str):
+                continue
+            name = name.strip()
+            if not self.is_valid_name(name):
                 continue
             if type(score) is not int or score < 0:
                 continue
@@ -87,7 +90,8 @@ class HighscoreTable:
         Raises:
             ValueError: If the name or score is invalid.
         """
-        if not is_valid_name(name):
+        name = name.strip()
+        if not self.is_valid_name(name):
             raise ValueError("Invalid player name")
         if type(score) is not int or score < 0:
             raise ValueError("Score must be non-negative integer")

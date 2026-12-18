@@ -6,7 +6,7 @@ from src.ui.hud import Hud
 from src.ui.renderer import Renderer
 from src.ui.menu import Menu
 from src.level import Level
-from src.maze import generate_maze
+from src.maze import Maze
 from src.ui.screens import Screens
 from src.highscore import HighscoreTable
 from src.cheat import CheatMode
@@ -24,6 +24,7 @@ class Game:
         """
         self.renderer = renderer
         self.config = config
+        self.maze = Maze()
         self.state = "MENU"
         self.running = True
         self.menu = Menu(renderer, config)
@@ -49,7 +50,7 @@ class Game:
         """
         dimensions = self.config.get("levels")[self.level_number - 1]
         seed = self.config.get("seed") if self.level_number == 1 else None
-        grid = generate_maze(
+        grid = self.maze.generate(
             dimensions["width"], dimensions["height"], seed,
         )
         return Level(grid, self.config.values)
