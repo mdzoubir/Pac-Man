@@ -25,7 +25,6 @@ class Entity:
         """
         self.x = x
         self.y = y
-        # The cell the entity is sliding out of, for smooth drawing only.
         self.prev_x = x
         self.prev_y = y
         self.speed = speed
