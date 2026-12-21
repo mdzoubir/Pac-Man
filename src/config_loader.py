@@ -49,7 +49,7 @@ class Config:
         """
         result: dict[str, Any] = {}
         for key, value in pairs:
-            if key not in CONFIG_SPEC:
+            if key not in CONFIG_SPEC and key not in ("width", "height"):
                 continue
             if key in result:
                 raise ValueError(f"Duplicate config key: {key}")
